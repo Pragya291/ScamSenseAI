@@ -32,6 +32,7 @@ import {
   Phone, 
   ExternalLink,
   ChevronRight,
+  ChevronDown,
   Info,
   User,
   Copy,
@@ -305,16 +306,16 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
     <div className={`h-[100dvh] w-full overflow-hidden ${darkMode ? 'bg-[#0B1120] text-[#F1F5F9]' : 'bg-[#F8FAFC] text-[#111827]'} font-sans flex selection:bg-indigo-600 selection:text-white`}>
       
       {/* 1. FIXED-WIDTH LEFT NAVIGATION SIDEBAR (No independent scrolling on desktop) */}
-      <aside className={`w-[260px] xl:w-[280px] shrink-0 hidden lg:flex flex-col justify-between p-3.5 xl:p-5 border-r ${darkMode ? 'bg-[#070C19] border-[#293953]' : 'bg-white border-[#E2E8F0]'} h-full overflow-hidden select-none`}>
-        <div className="space-y-4 xl:space-y-5">
+      <aside className={`w-[260px] xl:w-[280px] shrink-0 hidden lg:flex flex-col justify-between p-4 xl:p-5 border-r ${darkMode ? 'bg-[#070C19] border-[#293953]' : 'bg-white border-[#E2E8F0]'} h-full overflow-hidden select-none`}>
+        <div className="space-y-5">
           
           {/* Brand Logo */}
-          <div className="px-1 py-0.5">
+          <div className="px-1.5 py-0.5">
             <Logo onClick={onBackToHome} />
           </div>
 
           {/* Navigation Links */}
-          <nav className="space-y-1 xl:space-y-1.5">
+          <nav className="space-y-1.5" aria-label="Dashboard Navigation">
             {[
               { id: 'home', label: 'Home', icon: Home },
               { id: 'scan', label: 'Scan', icon: Scan },
@@ -322,43 +323,56 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
               { id: 'scan-history', label: 'Scan History', icon: History },
               { id: 'analytics', label: 'Analytics', icon: BarChart3 },
               { id: 'settings', label: 'Settings', icon: Settings }
-            ].map(({ id, label, icon: IconComponent }) => (
-              <button
-                key={id}
-                onClick={() => {
-                  if (id === 'scan') setTargetScanType('URL');
-                  setActiveTab(id);
-                }}
-                className={`w-full flex items-center gap-2.5 xl:gap-3 px-3 py-2 xl:px-3.5 xl:py-2.5 rounded-xl text-xs xl:text-sm font-semibold transition cursor-pointer ${
-                  activeTab === id
-                    ? 'bg-linear-to-r from-[#4F46E5] to-[#9333EA] text-white shadow-md shadow-indigo-500/20'
-                    : 'text-slate-600 dark:text-[#A8B6CC] hover:bg-slate-100 dark:hover:bg-[#111C32] hover:text-slate-900 dark:hover:text-[#F1F5F9]'
-                }`}
-              >
-                <IconComponent className="w-4 h-4 shrink-0" />
-                <span className="truncate">{label}</span>
-              </button>
-            ))}
+            ].map(({ id, label, icon: IconComponent }) => {
+              const isActive = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  onClick={() => {
+                    if (id === 'scan') setTargetScanType('URL');
+                    setActiveTab(id);
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-[13px] xl:text-sm transition-all duration-200 cursor-pointer group ${
+                    isActive
+                      ? 'bg-linear-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA] text-white font-semibold shadow-sm shadow-indigo-500/20'
+                      : 'text-slate-600 dark:text-[#A8B6CC] font-medium hover:bg-slate-100/80 dark:hover:bg-[#111C32] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
+                  }`}
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <IconComponent className={`w-[18px] h-[18px] shrink-0 transition-colors ${isActive ? 'text-white' : 'text-slate-400 dark:text-[#8494AD] group-hover:text-slate-700 dark:group-hover:text-[#F1F5F9]'}`} />
+                    <span className="truncate">{label}</span>
+                  </span>
+                  {isActive && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-white/90 shrink-0" />
+                  )}
+                </button>
+              );
+            })}
           </nav>
         </div>
 
         {/* Bottom Sidebar Info Card & Sign Out */}
-        <div className="space-y-2.5 xl:space-y-3 pt-3 xl:pt-4 border-t border-slate-100 dark:border-[#293953]/60">
-          <div className="rounded-xl xl:rounded-2xl bg-linear-to-br from-[#2563EB]/10 via-[#7C3AED]/10 to-blue-50 dark:from-[#162238] dark:via-[#111C32] dark:to-[#0F172A] p-2.5 xl:p-3.5 border border-blue-100 dark:border-[#293953] text-left space-y-1 xl:space-y-1.5">
-            <div className="w-6 h-6 xl:w-7 xl:h-7 rounded-lg xl:rounded-xl bg-linear-to-tr from-blue-600 to-purple-600 dark:from-[#4F46E5] dark:to-[#9333EA] text-white flex items-center justify-center shadow-2xs">
-              <ShieldCheck className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
+        <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-[#293953]/70">
+          <div className="rounded-2xl bg-linear-to-br from-[#EEF3FF] via-[#F5F3FF] to-[#F8FAFC] dark:from-[#162238] dark:via-[#111C32] dark:to-[#0F172A] p-3.5 border border-[#E2E8F0] dark:border-[#293953] text-left space-y-2 shadow-2xs">
+            <div className="flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-lg bg-linear-to-tr from-[#2563EB] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA] text-white flex items-center justify-center shadow-2xs shrink-0">
+                <ShieldCheck className="w-4 h-4" />
+              </div>
+              <h4 className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+                Smarter, Safer Internet
+              </h4>
             </div>
-            <h4 className="text-[11px] xl:text-xs font-bold text-slate-900 dark:text-[#F1F5F9] leading-tight">Smarter, Safer Internet</h4>
-            <p className="text-[10px] xl:text-[11px] text-slate-500 dark:text-[#A8B6CC] leading-snug xl:leading-relaxed">
+            <p className="text-[11px] text-slate-600 dark:text-[#A8B6CC] leading-relaxed">
               Analyze suspicious content and make informed security decisions.
             </p>
           </div>
 
           <button
             onClick={handleSignOut}
-            className="w-full flex items-center justify-center gap-2 py-2 xl:py-2.5 px-3 xl:px-3.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-[#A8B6CC] hover:text-red-600 dark:hover:text-[#FB7185] hover:bg-red-50 dark:hover:bg-red-950/30 border border-slate-200 dark:border-[#293953] transition cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl text-xs font-medium text-slate-600 dark:text-[#A8B6CC] hover:text-red-600 dark:hover:text-[#FB7185] hover:bg-red-50/80 dark:hover:bg-red-950/30 border border-[#E2E8F0] dark:border-[#293953] hover:border-red-200 dark:hover:border-red-900/50 transition-all duration-200 cursor-pointer"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-4 h-4 shrink-0" />
             <span>Log Out</span>
           </button>
         </div>
@@ -368,22 +382,23 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
       {mobileSidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div 
-            className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity"
             onClick={() => setMobileSidebarOpen(false)} 
           />
-          <aside className={`relative w-72 max-w-[85vw] h-full p-5 flex flex-col justify-between shadow-2xl z-10 ${darkMode ? 'bg-[#070C19] text-[#F1F5F9] border-r border-[#293953]' : 'bg-white text-slate-900'}`}>
+          <aside className={`relative w-72 max-w-[85vw] h-full p-5 flex flex-col justify-between shadow-2xl z-10 overflow-y-auto ${darkMode ? 'bg-[#070C19] text-[#F1F5F9] border-r border-[#293953]' : 'bg-white text-slate-900 border-r border-[#E2E8F0]'}`}>
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <Logo onClick={() => { setMobileSidebarOpen(false); onBackToHome(); }} />
                 <button 
                   onClick={() => setMobileSidebarOpen(false)}
-                  className="p-1.5 rounded-lg text-slate-400 dark:text-[#8494AD] hover:text-slate-600 dark:hover:text-[#F1F5F9] hover:bg-slate-100 dark:hover:bg-[#111C32]"
+                  aria-label="Close Navigation"
+                  className="p-2 rounded-xl text-slate-400 dark:text-[#8494AD] hover:text-slate-700 dark:hover:text-[#F1F5F9] hover:bg-slate-100 dark:hover:bg-[#111C32] transition cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <nav className="space-y-1.5">
+              <nav className="space-y-1.5" aria-label="Mobile Navigation">
                 {[
                   { id: 'home', label: 'Home', icon: Home },
                   { id: 'scan', label: 'Scan', icon: Scan },
@@ -391,31 +406,49 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
                   { id: 'scan-history', label: 'Scan History', icon: History },
                   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
                   { id: 'settings', label: 'Settings', icon: Settings }
-                ].map(({ id, label, icon: IconComponent }) => (
-                  <button
-                    key={id}
-                    onClick={() => {
-                      if (id === 'scan') setTargetScanType('URL');
-                      setActiveTab(id);
-                      setMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
-                      activeTab === id
-                        ? 'bg-linear-to-r from-[#2563EB] to-[#7C3AED] text-white shadow-xs'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                    }`}
-                  >
-                    <IconComponent className="w-4 h-4" />
-                    <span>{label}</span>
-                  </button>
-                ))}
+                ].map(({ id, label, icon: IconComponent }) => {
+                  const isActive = activeTab === id;
+                  return (
+                    <button
+                      key={id}
+                      onClick={() => {
+                        if (id === 'scan') setTargetScanType('URL');
+                        setActiveTab(id);
+                        setMobileSidebarOpen(false);
+                      }}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer ${
+                        isActive
+                          ? 'bg-linear-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA] text-white shadow-md shadow-indigo-500/20'
+                          : 'text-slate-600 dark:text-[#A8B6CC] hover:bg-slate-100 dark:hover:bg-[#111C32] hover:text-slate-900 dark:hover:text-[#F1F5F9]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-3 min-w-0">
+                        <IconComponent className={`w-[18px] h-[18px] shrink-0 ${isActive ? 'text-white' : 'text-slate-400 dark:text-[#8494AD]'}`} />
+                        <span className="truncate">{label}</span>
+                      </span>
+                      {isActive && <span className="w-1.5 h-1.5 rounded-full bg-white/90 shrink-0" />}
+                    </button>
+                  );
+                })}
               </nav>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-[#293953]/70">
+              <div className="rounded-2xl bg-linear-to-br from-[#EEF3FF] via-[#F5F3FF] to-[#F8FAFC] dark:from-[#162238] dark:via-[#111C32] dark:to-[#0F172A] p-3.5 border border-[#E2E8F0] dark:border-[#293953] text-left space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-lg bg-linear-to-tr from-[#2563EB] to-[#7C3AED] text-white flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                  </div>
+                  <h4 className="text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9]">Smarter, Safer Internet</h4>
+                </div>
+                <p className="text-[11px] text-slate-600 dark:text-[#A8B6CC] leading-relaxed">
+                  Analyze suspicious content and make informed security decisions.
+                </p>
+              </div>
               <button
                 onClick={() => { setMobileSidebarOpen(false); handleSignOut(); }}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold text-slate-600 hover:text-red-600 hover:bg-red-50 border border-slate-200 transition cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold text-slate-600 dark:text-[#A8B6CC] hover:text-red-600 dark:hover:text-[#FB7185] hover:bg-red-50/80 dark:hover:bg-red-950/30 border border-[#E2E8F0] dark:border-[#293953] transition cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Log Out</span>
@@ -428,14 +461,15 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
       {/* MAIN DASHBOARD SHELL */}
       <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full overflow-hidden">
         
-        {/* 2. TOP NAVIGATION BAR (64-68px high, compact, flex-shrink: 0) */}
-        <header className={`h-16 xl:h-[66px] shrink-0 px-4 sm:px-6 xl:px-7 border-b ${darkMode ? 'bg-[#0F172A] border-[#293953]' : 'bg-white border-[#E2E8F0]'} flex items-center justify-between gap-4 sticky top-0 z-20`}>
+        {/* 2. TOP NAVIGATION BAR (Compact, aligned, production-ready) */}
+        <header className={`h-16 shrink-0 px-4 sm:px-6 border-b ${darkMode ? 'bg-[#0F172A] border-[#293953]' : 'bg-white border-[#E2E8F0]'} flex items-center justify-between gap-3 sm:gap-4 sticky top-0 z-20`}>
           
-          <div className="flex items-center gap-3.5 flex-1 max-w-md min-w-0">
+          <div className="flex items-center gap-3 flex-1 max-w-md min-w-0">
             {/* Mobile menu trigger */}
             <button
               onClick={() => setMobileSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-xl border border-[#E2E8F0] dark:border-[#293953] text-slate-600 dark:text-[#A8B6CC] hover:bg-slate-100 dark:hover:bg-[#162238] transition cursor-pointer shrink-0"
+              aria-label="Open Navigation"
+              className="lg:hidden w-10 h-10 rounded-xl border border-[#E2E8F0] dark:border-[#293953] text-slate-600 dark:text-[#A8B6CC] hover:bg-slate-50 dark:hover:bg-[#162238] flex items-center justify-center transition cursor-pointer shrink-0"
               title="Open Navigation"
             >
               <Menu className="w-4 h-4" />
@@ -449,34 +483,46 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search scans, URLs, messages..."
-                className="w-full pl-10 pr-4 py-2 rounded-xl text-xs sm:text-sm border border-slate-200 dark:border-[#293953] bg-slate-50/70 dark:bg-[#162238] text-slate-900 dark:text-[#F1F5F9] placeholder-slate-400 dark:placeholder-[#8494AD] focus:outline-hidden focus:ring-2 focus:ring-[#6366F1] transition"
+                className="w-full h-10 pl-10 pr-9 rounded-xl text-xs sm:text-sm border border-[#E2E8F0] dark:border-[#293953] bg-[#F8FAFC] dark:bg-[#162238] text-slate-900 dark:text-[#F1F5F9] placeholder-slate-400 dark:placeholder-[#8494AD] focus:bg-white dark:focus:bg-[#162238] focus:outline-hidden focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] dark:focus:ring-[#6366F1]/40 transition"
               />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-[#F1F5F9] transition cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
           </div>
 
           {/* Right Header Controls */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             
             {/* Dark mode toggle */}
             <button
               onClick={() => handleToggleDarkMode()}
-              className={`p-2.5 rounded-xl border transition cursor-pointer ${
-                darkMode ? 'border-[#293953] bg-[#162238] text-amber-400 hover:bg-[#17243A]' : 'border-[#E2E8F0] text-slate-600 hover:bg-slate-100'
+              aria-label="Toggle Theme"
+              className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-all duration-200 cursor-pointer ${
+                darkMode
+                  ? 'border-[#293953] bg-[#162238] text-amber-400 hover:bg-[#17243A]'
+                  : 'border-[#E2E8F0] bg-white text-slate-600 hover:bg-slate-50 hover:border-slate-300'
               }`}
               title="Toggle Theme"
             >
-              {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
+              {darkMode ? <Sun className="w-[18px] h-[18px] text-amber-400" /> : <Moon className="w-[18px] h-[18px] text-slate-600" />}
             </button>
 
             {/* Notification bell */}
             <div className="relative">
               <button
                 onClick={() => setNotificationsOpen(!notificationsOpen)}
-                className="p-2.5 rounded-xl border border-[#E2E8F0] dark:border-[#293953] text-slate-600 dark:text-[#A8B6CC] hover:bg-slate-100 dark:hover:bg-[#162238] transition relative cursor-pointer"
+                aria-label="Notifications"
+                className="w-10 h-10 rounded-xl border border-[#E2E8F0] dark:border-[#293953] bg-white dark:bg-[#162238] text-slate-600 dark:text-[#A8B6CC] hover:bg-slate-50 dark:hover:bg-[#17243A] hover:border-slate-300 flex items-center justify-center transition-all duration-200 relative cursor-pointer"
               >
-                <Bell className="w-4 h-4" />
-                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FB7185] animate-ping" />
-                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FB7185]" />
+                <Bell className="w-[18px] h-[18px]" />
+                <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#FB7185] ring-2 ring-white dark:ring-[#162238]" />
               </button>
 
               {notificationsOpen && (
@@ -497,9 +543,9 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
             <div className="relative">
               <button
                 onClick={() => setProfileOpen(!profileOpen)}
-                className="flex items-center gap-2.5 p-1.5 pl-2 pr-3.5 rounded-full border border-[#E2E8F0] dark:border-[#293953] bg-slate-50 dark:bg-[#162238] hover:bg-slate-100 dark:hover:bg-[#17243A] transition cursor-pointer"
+                className="h-10 flex items-center gap-2 p-1.5 sm:pr-3 rounded-full border border-[#E2E8F0] dark:border-[#293953] bg-white dark:bg-[#162238] hover:bg-slate-50 dark:hover:bg-[#17243A] hover:border-slate-300 transition-all duration-200 cursor-pointer"
               >
-                <div className="w-7 h-7 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
+                <div className="w-7 h-7 rounded-full bg-linear-to-tr from-[#2563EB] to-[#7C3AED] text-white font-bold text-xs flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
                   {user?.photoURL ? (
                     <img 
                       src={user.photoURL} 
@@ -512,27 +558,28 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
                   )}
                 </div>
                 <div className="text-left hidden sm:block min-w-0">
-                  <div className="text-xs font-bold text-slate-900 dark:text-[#F1F5F9] leading-tight truncate max-w-[130px]">
+                  <div className="text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-none truncate max-w-[110px]">
                     {user?.displayName || (user?.email ? user.email.split('@')[0] : 'User')}
                   </div>
-                  <div className="text-[10px] text-slate-500 dark:text-[#8494AD] leading-none truncate max-w-[140px] mt-0.5">
+                  <div className="text-[10px] text-slate-500 dark:text-[#8494AD] leading-none truncate max-w-[125px] mt-1">
                     {user?.email || ''}
                   </div>
                 </div>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-[#8494AD] hidden sm:block shrink-0" />
               </button>
 
               {profileOpen && (
                 <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-[#111C32] rounded-2xl shadow-xl border border-slate-200 dark:border-[#293953] p-2 z-50 text-slate-800 dark:text-[#F1F5F9] animate-in fade-in">
                   <button
                     onClick={() => { setProfileOpen(false); setActiveTab('settings'); }}
-                    className="w-full text-left px-3 py-2 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-[#162238] rounded-xl transition flex items-center gap-2"
+                    className="w-full text-left px-3 py-2 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-[#162238] rounded-xl transition flex items-center gap-2 cursor-pointer"
                   >
                     <User className="w-4 h-4 text-slate-400 dark:text-[#8494AD]" />
                     <span>My Profile</span>
                   </button>
                   <button
                     onClick={() => { setProfileOpen(false); setActiveTab('settings'); }}
-                    className="w-full text-left px-3 py-2 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-[#162238] rounded-xl transition flex items-center gap-2"
+                    className="w-full text-left px-3 py-2 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-[#162238] rounded-xl transition flex items-center gap-2 cursor-pointer"
                   >
                     <Settings className="w-4 h-4 text-slate-400 dark:text-[#8494AD]" />
                     <span>Account Settings</span>
@@ -540,7 +587,7 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
                   <div className="my-1 border-t border-slate-100 dark:border-[#293953]" />
                   <button
                     onClick={handleSignOut}
-                    className="w-full text-left px-3 py-2 text-xs font-semibold text-red-600 dark:text-[#FB7185] hover:bg-red-50 dark:hover:bg-rose-950/30 rounded-xl transition flex items-center gap-2"
+                    className="w-full text-left px-3 py-2 text-xs font-semibold text-red-600 dark:text-[#FB7185] hover:bg-red-50 dark:hover:bg-rose-950/30 rounded-xl transition flex items-center gap-2 cursor-pointer"
                   >
                     <LogOut className="w-4 h-4" />
                     <span>Log Out</span>
@@ -554,10 +601,16 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
         </header>
 
         {/* 3. MAIN DASHBOARD CONTENT AREA */}
-        <main className={`flex-1 min-w-0 min-h-0 p-2.5 sm:p-3 xl:p-4 2xl:p-5 dashboard-scroll flex flex-col ${
-          activeTab === 'home' ? 'overflow-y-auto lg:overflow-hidden justify-between' : 'overflow-y-auto'
+        <main className={`flex-1 min-w-0 min-h-0 dashboard-scroll flex flex-col ${
+          activeTab === 'threat-intel'
+            ? 'p-4 sm:p-5 lg:p-6 xl:p-7 overflow-y-auto overflow-x-hidden'
+            : activeTab === 'home' || activeTab === 'scan'
+            ? 'p-2 sm:p-2.5 xl:p-3 2xl:p-4 overflow-y-auto lg:overflow-hidden justify-between'
+            : 'p-2 sm:p-2.5 xl:p-3 2xl:p-4 overflow-y-auto'
         }`}>
-          <div className={`w-full max-w-[1600px] mx-auto min-w-0 ${activeTab === 'home' ? 'lg:h-full flex flex-col justify-between' : ''}`}>
+          <div className={`w-full max-w-[1600px] mx-auto min-w-0 ${
+            activeTab === 'home' || activeTab === 'scan' ? 'lg:h-full flex flex-col justify-between min-h-0' : ''
+          }`}>
             
             {/* TAB 1: SCAN WORKSPACE */}
             {activeTab === 'scan' && (
@@ -571,6 +624,7 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
             {/* TAB 2: THREAT INTELLIGENCE */}
             {activeTab === 'threat-intel' && (
               <ThreatIntelligenceView 
+                scans={scans}
                 onNavigateToScan={handleNavigateToScanFromThreat}
               />
             )}

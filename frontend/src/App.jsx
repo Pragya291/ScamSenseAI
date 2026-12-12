@@ -36,7 +36,8 @@ function AppContent() {
   // Navigation handlers
   const navigateTo = (view, tab = 'home') => {
     // Protected route check: Dashboard requires an authenticated user
-    if (view === 'dashboard' && !user) {
+    const hasStoredUser = typeof window !== 'undefined' && !!localStorage.getItem('scamsense_user');
+    if (view === 'dashboard' && !user && !hasStoredUser) {
       setCurrentView('signin');
       if (typeof window !== 'undefined') localStorage.setItem('scamsense_current_view', 'signin');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -84,7 +85,8 @@ function AppContent() {
 
   // View: Dashboard (Strictly protected for authenticated users)
   if (currentView === 'dashboard') {
-    if (!user) {
+    const hasStoredUser = typeof window !== 'undefined' && !!localStorage.getItem('scamsense_user');
+    if (!user && !hasStoredUser) {
       // Unauthenticated visitor trying to view dashboard -> redirect to signin
       return (
         <SignInPage
