@@ -1,456 +1,937 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  BarChart3, 
-  ShieldAlert, 
-  ShieldCheck, 
-  AlertTriangle, 
-  TrendingUp, 
-  RefreshCw, 
-  Download, 
-  Activity, 
-  PieChart, 
-  Layers, 
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import {
+  BarChart3,
+  ShieldAlert,
+  ShieldCheck,
+  AlertTriangle,
+  RefreshCw,
+  Download,
+  Activity,
+  PieChart,
   Calendar,
   ExternalLink,
   MessageSquare,
   QrCode,
-  Image as ImageIcon
+  Phone,
+  Scan,
+  ArrowRight,
+  Sparkles
 } from 'lucide-react';
 import { getAnalyticsSummary } from '../services/api';
 
-export default function AnalyticsView({ scans = [] }) {
+const DATE_RANGE_DAYS = {
+  'Last 7 Days': 7,
+  'Last 30 Days': 30,
+  'Last 90 Days': 90,
+  'All Time': null
+};
+
+const DONUT_CIRCUMFERENCE = 2 * Math.PI * 38; // ~238.76
+
+function parseScanDate(scan) {
+  const raw = scan?.rawDate || scan?.date || scan?.created_at;
+  if (!raw) return null;
+  const parsed = new Date(typeof raw === 'string' && !raw.includes('T') ? raw.replace(' ', 'T') : raw);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function isThreatScan(scan) {
+  const verdict = (scan?.verdict || '').toLowerCase();
+  const score = Number(scan?.score ?? 0);
+  return verdict === 'high risk' || verdict === 'danger' || verdict === 'scam' || verdict === 'dangerous' || score >= 70;
+}
+
+function isSuspiciousScan(scan) {
+  if (isThreatScan(scan)) return false;
+  const verdict = (scan?.verdict || '').toLowerCase();
+  const score = Number(scan?.score ?? 0);
+  return verdict === 'suspicious' || (score >= 35 && score < 70);
+}
+
+function classifyThreatCategory(scan) {
+  const haystack = [
+    scan?.content,
+    scan?.category,
+    scan?.type,
+    ...(Array.isArray(scan?.indicators) ? scan.indicators : [])
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+
+  if (/\b(otp|pin|kyc|upi|bank|verification code|cvv|passcode)\b/.test(haystack)) {
+    return 'OTP Fraud';
+  }
+  if (/\b(crypto|usdt|bitcoin|btc|eth|trading|investment|profit|wallet|forex|roi)\b/.test(haystack)) {
+    return 'Investment';
+  }
+  if (/\b(apk|malware|trojan|virus|ransomware|spyware|payload|\.exe|accessibility)\b/.test(haystack)) {
+    return 'Malware';
+  }
+  return 'Phishing';
+}
+
+function buildSmoothSvgPath(points) {
+  if (!points || points.length === 0) return '';
+  if (points.length === 1) return `M ${points[0].x},${points[0].y}`;
+  let d = `M ${points[0].x.toFixed(1)},${points[0].y.toFixed(1)}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[i];
+    const p1 = points[i + 1];
+    const cx = ((p0.x + p1.x) / 2).toFixed(1);
+    d += ` C ${cx},${p0.y.toFixed(1)} ${cx},${p1.y.toFixed(1)} ${p1.x.toFixed(1)},${p1.y.toFixed(1)}`;
+  }
+  return d;
+}
+
+export default function AnalyticsView({ scans = [], searchQuery = '', onNavigateToScan }) {
   const [dateRange, setDateRange] = useState('Last 30 Days');
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [analyticsData, setAnalyticsData] = useState(null);
+  const [analyticsSynced, setAnalyticsSynced] = useState(false);
+  const [referenceTimeMs, setReferenceTimeMs] = useState(() => Date.now());
+  const [hoveredPointIdx, setHoveredPointIdx] = useState(null);
+  const [hoveredSliceKey, setHoveredSliceKey] = useState(null);
 
-  const fetchAnalytics = async () => {
+  const fetchAnalytics = useCallback(async () => {
     try {
       const res = await getAnalyticsSummary();
       if (res && res.data) {
-        setAnalyticsData(res.data);
+        setAnalyticsSynced(true);
       }
-    } catch (err) {
-      console.warn('Could not fetch analytics summary:', err);
+    } catch {
+      setAnalyticsSynced(false);
     }
-  };
-
-  useEffect(() => {
-    fetchAnalytics();
   }, []);
 
-  // Derive counts from actual live data or authenticated user scan records
-  const totalScans = analyticsData?.total_scans !== undefined 
-    ? analyticsData.total_scans 
-    : (scans ? scans.length : 0);
+  useEffect(() => {
+    let isMounted = true;
+    getAnalyticsSummary()
+      .then((res) => {
+        if (isMounted && res && res.data) setAnalyticsSynced(true);
+      })
+      .catch(() => {
+        if (isMounted) setAnalyticsSynced(false);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
-  const threatsDetected = analyticsData?.scams_detected !== undefined 
-    ? analyticsData.scams_detected 
-    : (scans ? scans.filter(s => s.verdict === 'High Risk' || s.verdict === 'Danger' || s.verdict === 'SCAM' || (s.score && s.score >= 70)).length : 0);
+  // Filter scans by selected date range and global search query
+  const filteredScans = useMemo(() => {
+    const daysLimit = DATE_RANGE_DAYS[dateRange];
+    const cutoff = daysLimit ? new Date(referenceTimeMs - daysLimit * 24 * 60 * 60 * 1000) : null;
+    const query = (searchQuery || '').trim().toLowerCase();
 
-  const suspiciousCount = analyticsData?.suspicious_scans !== undefined 
-    ? analyticsData.suspicious_scans 
-    : (scans ? scans.filter(s => s.verdict === 'Suspicious' || (s.score && s.score >= 35 && s.score < 70)).length : 0);
+    return (scans || []).filter((scan) => {
+      if (cutoff) {
+        const dt = parseScanDate(scan);
+        if (dt && dt < cutoff) return false;
+      }
+      if (query) {
+        const matchContent = (scan.content || '').toLowerCase().includes(query);
+        const matchType = (scan.type || '').toLowerCase().includes(query);
+        const matchVerdict = (scan.verdict || '').toLowerCase().includes(query);
+        if (!matchContent && !matchType && !matchVerdict) return false;
+      }
+      return true;
+    });
+  }, [scans, dateRange, searchQuery, referenceTimeMs]);
 
-  const safeCount = analyticsData?.safe_scans !== undefined 
-    ? analyticsData.safe_scans 
-    : (scans ? scans.filter(s => s.verdict === 'Safe' || (s.score && s.score < 35)).length : 0);
+  // Real KPI Metrics
+  const totalScans = filteredScans.length;
+  const threatsDetected = useMemo(() => filteredScans.filter(isThreatScan).length, [filteredScans]);
+  const suspiciousCount = useMemo(() => filteredScans.filter(isSuspiciousScan).length, [filteredScans]);
+  const safeCount = useMemo(
+    () => Math.max(0, totalScans - threatsDetected - suspiciousCount),
+    [totalScans, threatsDetected, suspiciousCount]
+  );
+
+  const threatRate = totalScans > 0 ? Math.round((threatsDetected / totalScans) * 100) : 0;
+  const suspiciousRate = totalScans > 0 ? Math.round((suspiciousCount / totalScans) * 100) : 0;
+  const safeRate = totalScans > 0 ? Math.round((safeCount / totalScans) * 100) : 0;
+
+  // Real Scam Trends time-series buckets
+  const trendData = useMemo(() => {
+    if (filteredScans.length === 0) {
+      return { buckets: [], maxVal: 4, linePath: '', areaPath: '', coords: [] };
+    }
+
+    const bucketCount = 7;
+    const daysSpan = DATE_RANGE_DAYS[dateRange] || 30;
+    const endMs = referenceTimeMs;
+    const startMs = endMs - (daysSpan - 1) * 24 * 60 * 60 * 1000;
+    const stepMs = (endMs - startMs) / (bucketCount - 1);
+
+    const buckets = Array.from({ length: bucketCount }, (_, idx) => {
+      const bucketDate = new Date(startMs + idx * stepMs);
+      return {
+        label: bucketDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        startMs: idx === 0 ? -Infinity : startMs + (idx - 0.5) * stepMs,
+        endMs: idx === bucketCount - 1 ? Infinity : startMs + (idx + 0.5) * stepMs,
+        threats: 0,
+        total: 0
+      };
+    });
+
+    filteredScans.forEach((scan) => {
+      const dt = parseScanDate(scan);
+      const ts = dt ? dt.getTime() : endMs;
+      let targetIdx = buckets.findIndex((b) => ts >= b.startMs && ts < b.endMs);
+      if (targetIdx === -1) targetIdx = buckets.length - 1;
+      buckets[targetIdx].total += 1;
+      if (isThreatScan(scan) || isSuspiciousScan(scan)) {
+        buckets[targetIdx].threats += 1;
+      }
+    });
+
+    const rawMax = Math.max(...buckets.map((b) => b.threats), 1);
+    const maxVal = Math.max(4, Math.ceil(rawMax / 4) * 4);
+
+    const chartLeft = 36;
+    const chartRight = 496;
+    const chartTop = 18;
+    const chartBottom = 142;
+    const usableW = chartRight - chartLeft;
+    const usableH = chartBottom - chartTop;
+
+    const coords = buckets.map((b, idx) => ({
+      ...b,
+      x: chartLeft + (idx / (buckets.length - 1)) * usableW,
+      y: chartBottom - (b.threats / maxVal) * usableH
+    }));
+
+    const linePath = buildSmoothSvgPath(coords);
+    const areaPath =
+      coords.length > 0
+        ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)},${chartBottom} L ${coords[0].x.toFixed(1)},${chartBottom} Z`
+        : '';
+
+    return { buckets, maxVal, linePath, areaPath, coords };
+  }, [filteredScans, dateRange, referenceTimeMs]);
+
+  // Real Scam Types Distribution (Phishing, OTP Fraud, Investment, Malware)
+  const distributionData = useMemo(() => {
+    const categories = [
+      { key: 'Phishing', color: '#2563EB', dotClass: 'bg-[#2563EB]', count: 0 },
+      { key: 'OTP Fraud', color: '#7C3AED', dotClass: 'bg-[#7C3AED]', count: 0 },
+      { key: 'Investment', color: '#F59E0B', dotClass: 'bg-[#F59E0B]', count: 0 },
+      { key: 'Malware', color: '#EF4444', dotClass: 'bg-[#EF4444]', count: 0 }
+    ];
+
+    const threatItems = filteredScans.filter((s) => isThreatScan(s) || isSuspiciousScan(s));
+    threatItems.forEach((scan) => {
+      const cat = classifyThreatCategory(scan);
+      const target = categories.find((c) => c.key === cat);
+      if (target) target.count += 1;
+    });
+
+    const total = threatItems.length;
+    if (total === 0) {
+      return {
+        total: 0,
+        slices: categories.map((c) => ({ ...c, pct: 0, dashArray: `0 ${DONUT_CIRCUMFERENCE}`, dashOffset: 0 }))
+      };
+    }
+
+    const exactPcts = categories.map((c) => (c.count / total) * 100);
+    const floored = exactPcts.map((p) => Math.floor(p));
+    const remainder = 100 - floored.reduce((acc, v) => acc + v, 0);
+    const indicesByFrac = exactPcts
+      .map((p, i) => ({ i, frac: p - floored[i] }))
+      .sort((a, b) => b.frac - a.frac);
+    for (let k = 0; k < remainder; k++) {
+      floored[indicesByFrac[k].i] += 1;
+    }
+
+    let runningOffset = 0;
+    const slices = categories.map((c, idx) => {
+      const pct = floored[idx];
+      const arcLen = (c.count / total) * DONUT_CIRCUMFERENCE;
+      const slice = {
+        ...c,
+        pct,
+        dashArray: `${arcLen.toFixed(2)} ${(DONUT_CIRCUMFERENCE - arcLen).toFixed(2)}`,
+        dashOffset: -runningOffset
+      };
+      runningOffset += arcLen;
+      return slice;
+    });
+
+    return { total, slices };
+  }, [filteredScans]);
+
+  // Real Detection Sources breakdown
+  const detectionSources = useMemo(() => {
+    const counts = { message: 0, url: 0, qr: 0, phone: 0 };
+    filteredScans.forEach((scan) => {
+      const t = (scan.type || '').toLowerCase();
+      if (t.includes('qr')) counts.qr += 1;
+      else if (t.includes('phone') || t.includes('screenshot') || t.includes('image')) counts.phone += 1;
+      else if (t.includes('message') || t.includes('sms') || t.includes('email') || t.includes('text')) counts.message += 1;
+      else counts.url += 1;
+    });
+
+    const denom = filteredScans.length || 1;
+    const pct = (val) => (filteredScans.length > 0 ? Math.round((val / denom) * 100) : 0);
+
+    return [
+      {
+        label: 'Message (SMS / Email)',
+        count: counts.message,
+        pct: pct(counts.message),
+        barClass: 'bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA]',
+        iconBg: 'bg-indigo-50 text-[#4F46E5] border-indigo-100 dark:bg-indigo-950/50 dark:text-[#818CF8] dark:border-indigo-900/50',
+        trackBg: 'bg-indigo-50/90 dark:bg-[#162238]',
+        icon: MessageSquare
+      },
+      {
+        label: 'URL & Domain',
+        count: counts.url,
+        pct: pct(counts.url),
+        barClass: 'bg-linear-to-r from-[#2563EB] to-[#3B82F6] dark:from-[#3B82F6] dark:to-[#60A5FA]',
+        iconBg: 'bg-blue-50 text-[#2563EB] border-blue-100 dark:bg-blue-950/50 dark:text-[#60A5FA] dark:border-blue-900/50',
+        trackBg: 'bg-blue-50/90 dark:bg-[#162238]',
+        icon: ExternalLink
+      },
+      {
+        label: 'QR Code',
+        count: counts.qr,
+        pct: pct(counts.qr),
+        barClass: 'bg-linear-to-r from-[#7C3AED] to-[#9333EA] dark:from-[#8B5CF6] dark:to-[#A855F7]',
+        iconBg: 'bg-purple-50 text-[#7C3AED] border-purple-100 dark:bg-purple-950/50 dark:text-[#C084FC] dark:border-purple-900/50',
+        trackBg: 'bg-purple-50/90 dark:bg-[#162238]',
+        icon: QrCode
+      },
+      {
+        label: 'Phone & Screenshot',
+        count: counts.phone,
+        pct: pct(counts.phone),
+        barClass: 'bg-linear-to-r from-pink-500 to-rose-500 dark:from-[#EC4899] dark:to-[#F43F5E]',
+        iconBg: 'bg-pink-50 text-pink-600 border-pink-100 dark:bg-pink-950/50 dark:text-pink-400 dark:border-pink-900/50',
+        trackBg: 'bg-pink-50/90 dark:bg-[#162238]',
+        icon: Phone
+      }
+    ];
+  }, [filteredScans]);
+
+  const recentActivity = useMemo(() => filteredScans.slice(0, 3), [filteredScans]);
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
+    setReferenceTimeMs(Date.now());
     await fetchAnalytics();
-    setTimeout(() => setIsRefreshing(false), 500);
+    setTimeout(() => setIsRefreshing(false), 450);
   };
 
   const handleExportAnalytics = () => {
-    const csvContent = `data:text/csv;charset=utf-8,Metric,Value,Trend\nTotal Scans,${totalScans},+12%\nThreats Detected,${threatsDetected},+31%\nSuspicious,${suspiciousCount},+19%\nSafe,${safeCount},+12%\n`;
-    const encodedUri = encodeURI(csvContent);
+    const rows = [
+      ['Metric', 'Count', 'Share / Notes'],
+      ['Date Range', dateRange, ''],
+      ['Total Scans', String(totalScans), '100%'],
+      ['Threats Detected', String(threatsDetected), `${threatRate}%`],
+      ['Suspicious', String(suspiciousCount), `${suspiciousRate}%`],
+      ['Safe', String(safeCount), `${safeRate}%`],
+      ['', '', ''],
+      ['Category', 'Threat Count', 'Share'],
+      ...distributionData.slices.map((s) => [s.key, String(s.count), `${s.pct}%`])
+    ];
+
+    const csvBody = rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csvBody], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `scamsense_analytics_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.href = url;
+    link.download = `scamsense_analytics_${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
+  const kpiCards = [
+    {
+      label: 'Total Scans',
+      value: totalScans.toLocaleString(),
+      pill: totalScans > 0 ? dateRange : 'Ready to scan',
+      icon: BarChart3,
+      topBar: 'from-[#2563EB] to-[#4F46E5]',
+      cardTint: 'from-white via-white to-blue-50/55 dark:from-[#111C32] dark:via-[#111C32] dark:to-[#162238]',
+      iconBox: 'bg-linear-to-br from-[#2563EB] to-[#4F46E5] text-white shadow-md shadow-blue-500/25',
+      pillClass: 'bg-[#EEF2FF] text-[#2563EB] border-blue-200/80 dark:bg-[#162238] dark:text-[#60A5FA] dark:border-[#293953]',
+      hoverBorder: 'hover:border-blue-300/90 dark:hover:border-[#6366F1]'
+    },
+    {
+      label: 'Threats Detected',
+      value: threatsDetected.toLocaleString(),
+      pill: `${threatRate}% of scans`,
+      icon: ShieldAlert,
+      topBar: 'from-red-500 to-rose-600',
+      cardTint: 'from-white via-white to-red-50/50 dark:from-[#111C32] dark:via-[#111C32] dark:to-rose-950/20',
+      iconBox: 'bg-linear-to-br from-red-500 to-rose-600 text-white shadow-md shadow-red-500/25',
+      pillClass: 'bg-red-50 text-red-700 border-red-200/80 dark:bg-red-950/40 dark:text-[#FB7185] dark:border-red-900/60',
+      hoverBorder: 'hover:border-red-300/80 dark:hover:border-[#FB7185]/60'
+    },
+    {
+      label: 'Suspicious',
+      value: suspiciousCount.toLocaleString(),
+      pill: `${suspiciousRate}% of scans`,
+      icon: AlertTriangle,
+      topBar: 'from-amber-400 to-orange-500',
+      cardTint: 'from-white via-white to-amber-50/55 dark:from-[#111C32] dark:via-[#111C32] dark:to-amber-950/20',
+      iconBox: 'bg-linear-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-amber-500/25',
+      pillClass: 'bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-950/40 dark:text-[#FBBF24] dark:border-amber-900/60',
+      hoverBorder: 'hover:border-amber-300/80 dark:hover:border-[#FBBF24]/60'
+    },
+    {
+      label: 'Safe',
+      value: safeCount.toLocaleString(),
+      pill: `${safeRate}% of scans`,
+      icon: ShieldCheck,
+      topBar: 'from-emerald-500 to-teal-600',
+      cardTint: 'from-white via-white to-emerald-50/55 dark:from-[#111C32] dark:via-[#111C32] dark:to-emerald-950/20',
+      iconBox: 'bg-linear-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/25',
+      pillClass: 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/40 dark:text-[#34D399] dark:border-emerald-900/60',
+      hoverBorder: 'hover:border-emerald-300/80 dark:hover:border-[#34D399]/60'
+    }
+  ];
+
+  const activeHoveredPoint = hoveredPointIdx !== null ? trendData.coords[hoveredPointIdx] : null;
+  const activeHoveredSlice = hoveredSliceKey
+    ? distributionData.slices.find((s) => s.key === hoveredSliceKey)
+    : null;
+
   return (
-    <div className="space-y-8 animate-in fade-in duration-300">
+    <div className="analytics-grid-shell animate-in fade-in duration-300">
       
-      {/* Header with Title & Date Range Filters */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111827] dark:text-[#F1F5F9] tracking-tight">
-            Analytics
-          </h1>
-          <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#A8B6CC] mt-1">
-            Insights into your scans, threats detected and safety trends.
-          </p>
+      {/* ROW 1: HEADER */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-linear-to-tr from-[#2563EB] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA] text-white flex items-center justify-center shadow-md shadow-indigo-500/25 shrink-0">
+            <BarChart3 className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-lg sm:text-xl xl:text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9] tracking-tight leading-tight">
+                Analytics
+              </h1>
+              {analyticsSynced && (
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-900/60 text-[10px] font-semibold text-emerald-700 dark:text-[#34D399] shadow-2xs">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  Live Sync
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-[#475569] dark:text-[#A8B6CC] mt-0.5 leading-snug truncate">
+              Insights into your scans, threats detected and safety trends.
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {/* Date-Range Selector */}
           <div className="relative">
+            <Calendar className="w-3.5 h-3.5 text-[#4F46E5] dark:text-[#8494AD] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <select
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value)}
-              className="px-3.5 py-2 rounded-xl border border-[#E2E8F0] dark:border-[#293953] bg-white dark:bg-[#162238] text-xs font-bold text-slate-700 dark:text-[#F1F5F9] focus:outline-hidden cursor-pointer shadow-2xs"
+              aria-label="Select date range"
+              className="h-9 xl:h-10 pl-8.5 pr-3.5 rounded-xl border border-indigo-100/90 dark:border-[#293953] bg-white/95 dark:bg-[#162238] text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] hover:border-indigo-300 focus:outline-hidden focus:ring-4 focus:ring-[#4F46E5]/10 focus:border-[#4F46E5] cursor-pointer shadow-2xs transition"
             >
-              <option value="Last 7 Days" className="bg-white dark:bg-[#162238] text-slate-700 dark:text-[#F1F5F9]">📅 Last 7 Days</option>
-              <option value="Last 30 Days" className="bg-white dark:bg-[#162238] text-slate-700 dark:text-[#F1F5F9]">📅 Last 30 Days</option>
-              <option value="Last 90 Days" className="bg-white dark:bg-[#162238] text-slate-700 dark:text-[#F1F5F9]">📅 Last 90 Days</option>
-              <option value="All Time" className="bg-white dark:bg-[#162238] text-slate-700 dark:text-[#F1F5F9]">📅 All Time</option>
+              <option value="Last 7 Days">Last 7 Days</option>
+              <option value="Last 30 Days">Last 30 Days</option>
+              <option value="Last 90 Days">Last 90 Days</option>
+              <option value="All Time">All Time</option>
             </select>
           </div>
 
+          {/* Refresh Button */}
           <button
             onClick={handleRefresh}
-            className="p-2.5 rounded-xl border border-[#E2E8F0] dark:border-[#293953] bg-white dark:bg-[#162238] hover:bg-slate-50 dark:hover:bg-[#1E2D4A] text-slate-600 dark:text-[#A8B6CC] hover:dark:text-[#F1F5F9] transition cursor-pointer shadow-2xs"
+            aria-label="Refresh analytics"
             title="Refresh Metrics"
+            className="w-9 h-9 xl:w-10 xl:h-10 rounded-xl border border-indigo-100/90 dark:border-[#293953] bg-white/95 dark:bg-[#162238] hover:bg-[#F8FAFF] dark:hover:bg-[#1E2D4A] hover:border-indigo-300 text-slate-600 dark:text-[#A8B6CC] hover:text-[#4F46E5] dark:hover:text-[#F1F5F9] flex items-center justify-center transition-all duration-200 shadow-2xs cursor-pointer"
           >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 transition-transform ${isRefreshing ? 'animate-spin text-[#4F46E5]' : ''}`} />
           </button>
 
+          {/* Export Report Button */}
           <button
             onClick={handleExportAnalytics}
-            className="px-4 py-2 rounded-xl border border-[#E2E8F0] dark:border-[#293953] bg-white dark:bg-[#162238] hover:bg-slate-50 dark:hover:bg-[#1E2D4A] text-xs font-bold text-slate-700 dark:text-[#A8B6CC] hover:dark:text-[#F1F5F9] flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
+            className="h-9 xl:h-10 px-3.5 xl:px-4 rounded-xl bg-linear-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA] hover:from-[#1D4ED8] hover:to-[#6D28D9] text-white text-xs font-semibold flex items-center gap-2 transition-all duration-200 shadow-[0_6px_18px_-4px_rgba(79,70,229,0.4)] hover:shadow-[0_10px_24px_-4px_rgba(79,70,229,0.5)] hover:-translate-y-0.5 cursor-pointer"
           >
-            <Download className="w-4 h-4 text-slate-500 dark:text-[#8494AD]" />
+            <Download className="w-3.5 h-3.5 shrink-0" />
             <span>Export Report</span>
           </button>
         </div>
       </div>
 
-      {/* 4 KPI CARDS (Matching Reference Screenshot 2) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        
-        {/* Card 1: Total Scans */}
-        <div className="bg-white dark:bg-[#111C32] rounded-3xl p-6 border border-[#E2E8F0] dark:border-[#293953] shadow-2xs flex flex-col justify-between space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-[#60A5FA] flex items-center justify-center font-bold">
-              <BarChart3 className="w-6 h-6" />
-            </div>
-          </div>
-          <div>
-            <div className="text-xs font-bold text-slate-500 dark:text-[#8494AD] uppercase tracking-wider">Total Scans</div>
-            <div className="text-3xl font-black text-slate-900 dark:text-[#F1F5F9] mt-1 tracking-tight">{totalScans.toLocaleString()}</div>
-            <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-[#34D399] text-xs font-bold border border-emerald-200 dark:border-emerald-800/60 mt-2">
-              <TrendingUp className="w-3 h-3" />
-              <span>+12%</span>
-            </div>
-          </div>
-        </div>
+      {/* ROW 2: FOUR EQUALLY SIZED STATISTICS CARDS */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 xl:gap-4 items-stretch min-w-0">
+        {kpiCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <div
+              key={card.label}
+              className={`overflow-hidden bg-linear-to-br ${card.cardTint} backdrop-blur-md rounded-2xl border border-indigo-100/80 dark:border-[#293953] ${card.hoverBorder} shadow-[0_6px_24px_-8px_rgba(37,99,235,0.09)] hover:shadow-[0_14px_30px_-8px_rgba(79,70,229,0.16)] hover:-translate-y-0.5 transition-all duration-200 flex flex-col h-full min-w-0 group`}
+            >
+              {/* Flow Top Accent Strip */}
+              <div className={`h-[3px] w-full shrink-0 bg-linear-to-r ${card.topBar}`} />
 
-        {/* Card 2: Threats Detected */}
-        <div className="bg-white dark:bg-[#111C32] rounded-3xl p-6 border border-[#E2E8F0] dark:border-[#293953] shadow-2xs flex flex-col justify-between space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="w-12 h-12 rounded-2xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-[#FB7185] flex items-center justify-center font-bold">
-              <ShieldAlert className="w-6 h-6" />
-            </div>
-          </div>
-          <div>
-            <div className="text-xs font-bold text-slate-500 dark:text-[#8494AD] uppercase tracking-wider">Threats Detected</div>
-            <div className="text-3xl font-black text-slate-900 dark:text-[#F1F5F9] mt-1 tracking-tight">{threatsDetected}</div>
-            <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-[#34D399] text-xs font-bold border border-emerald-200 dark:border-emerald-800/60 mt-2">
-              <TrendingUp className="w-3 h-3" />
-              <span>+31%</span>
-            </div>
-          </div>
-        </div>
+              <div className="p-3.5 xl:p-4 flex-1 flex flex-col justify-between gap-2 min-w-0">
+                <div className="flex items-start justify-between gap-2.5 min-w-0">
+                  <div className="min-w-0">
+                    <span className="text-[10.5px] xl:text-[11px] font-bold text-[#64748B] dark:text-[#8494AD] uppercase tracking-wider block truncate">
+                      {card.label}
+                    </span>
+                    <div className="text-2xl xl:text-[28px] 2xl:text-[32px] font-extrabold text-[#0F172A] dark:text-[#F1F5F9] tracking-tight leading-none mt-1.5 tabular-nums">
+                      {card.value}
+                    </div>
+                  </div>
+                  <div className={`w-10 h-10 xl:w-11 xl:h-11 rounded-xl xl:rounded-2xl ${card.iconBox} flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105`}>
+                    <Icon className="w-4.5 h-4.5 xl:w-5 xl:h-5" />
+                  </div>
+                </div>
 
-        {/* Card 3: Suspicious */}
-        <div className="bg-white dark:bg-[#111C32] rounded-3xl p-6 border border-[#E2E8F0] dark:border-[#293953] shadow-2xs flex flex-col justify-between space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-[#FBBF24] flex items-center justify-center font-bold">
-              <AlertTriangle className="w-6 h-6" />
+                <div className="flex items-center justify-between">
+                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10.5px] font-semibold ${card.pillClass}`}>
+                    {card.pill}
+                  </span>
+                </div>
+              </div>
             </div>
-          </div>
-          <div>
-            <div className="text-xs font-bold text-slate-500 dark:text-[#8494AD] uppercase tracking-wider">Suspicious</div>
-            <div className="text-3xl font-black text-slate-900 dark:text-[#F1F5F9] mt-1 tracking-tight">{suspiciousCount}</div>
-            <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-[#34D399] text-xs font-bold border border-emerald-200 dark:border-emerald-800/60 mt-2">
-              <TrendingUp className="w-3 h-3" />
-              <span>+19%</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Card 4: Safe */}
-        <div className="bg-white dark:bg-[#111C32] rounded-3xl p-6 border border-[#E2E8F0] dark:border-[#293953] shadow-2xs flex flex-col justify-between space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-[#34D399] flex items-center justify-center font-bold">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
-          </div>
-          <div>
-            <div className="text-xs font-bold text-slate-500 dark:text-[#8494AD] uppercase tracking-wider">Safe</div>
-            <div className="text-3xl font-black text-slate-900 dark:text-[#F1F5F9] mt-1 tracking-tight">{safeCount.toLocaleString()}</div>
-            <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-[#34D399] text-xs font-bold border border-emerald-200 dark:border-emerald-800/60 mt-2">
-              <TrendingUp className="w-3 h-3" />
-              <span>+12%</span>
-            </div>
-          </div>
-        </div>
-
+          );
+        })}
       </div>
 
-      {/* MIDDLE GRID: TRENDS LINE CHART & DONUT CHART (Matching Reference Screenshot 2) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      {/* ROW 3: ANALYTICS CHARTS (60% / 40% EQUAL HEIGHT) */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-3.5 xl:gap-4 items-stretch min-w-0 min-h-0">
         
-        {/* Left: Scam Trends Area Chart (7 cols) */}
-        <div className="lg:col-span-7 bg-white dark:bg-[#111C32] rounded-3xl p-6 sm:p-7 border border-[#E2E8F0] dark:border-[#293953] shadow-2xs space-y-5 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-[#F1F5F9]">Scam Trends ({dateRange})</h3>
-                <p className="text-xs text-slate-500 dark:text-[#8494AD]">Daily threats detected over the past 30 days</p>
-              </div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-[#A8B6CC]">
-                <span className="w-3 h-3 rounded-full bg-purple-600 dark:bg-[#9333EA]" />
-                <span>Detected Threats</span>
-              </div>
+        {/* Left: Scam Trends (~60% width) */}
+        <section className="bg-white/95 dark:bg-[#111C32] backdrop-blur-md rounded-2xl border border-indigo-100/90 dark:border-[#293953] shadow-[0_8px_28px_-8px_rgba(79,70,229,0.1)] flex flex-col h-full min-h-0 min-w-0 overflow-hidden">
+          
+          {/* Header Strip */}
+          <div className="px-4 py-2.5 xl:px-5 xl:py-3 bg-linear-to-r from-[#F8FAFF] via-[#F4F6FF] to-[#F5F3FF]/80 dark:from-[#162238] dark:to-[#111C32] border-b border-indigo-100/70 dark:border-[#293953] flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                Scam Trends ({dateRange})
+              </h3>
+              <p className="text-[11px] text-[#64748B] dark:text-[#8494AD] truncate">
+                Threats and suspicious items detected over time
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {activeHoveredPoint ? (
+                <div className="px-2.5 py-1 rounded-full bg-white dark:bg-[#162238] border border-indigo-200 dark:border-[#293953] text-[11px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] shadow-2xs">
+                  {activeHoveredPoint.label}:{' '}
+                  <span className="text-[#7C3AED] dark:text-[#C084FC]">
+                    {activeHoveredPoint.threats} threat{activeHoveredPoint.threats === 1 ? '' : 's'}
+                  </span>{' '}
+                  ({activeHoveredPoint.total} scan{activeHoveredPoint.total === 1 ? '' : 's'})
+                </div>
+              ) : (
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#162238] border border-purple-200/70 dark:border-[#293953] text-[11px] font-semibold text-[#5B21B6] dark:text-[#C084FC] shadow-2xs">
+                  <span className="w-2 h-2 rounded-full bg-linear-to-r from-[#4F46E5] to-[#7C3AED]" />
+                  <span>Detected Threats</span>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Responsive Line Chart SVG */}
-          <div className="relative w-full h-56 pt-4">
-            <svg className="w-full h-full overflow-visible" viewBox="0 0 500 160">
-              <defs>
-                <linearGradient id="trendGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
+          <div className="p-3.5 xl:p-4 flex-1 min-h-0 flex flex-col justify-between min-w-0">
+            {filteredScans.length > 0 ? (
+              <div className="w-full flex-1 min-h-0 flex flex-col justify-between gap-1.5 min-w-0 animate-chart-reveal">
+                <div className="w-full flex-1 min-h-[115px] min-w-0 overflow-hidden">
+                  <svg className="w-full h-full overflow-hidden" viewBox="0 0 520 160" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="scamTrendAreaGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.36" />
+                        <stop offset="55%" stopColor="#4F46E5" stopOpacity="0.14" />
+                        <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.01" />
+                      </linearGradient>
+                      <linearGradient id="scamTrendStrokeGradient" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stopColor="#2563EB" />
+                        <stop offset="50%" stopColor="#4F46E5" />
+                        <stop offset="100%" stopColor="#7C3AED" />
+                      </linearGradient>
+                    </defs>
 
-              {/* Grid lines */}
-              <line x1="0" y1="20" x2="500" y2="20" stroke="#F1F5F9" className="dark:stroke-[#162238]" strokeWidth="1" />
-              <line x1="0" y1="60" x2="500" y2="60" stroke="#F1F5F9" className="dark:stroke-[#162238]" strokeWidth="1" />
-              <line x1="0" y1="100" x2="500" y2="100" stroke="#F1F5F9" className="dark:stroke-[#162238]" strokeWidth="1" />
-              <line x1="0" y1="140" x2="500" y2="140" stroke="#F1F5F9" className="dark:stroke-[#162238]" strokeWidth="1" />
+                    {/* Dashed Horizontal Grid Lines & Dynamic Y-Axis Labels */}
+                    {[0, 0.25, 0.5, 0.75, 1].map((ratio, idx) => {
+                      const yPos = 18 + ratio * 124;
+                      const tickVal = Math.round(trendData.maxVal * (1 - ratio));
+                      return (
+                        <g key={idx}>
+                          <line
+                            x1="34"
+                            y1={yPos}
+                            x2="504"
+                            y2={yPos}
+                            stroke="#E0E7FF"
+                            strokeDasharray={idx === 4 ? undefined : '4 4'}
+                            className="dark:stroke-[#1E293B]"
+                            strokeWidth="1"
+                          />
+                          <text x="6" y={yPos + 3.5} fill="#64748B" fontSize="10" fontWeight="500" className="font-sans">
+                            {tickVal}
+                          </text>
+                        </g>
+                      );
+                    })}
 
-              {/* Y Axis values */}
-              <text x="0" y="24" fill="#94A3B8" fontSize="10" className="font-sans">20</text>
-              <text x="0" y="64" fill="#94A3B8" fontSize="10" className="font-sans">15</text>
-              <text x="0" y="104" fill="#94A3B8" fontSize="10" className="font-sans">10</text>
-              <text x="0" y="144" fill="#94A3B8" fontSize="10" className="font-sans">0</text>
+                    {/* Hover Crosshair Guide */}
+                    {activeHoveredPoint && (
+                      <line
+                        x1={activeHoveredPoint.x}
+                        y1="18"
+                        x2={activeHoveredPoint.x}
+                        y2="142"
+                        stroke="#7C3AED"
+                        strokeOpacity="0.35"
+                        strokeDasharray="3 3"
+                        strokeWidth="1.5"
+                      />
+                    )}
 
-              {/* Smooth Trend Path */}
-              <path
-                d="M 30,120 Q 80,100 130,85 T 230,70 T 330,40 T 410,65 T 480,45"
-                fill="none"
-                stroke="#7C3AED"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-              />
+                    {/* Area Gradient Beneath Line */}
+                    {trendData.areaPath && (
+                      <path d={trendData.areaPath} fill="url(#scamTrendAreaGradient)" />
+                    )}
 
-              {/* Filled Area below curve */}
-              <path
-                d="M 30,120 Q 80,100 130,85 T 230,70 T 330,40 T 410,65 T 480,45 L 480,140 L 30,140 Z"
-                fill="url(#trendGradient)"
-              />
+                    {/* Smooth Vibrant Gradient Line */}
+                    {trendData.linePath && (
+                      <path
+                        d={trendData.linePath}
+                        fill="none"
+                        stroke="url(#scamTrendStrokeGradient)"
+                        strokeWidth="3.5"
+                        strokeLinecap="round"
+                      />
+                    )}
 
-              {/* Plot Data Points */}
-              <circle cx="30" cy="120" r="4" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="2" />
-              <circle cx="80" cy="100" r="4" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="2" />
-              <circle cx="130" cy="85" r="4" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="2" />
-              <circle cx="180" cy="90" r="4" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="2" />
-              <circle cx="230" cy="70" r="4" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="2" />
-              <circle cx="330" cy="40" r="5" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="2" />
-              <circle cx="410" cy="65" r="4" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="2" />
-              <circle cx="480" cy="45" r="5" fill="#7C3AED" stroke="#FFFFFF" strokeWidth="2" />
-            </svg>
+                    {/* Interactive Data Points */}
+                    {trendData.coords.map((pt, idx) => {
+                      const isHovered = hoveredPointIdx === idx;
+                      return (
+                        <g
+                          key={idx}
+                          onMouseEnter={() => setHoveredPointIdx(idx)}
+                          onMouseLeave={() => setHoveredPointIdx(null)}
+                          className="cursor-pointer"
+                        >
+                          <circle cx={pt.x} cy={pt.y} r="14" fill="transparent" />
+                          {isHovered && (
+                            <circle cx={pt.x} cy={pt.y} r="9" fill="#7C3AED" fillOpacity="0.16" />
+                          )}
+                          <circle
+                            cx={pt.x}
+                            cy={pt.y}
+                            r={isHovered ? 5.5 : 4}
+                            fill="#7C3AED"
+                            stroke="#FFFFFF"
+                            strokeWidth="2"
+                          />
+                        </g>
+                      );
+                    })}
+                  </svg>
+                </div>
 
-            {/* X Axis Labels */}
-            <div className="flex justify-between text-[11px] font-semibold text-slate-400 mt-2 px-4">
-              <span>Oct 8</span>
-              <span>Oct 14</span>
-              <span>Oct 21</span>
-              <span>Oct 28</span>
-              <span>Nov 4</span>
+                {/* X-Axis Dates */}
+                <div className="flex justify-between text-[11px] font-semibold text-[#64748B] dark:text-[#8494AD] pl-7 pr-2 gap-1 shrink-0">
+                  {trendData.coords.map((pt, idx) => (
+                    <span key={idx} className="truncate">
+                      {pt.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              /* Contained Cybersecurity Radar Empty State */
+              <div className="overflow-hidden flex-1 min-h-0 flex flex-col items-center justify-center text-center py-3 px-4 rounded-xl bg-linear-to-br from-[#F8FAFF] via-[#EEF2FF]/85 to-[#F5F3FF] dark:from-[#0F172A] dark:via-[#162238]/70 dark:to-[#111C32] border border-indigo-100/90 dark:border-[#293953]">
+                <div className="relative flex items-center justify-center mb-2">
+                  <span className="absolute w-12 h-12 rounded-2xl bg-[#4F46E5]/20 animate-radar-soft" />
+                  <div className="relative w-10 h-10 xl:w-11 xl:h-11 rounded-xl xl:rounded-2xl bg-linear-to-tr from-[#2563EB] to-[#7C3AED] text-white flex items-center justify-center shadow-md shadow-indigo-500/25">
+                    <Scan className="w-5 h-5" />
+                  </div>
+                </div>
+                <p className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                  Ready to Visualize Scam Trends
+                </p>
+                <p className="text-[11px] sm:text-xs text-[#475569] dark:text-[#A8B6CC] mt-0.5 max-w-sm leading-snug">
+                  Analyze a suspicious URL, SMS, phone number, or QR code to populate daily threat intelligence curves.
+                </p>
+                {onNavigateToScan && (
+                  <button
+                    onClick={onNavigateToScan}
+                    className="mt-2.5 px-4 py-1.5 xl:px-5 xl:py-2 rounded-xl bg-linear-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-[0_6px_18px_-4px_rgba(79,70,229,0.4)] hover:shadow-[0_10px_24px_-4px_rgba(79,70,229,0.5)] hover:-translate-y-0.5 transition-all duration-200"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Start a Scan</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Right: Scam Types Distribution (~40% width) */}
+        <section className="bg-white/95 dark:bg-[#111C32] backdrop-blur-md rounded-2xl border border-indigo-100/90 dark:border-[#293953] shadow-[0_8px_28px_-8px_rgba(79,70,229,0.1)] flex flex-col h-full min-h-0 min-w-0 overflow-hidden">
+          
+          {/* Header Strip */}
+          <div className="px-4 py-2.5 xl:px-5 xl:py-3 bg-linear-to-r from-[#F8FAFF] via-[#F4F6FF] to-[#F5F3FF]/80 dark:from-[#162238] dark:to-[#111C32] border-b border-indigo-100/70 dark:border-[#293953] flex items-center justify-between gap-2 shrink-0">
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                Scam Types Distribution
+              </h3>
+              <p className="text-[11px] text-[#64748B] dark:text-[#8494AD] truncate">
+                Breakdown by threat category
+              </p>
+            </div>
+            <div className="w-8 h-8 rounded-xl bg-white/90 dark:bg-[#162238] border border-purple-200/70 dark:border-[#293953] text-[#7C3AED] dark:text-[#C084FC] flex items-center justify-center shrink-0 shadow-2xs">
+              <PieChart className="w-4 h-4" />
             </div>
           </div>
 
-        </div>
+          <div className="p-3.5 xl:p-4 flex-1 min-h-0 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center justify-center gap-3.5 xl:gap-5 min-w-0">
+            {/* Donut Chart */}
+            <div className="relative w-32 h-32 xl:w-36 xl:h-36 2xl:w-44 2xl:h-44 flex items-center justify-center shrink-0">
+              <svg className="w-full h-full -rotate-90 overflow-hidden" viewBox="0 0 100 100">
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="38"
+                  stroke="#E0E7FF"
+                  strokeDasharray={distributionData.total === 0 ? '4 3' : undefined}
+                  className="dark:stroke-[#1E293B]"
+                  strokeWidth="14"
+                  fill="none"
+                />
 
-        {/* Right: Scam Types Distribution Donut Chart (5 cols) */}
-        <div className="lg:col-span-5 bg-white dark:bg-[#111C32] rounded-3xl p-6 sm:p-7 border border-[#E2E8F0] dark:border-[#293953] shadow-2xs space-y-5 flex flex-col justify-between">
-          <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-[#F1F5F9]">Scam Types Distribution</h3>
-            <p className="text-xs text-slate-500 dark:text-[#8494AD]">Breakdown by category</p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 py-2">
-            
-            {/* SVG Donut Chart */}
-            <div className="relative w-40 h-40 flex items-center justify-center shrink-0">
-              <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                {/* Phishing 42% */}
-                <circle cx="50" cy="50" r="38" stroke="#2563EB" strokeWidth="16" strokeDasharray="100.5 138.8" strokeDashoffset="0" fill="none" />
-                {/* OTP 28% */}
-                <circle cx="50" cy="50" r="38" stroke="#7C3AED" strokeWidth="16" strokeDasharray="67 172.3" strokeDashoffset="-100.5" fill="none" />
-                {/* Investment 18% */}
-                <circle cx="50" cy="50" r="38" stroke="#F59E0B" strokeWidth="16" strokeDasharray="43 196.3" strokeDashoffset="-167.5" fill="none" />
-                {/* Malware 12% */}
-                <circle cx="50" cy="50" r="38" stroke="#EF4444" strokeWidth="16" strokeDasharray="28.7 210.6" strokeDashoffset="-210.5" fill="none" />
+                {distributionData.total > 0 &&
+                  distributionData.slices.map((slice) =>
+                    slice.count > 0 ? (
+                      <circle
+                        key={slice.key}
+                        cx="50"
+                        cy="50"
+                        r="38"
+                        stroke={slice.color}
+                        strokeWidth={hoveredSliceKey === slice.key ? 17 : 14}
+                        strokeDasharray={slice.dashArray}
+                        strokeDashoffset={slice.dashOffset}
+                        fill="none"
+                        className="transition-all duration-200 cursor-pointer"
+                        onMouseEnter={() => setHoveredSliceKey(slice.key)}
+                        onMouseLeave={() => setHoveredSliceKey(null)}
+                      />
+                    ) : null
+                  )}
               </svg>
-              <div className="absolute text-center">
-                <span className="text-xs font-bold text-slate-400 dark:text-[#8494AD] uppercase tracking-wider block">Threats</span>
-                <span className="text-lg font-black text-slate-900 dark:text-[#F1F5F9]">100%</span>
+
+              {/* Centered Value Inside Donut */}
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div className="w-[68px] h-[68px] xl:w-20 xl:h-20 2xl:w-24 2xl:h-24 rounded-full bg-linear-to-br from-white to-[#F4F6FF] dark:from-[#162238] dark:to-[#111C32] border border-indigo-100/80 dark:border-[#293953] shadow-2xs flex flex-col items-center justify-center text-center px-1">
+                  {activeHoveredSlice ? (
+                    <>
+                      <span className="text-[9px] font-bold text-[#4F46E5] dark:text-[#818CF8] uppercase tracking-wider truncate max-w-[62px]">
+                        {activeHoveredSlice.key}
+                      </span>
+                      <span className="text-base xl:text-lg font-extrabold text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+                        {activeHoveredSlice.pct}%
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-[9px] font-bold text-[#64748B] dark:text-[#8494AD] uppercase tracking-wider">
+                        Threats
+                      </span>
+                      <span className="text-lg xl:text-xl font-extrabold text-[#0F172A] dark:text-[#F1F5F9] leading-tight tabular-nums">
+                        {distributionData.total}
+                      </span>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
 
-            {/* Donut Legend */}
-            <div className="space-y-2.5 text-xs font-semibold text-slate-700 dark:text-[#A8B6CC]">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-blue-600 shrink-0" />
-                <span>Phishing — 42%</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-purple-600 shrink-0" />
-                <span>OTP Fraud — 28%</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-amber-500 shrink-0" />
-                <span>Investment — 18%</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-red-500 shrink-0" />
-                <span>Malware — 12%</span>
-              </div>
+            {/* Aligned Legend Cards */}
+            <div className="w-full sm:flex-1 lg:w-full xl:flex-1 min-w-0 max-w-[260px] space-y-1.5">
+              {distributionData.slices.map((slice) => (
+                <div
+                  key={slice.key}
+                  onMouseEnter={() => setHoveredSliceKey(slice.key)}
+                  onMouseLeave={() => setHoveredSliceKey(null)}
+                  className={`flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-xl border text-xs transition-colors duration-150 cursor-default ${
+                    hoveredSliceKey === slice.key
+                      ? 'bg-[#EEF2FF] dark:bg-[#1E2D4A] border-indigo-300 dark:border-[#6366F1]'
+                      : 'bg-[#F8FAFF] dark:bg-[#162238]/80 border-indigo-100/70 dark:border-[#293953]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${slice.dotClass}`} />
+                    <span className="font-semibold text-[#1E293B] dark:text-[#A8B6CC] truncate">
+                      {slice.key}
+                    </span>
+                  </div>
+                  <span className="font-bold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums shrink-0">
+                    {slice.pct}%
+                  </span>
+                </div>
+              ))}
+              {distributionData.total === 0 && (
+                <p className="text-[11px] text-[#64748B] dark:text-[#8494AD] text-center xl:text-left px-1 pt-0.5">
+                  Awaiting threat detections in {dateRange.toLowerCase()}.
+                </p>
+              )}
             </div>
-
           </div>
-        </div>
+        </section>
 
       </div>
 
-      {/* BOTTOM GRID: DETECTION SOURCES & RECENT ACTIVITY (Matching Reference Screenshot 2) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      {/* ROW 4: BOTTOM ANALYTICS (50% / 50% EQUAL HEIGHT) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 xl:gap-4 items-stretch min-w-0 min-h-0">
         
-        {/* Left: Detection Sources Progress Bars (6 cols) */}
-        <div className="lg:col-span-6 bg-white dark:bg-[#111C32] rounded-3xl p-6 sm:p-7 border border-[#E2E8F0] dark:border-[#293953] shadow-2xs space-y-5">
-          <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-[#F1F5F9]">Detection Sources</h3>
-            <p className="text-xs text-slate-500 dark:text-[#8494AD]">Where threats were identified</p>
+        {/* Left: Detection Sources (50% width) */}
+        <section className="bg-white/95 dark:bg-[#111C32] backdrop-blur-md rounded-2xl p-3.5 xl:p-4 border border-indigo-100/90 dark:border-[#293953] shadow-[0_6px_24px_-8px_rgba(37,99,235,0.08)] flex flex-col justify-between gap-2.5 h-full min-h-0 min-w-0 overflow-hidden">
+          <div className="flex items-center justify-between gap-2 shrink-0 min-w-0">
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                Detection Sources
+              </h3>
+              <p className="text-[11px] text-[#64748B] dark:text-[#8494AD] truncate">
+                Channel breakdown across {totalScans} {totalScans === 1 ? 'scan' : 'scans'}
+              </p>
+            </div>
+            <span className="px-2.5 py-0.5 rounded-lg bg-[#F4F6FF] dark:bg-[#162238] border border-indigo-100 dark:border-[#293953] text-[11px] font-semibold text-[#4F46E5] dark:text-[#818CF8] shrink-0">
+              4 Channels
+            </span>
           </div>
 
-          <div className="space-y-4 pt-1">
-            
-            {/* Message Bar */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-xs font-bold text-slate-700 dark:text-[#A8B6CC]">
-                <span>Message (SMS / WhatsApp)</span>
-                <span>42%</span>
-              </div>
-              <div className="w-full h-3 rounded-full bg-slate-100 dark:bg-[#162238] overflow-hidden">
-                <div className="bg-linear-to-r from-blue-600 to-purple-600 dark:from-[#4F46E5] dark:to-[#9333EA] h-full rounded-full w-[42%]" />
-              </div>
-            </div>
-
-            {/* URL Bar */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-xs font-bold text-slate-700 dark:text-[#A8B6CC]">
-                <span>URL & Domain</span>
-                <span>31%</span>
-              </div>
-              <div className="w-full h-3 rounded-full bg-slate-100 dark:bg-[#162238] overflow-hidden">
-                <div className="bg-blue-600 dark:bg-[#60A5FA] h-full rounded-full w-[31%]" />
-              </div>
-            </div>
-
-            {/* QR Bar */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-xs font-bold text-slate-700 dark:text-[#A8B6CC]">
-                <span>QR Code</span>
-                <span>18%</span>
-              </div>
-              <div className="w-full h-3 rounded-full bg-slate-100 dark:bg-[#162238] overflow-hidden">
-                <div className="bg-purple-600 dark:bg-[#A855F7] h-full rounded-full w-[18%]" />
-              </div>
-            </div>
-
-            {/* Screenshot Bar */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-xs font-bold text-slate-700 dark:text-[#A8B6CC]">
-                <span>Screenshot OCR</span>
-                <span>12%</span>
-              </div>
-              <div className="w-full h-3 rounded-full bg-slate-100 dark:bg-[#162238] overflow-hidden">
-                <div className="bg-pink-500 dark:bg-[#EC4899] h-full rounded-full w-[12%]" />
-              </div>
-            </div>
-
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 my-auto min-w-0">
+            {detectionSources.map((src) => {
+              const Icon = src.icon;
+              return (
+                <div key={src.label} className="space-y-1 min-w-0">
+                  <div className="flex items-center justify-between text-xs gap-2 min-w-0">
+                    <span className="flex items-center gap-2 font-semibold text-[#1E293B] dark:text-[#A8B6CC] min-w-0">
+                      <span className={`w-6 h-6 xl:w-7 xl:h-7 rounded-lg border flex items-center justify-center shrink-0 ${src.iconBg}`}>
+                        <Icon className="w-3.5 h-3.5" />
+                      </span>
+                      <span className="truncate text-[11.5px] xl:text-xs">{src.label}</span>
+                    </span>
+                    <span className="font-bold text-[#0F172A] dark:text-[#F1F5F9] tabular-nums shrink-0 text-[11px]">
+                      {src.count > 0 ? `${src.count} • ${src.pct}%` : '0%'}
+                    </span>
+                  </div>
+                  <div className={`w-full h-2 rounded-full ${src.trackBg} overflow-hidden border border-indigo-100/50 dark:border-[#293953]/60`}>
+                    <div
+                      className={`${src.barClass} h-full rounded-full transition-all duration-500`}
+                      style={{ width: `${src.pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        </div>
+        </section>
 
-        {/* Right: Recent Activity List (6 cols) */}
-        <div className="lg:col-span-6 bg-white dark:bg-[#111C32] rounded-3xl p-6 sm:p-7 border border-[#E2E8F0] dark:border-[#293953] shadow-2xs space-y-5">
-          <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-[#F1F5F9]">Recent Activity</h3>
-            <p className="text-xs text-slate-500 dark:text-[#8494AD]">Latest detections with risk score</p>
+        {/* Right: Recent Activity (50% width) */}
+        <section className="bg-white/95 dark:bg-[#111C32] backdrop-blur-md rounded-2xl p-3.5 xl:p-4 border border-indigo-100/90 dark:border-[#293953] shadow-[0_6px_24px_-8px_rgba(37,99,235,0.08)] flex flex-col justify-between gap-2.5 h-full min-h-0 min-w-0 overflow-hidden">
+          <div className="flex items-center justify-between gap-2 shrink-0 min-w-0">
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                Recent Activity
+              </h3>
+              <p className="text-[11px] text-[#64748B] dark:text-[#8494AD] truncate">
+                Latest scan verdicts and risk scores
+              </p>
+            </div>
+            {onNavigateToScan && (
+              <button
+                onClick={onNavigateToScan}
+                className="text-xs font-semibold text-[#4F46E5] dark:text-[#6366F1] hover:text-[#2563EB] inline-flex items-center gap-1 cursor-pointer shrink-0 transition"
+              >
+                <span>New Scan</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
-          <div className="space-y-3">
-            
-            <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-[#293953] bg-slate-50/50 dark:bg-[#162238] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-red-100 dark:bg-red-950/50 text-red-600 dark:text-[#FB7185] flex items-center justify-center font-bold">
-                  <ShieldAlert className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-slate-900 dark:text-[#F1F5F9]">Suspicious bank domain flagged</div>
-                  <div className="text-[11px] text-slate-400 dark:text-[#8494AD]">Today • 10:32 AM</div>
-                </div>
-              </div>
-              <span className="px-2.5 py-1 rounded-full bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-[#FB7185] border border-red-200 dark:border-red-800/60 text-xs font-bold">
-                Risk: 89
-              </span>
-            </div>
+          <div className="flex-1 min-h-0 flex flex-col justify-center overflow-y-auto dashboard-scroll min-w-0">
+            {recentActivity.length > 0 ? (
+              <div className="space-y-1.5 min-w-0">
+                {recentActivity.map((item) => {
+                  const threat = isThreatScan(item);
+                  const suspicious = isSuspiciousScan(item);
+                  const Icon = threat ? ShieldAlert : suspicious ? AlertTriangle : ShieldCheck;
+                  const iconBox = threat
+                    ? 'bg-linear-to-br from-red-500 to-rose-600 text-white shadow-xs shadow-red-500/20'
+                    : suspicious
+                    ? 'bg-linear-to-br from-amber-400 to-orange-500 text-white shadow-xs shadow-amber-500/20'
+                    : 'bg-linear-to-br from-emerald-500 to-teal-600 text-white shadow-xs shadow-emerald-500/20';
+                  const riskPill = threat
+                    ? 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-[#FB7185] dark:border-red-800/60'
+                    : suspicious
+                    ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-[#FBBF24] dark:border-amber-800/60'
+                    : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-[#34D399] dark:border-emerald-800/60';
 
-            <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-[#293953] bg-slate-50/50 dark:bg-[#162238] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-[#FBBF24] flex items-center justify-center font-bold">
-                  <AlertTriangle className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-slate-900 dark:text-[#F1F5F9]">OTP phishing SMS detected</div>
-                  <div className="text-[11px] text-slate-400 dark:text-[#8494AD]">2 days ago • 2:10 PM</div>
-                </div>
+                  return (
+                    <div
+                      key={item.id}
+                      className="px-3 py-1.5 xl:py-2 rounded-xl border border-indigo-100/80 dark:border-[#293953] bg-linear-to-r from-[#F8FAFF] to-white dark:from-[#162238] dark:to-[#111C32] hover:border-indigo-200 hover:shadow-xs transition-all duration-150 flex items-center justify-between gap-3 min-w-0"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${iconBox}`}>
+                          <Icon className="w-3.5 h-3.5" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                            {item.content}
+                          </div>
+                          <div className="text-[10.5px] text-[#64748B] dark:text-[#8494AD] truncate">
+                            <span className="font-medium text-[#4F46E5] dark:text-[#818CF8]">{item.type}</span>
+                            {' • '}
+                            {item.date || item.timestamp || 'Recently'}
+                          </div>
+                        </div>
+                      </div>
+                      <span className={`px-2 py-0.5 rounded-full border text-[10.5px] font-bold shrink-0 tabular-nums ${riskPill}`}>
+                        Risk: {Math.round(item.score ?? 0)}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-[#FBBF24] border border-amber-200 dark:border-amber-800/60 text-xs font-bold">
-                Risk: 62
-              </span>
-            </div>
-
-            <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-[#293953] bg-slate-50/50 dark:bg-[#162238] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-[#34D399] flex items-center justify-center font-bold">
-                  <ShieldCheck className="w-4 h-4" />
+            ) : (
+              <div className="py-3 px-3.5 rounded-xl bg-linear-to-br from-[#F8FAFF] via-[#F4F6FF] to-[#F5F3FF]/80 dark:from-[#162238]/60 dark:to-[#111C32] border border-indigo-100/80 dark:border-[#293953] flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 min-w-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-linear-to-br from-[#2563EB]/15 to-[#7C3AED]/15 border border-indigo-200/70 dark:border-[#293953] text-[#4F46E5] dark:text-[#818CF8] flex items-center justify-center shrink-0">
+                    <Activity className="w-4.5 h-4.5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                      No recent scan activity
+                    </p>
+                    <p className="text-[11px] text-[#64748B] dark:text-[#8494AD] mt-0.5 leading-snug">
+                      Verdicts, risk scores, and timestamps will appear here after your first scan.
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <div className="text-xs font-bold text-slate-900 dark:text-[#F1F5F9]">Safe URL — no threats found</div>
-                  <div className="text-[11px] text-slate-400 dark:text-[#8494AD]">2 days ago • 2:10 PM</div>
-                </div>
+                {onNavigateToScan && (
+                  <button
+                    onClick={onNavigateToScan}
+                    className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#162238] border border-indigo-200 dark:border-[#293953] text-[#4F46E5] dark:text-[#818CF8] text-xs font-semibold hover:bg-indigo-50 transition shrink-0 cursor-pointer shadow-2xs"
+                  >
+                    Run Scan
+                  </button>
+                )}
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-[#34D399] border border-emerald-200 dark:border-emerald-800/60 text-xs font-bold">
-                Risk: 12
-              </span>
-            </div>
-
-            <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-[#293953] bg-slate-50/50 dark:bg-[#162238] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-950/50 text-purple-600 dark:text-[#C084FC] flex items-center justify-center font-bold">
-                  <Layers className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-slate-900 dark:text-[#F1F5F9]">Investment scam link blocked</div>
-                  <div className="text-[11px] text-slate-400 dark:text-[#8494AD]">3 days ago • 11:05 AM</div>
-                </div>
-              </div>
-              <span className="px-2.5 py-1 rounded-full bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-[#C084FC] border border-purple-200 dark:border-purple-800/60 text-xs font-bold">
-                Risk: 74
-              </span>
-            </div>
-
+            )}
           </div>
-        </div>
+        </section>
 
       </div>
 

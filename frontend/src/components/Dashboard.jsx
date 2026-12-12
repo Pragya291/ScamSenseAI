@@ -306,11 +306,11 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
     <div className={`h-[100dvh] w-full overflow-hidden ${darkMode ? 'bg-[#0B1120] text-[#F1F5F9]' : 'bg-[#F8FAFC] text-[#111827]'} font-sans flex selection:bg-indigo-600 selection:text-white`}>
       
       {/* 1. FIXED-WIDTH LEFT NAVIGATION SIDEBAR (No independent scrolling on desktop) */}
-      <aside className={`w-[260px] xl:w-[280px] shrink-0 hidden lg:flex flex-col justify-between p-4 xl:p-5 border-r ${darkMode ? 'bg-[#070C19] border-[#293953]' : 'bg-white border-[#E2E8F0]'} h-full overflow-hidden select-none`}>
+      <aside className={`w-[260px] xl:w-[280px] shrink-0 hidden lg:flex flex-col justify-between p-4 xl:p-5 border-r ${darkMode ? 'bg-[#070C19] border-[#293953]' : 'bg-white border-indigo-100/80'} h-full overflow-hidden select-none shadow-[4px_0_24px_-12px_rgba(37,99,235,0.08)]`}>
         <div className="space-y-5">
           
           {/* Brand Logo */}
-          <div className="px-1.5 py-0.5">
+          <div className="px-2.5 py-2 rounded-2xl bg-linear-to-r from-[#F8FAFF] via-[#F4F6FF] to-[#F5F3FF]/80 dark:from-[#0F172A] dark:to-[#111C32] border border-indigo-100/80 dark:border-[#293953]/80 shadow-2xs">
             <Logo onClick={onBackToHome} />
           </div>
 
@@ -335,16 +335,16 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
                   aria-current={isActive ? 'page' : undefined}
                   className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-[13px] xl:text-sm transition-all duration-200 cursor-pointer group ${
                     isActive
-                      ? 'bg-linear-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA] text-white font-semibold shadow-sm shadow-indigo-500/20'
-                      : 'text-slate-600 dark:text-[#A8B6CC] font-medium hover:bg-slate-100/80 dark:hover:bg-[#111C32] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
+                      ? 'bg-linear-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA] text-white font-semibold shadow-[0_8px_20px_-4px_rgba(79,70,229,0.42)] ring-1 ring-white/20'
+                      : 'text-slate-600 dark:text-[#A8B6CC] font-medium hover:bg-indigo-50/75 dark:hover:bg-[#111C32] hover:text-[#1E1B4B] dark:hover:text-[#F1F5F9] hover:translate-x-0.5'
                   }`}
                 >
                   <span className="flex items-center gap-3 min-w-0">
-                    <IconComponent className={`w-[18px] h-[18px] shrink-0 transition-colors ${isActive ? 'text-white' : 'text-slate-400 dark:text-[#8494AD] group-hover:text-slate-700 dark:group-hover:text-[#F1F5F9]'}`} />
+                    <IconComponent className={`w-[18px] h-[18px] shrink-0 transition-transform duration-200 ${isActive ? 'text-white scale-105' : 'text-slate-400 dark:text-[#8494AD] group-hover:text-[#4F46E5] dark:group-hover:text-[#F1F5F9]'}`} />
                     <span className="truncate">{label}</span>
                   </span>
                   {isActive && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-white/90 shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.9)] shrink-0" />
                   )}
                 </button>
               );
@@ -353,13 +353,13 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
         </div>
 
         {/* Bottom Sidebar Info Card & Sign Out */}
-        <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-[#293953]/70">
-          <div className="rounded-2xl bg-linear-to-br from-[#EEF3FF] via-[#F5F3FF] to-[#F8FAFC] dark:from-[#162238] dark:via-[#111C32] dark:to-[#0F172A] p-3.5 border border-[#E2E8F0] dark:border-[#293953] text-left space-y-2 shadow-2xs">
+        <div className="space-y-3 pt-4 border-t border-indigo-100/70 dark:border-[#293953]/70">
+          <div className="rounded-2xl bg-linear-to-br from-[#EEF2FF] via-[#F3E8FF]/90 to-[#E0E7FF]/75 dark:from-[#162238] dark:via-[#111C32] dark:to-[#0F172A] p-3.5 border border-indigo-200/80 dark:border-[#293953] text-left space-y-2 shadow-xs">
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-linear-to-tr from-[#2563EB] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA] text-white flex items-center justify-center shadow-2xs shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-linear-to-tr from-[#2563EB] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA] text-white flex items-center justify-center shadow-sm shadow-indigo-500/25 shrink-0">
                 <ShieldCheck className="w-4 h-4" />
               </div>
-              <h4 className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] leading-tight">
+              <h4 className="text-xs font-bold text-[#1E1B4B] dark:text-[#F1F5F9] leading-tight">
                 Smarter, Safer Internet
               </h4>
             </div>
@@ -370,7 +370,7 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
 
           <button
             onClick={handleSignOut}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl text-xs font-medium text-slate-600 dark:text-[#A8B6CC] hover:text-red-600 dark:hover:text-[#FB7185] hover:bg-red-50/80 dark:hover:bg-red-950/30 border border-[#E2E8F0] dark:border-[#293953] hover:border-red-200 dark:hover:border-red-900/50 transition-all duration-200 cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-[#A8B6CC] hover:text-red-600 dark:hover:text-[#FB7185] hover:bg-red-50/80 dark:hover:bg-red-950/30 border border-indigo-100 dark:border-[#293953] hover:border-red-200 dark:hover:border-red-900/50 transition-all duration-200 cursor-pointer shadow-2xs"
           >
             <LogOut className="w-4 h-4 shrink-0" />
             <span>Log Out</span>
@@ -462,14 +462,14 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
       <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full overflow-hidden">
         
         {/* 2. TOP NAVIGATION BAR (Compact, aligned, production-ready) */}
-        <header className={`h-16 shrink-0 px-4 sm:px-6 border-b ${darkMode ? 'bg-[#0F172A] border-[#293953]' : 'bg-white border-[#E2E8F0]'} flex items-center justify-between gap-3 sm:gap-4 sticky top-0 z-20`}>
+        <header className={`h-16 shrink-0 px-4 sm:px-6 border-b ${darkMode ? 'bg-[#0F172A] border-[#293953]' : 'bg-white/95 backdrop-blur-md border-indigo-100/80'} flex items-center justify-between gap-3 sm:gap-4 sticky top-0 z-20`}>
           
           <div className="flex items-center gap-3 flex-1 max-w-md min-w-0">
             {/* Mobile menu trigger */}
             <button
               onClick={() => setMobileSidebarOpen(true)}
               aria-label="Open Navigation"
-              className="lg:hidden w-10 h-10 rounded-xl border border-[#E2E8F0] dark:border-[#293953] text-slate-600 dark:text-[#A8B6CC] hover:bg-slate-50 dark:hover:bg-[#162238] flex items-center justify-center transition cursor-pointer shrink-0"
+              className="lg:hidden w-10 h-10 rounded-xl border border-indigo-100 dark:border-[#293953] bg-[#F8FAFF] dark:bg-[#162238] text-slate-600 dark:text-[#A8B6CC] hover:bg-indigo-50 dark:hover:bg-[#1E2D4A] flex items-center justify-center transition cursor-pointer shrink-0"
               title="Open Navigation"
             >
               <Menu className="w-4 h-4" />
@@ -477,13 +477,13 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
 
             {/* Global Search Input */}
             <div className="relative w-full min-w-0">
-              <Search className="w-4 h-4 text-slate-400 dark:text-[#8494AD] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#4F46E5]/70 dark:text-[#8494AD] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search scans, URLs, messages..."
-                className="w-full h-10 pl-10 pr-9 rounded-xl text-xs sm:text-sm border border-[#E2E8F0] dark:border-[#293953] bg-[#F8FAFC] dark:bg-[#162238] text-slate-900 dark:text-[#F1F5F9] placeholder-slate-400 dark:placeholder-[#8494AD] focus:bg-white dark:focus:bg-[#162238] focus:outline-hidden focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] dark:focus:ring-[#6366F1]/40 transition"
+                className="w-full h-10 pl-10 pr-9 rounded-xl text-xs sm:text-sm border border-indigo-100/90 dark:border-[#293953] bg-[#F4F6FF]/90 dark:bg-[#162238] text-slate-900 dark:text-[#F1F5F9] placeholder-slate-400 dark:placeholder-[#8494AD] hover:border-indigo-200 focus:bg-white dark:focus:bg-[#162238] focus:outline-hidden focus:ring-4 focus:ring-[#4F46E5]/10 focus:border-[#4F46E5] dark:focus:ring-[#6366F1]/40 transition shadow-2xs"
               />
               {searchQuery && (
                 <button
@@ -504,14 +504,14 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
             <button
               onClick={() => handleToggleDarkMode()}
               aria-label="Toggle Theme"
-              className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-all duration-200 cursor-pointer ${
+              className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-all duration-200 cursor-pointer shadow-2xs ${
                 darkMode
                   ? 'border-[#293953] bg-[#162238] text-amber-400 hover:bg-[#17243A]'
-                  : 'border-[#E2E8F0] bg-white text-slate-600 hover:bg-slate-50 hover:border-slate-300'
+                  : 'border-indigo-100/90 bg-[#F8FAFF] text-slate-600 hover:bg-indigo-50/70 hover:border-indigo-200 hover:text-[#4F46E5]'
               }`}
               title="Toggle Theme"
             >
-              {darkMode ? <Sun className="w-[18px] h-[18px] text-amber-400" /> : <Moon className="w-[18px] h-[18px] text-slate-600" />}
+              {darkMode ? <Sun className="w-[18px] h-[18px] text-amber-400" /> : <Moon className="w-[18px] h-[18px]" />}
             </button>
 
             {/* Notification bell */}
@@ -519,7 +519,7 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
               <button
                 onClick={() => setNotificationsOpen(!notificationsOpen)}
                 aria-label="Notifications"
-                className="w-10 h-10 rounded-xl border border-[#E2E8F0] dark:border-[#293953] bg-white dark:bg-[#162238] text-slate-600 dark:text-[#A8B6CC] hover:bg-slate-50 dark:hover:bg-[#17243A] hover:border-slate-300 flex items-center justify-center transition-all duration-200 relative cursor-pointer"
+                className="w-10 h-10 rounded-xl border border-indigo-100/90 dark:border-[#293953] bg-[#F8FAFF] dark:bg-[#162238] text-slate-600 dark:text-[#A8B6CC] hover:bg-indigo-50/70 dark:hover:bg-[#17243A] hover:border-indigo-200 hover:text-[#4F46E5] flex items-center justify-center transition-all duration-200 relative cursor-pointer shadow-2xs"
               >
                 <Bell className="w-[18px] h-[18px]" />
                 <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#FB7185] ring-2 ring-white dark:ring-[#162238]" />
@@ -543,9 +543,9 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
             <div className="relative">
               <button
                 onClick={() => setProfileOpen(!profileOpen)}
-                className="h-10 flex items-center gap-2 p-1.5 sm:pr-3 rounded-full border border-[#E2E8F0] dark:border-[#293953] bg-white dark:bg-[#162238] hover:bg-slate-50 dark:hover:bg-[#17243A] hover:border-slate-300 transition-all duration-200 cursor-pointer"
+                className="h-10 flex items-center gap-2.5 p-1.5 sm:pr-3 rounded-full border border-indigo-100/90 dark:border-[#293953] bg-[#F8FAFF] dark:bg-[#162238] hover:bg-indigo-50/60 dark:hover:bg-[#17243A] hover:border-indigo-200 transition-all duration-200 cursor-pointer shadow-2xs"
               >
-                <div className="w-7 h-7 rounded-full bg-linear-to-tr from-[#2563EB] to-[#7C3AED] text-white font-bold text-xs flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
+                <div className="w-7 h-7 rounded-full bg-linear-to-tr from-[#2563EB] to-[#7C3AED] text-white font-bold text-xs flex items-center justify-center overflow-hidden shrink-0 ring-2 ring-indigo-100 dark:ring-indigo-900/50 shadow-xs">
                   {user?.photoURL ? (
                     <img 
                       src={user.photoURL} 
@@ -604,12 +604,18 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
         <main className={`flex-1 min-w-0 min-h-0 dashboard-scroll flex flex-col ${
           activeTab === 'threat-intel'
             ? 'p-4 sm:p-5 lg:p-6 xl:p-7 overflow-y-auto overflow-x-hidden'
+            : activeTab === 'analytics'
+            ? 'p-3.5 sm:p-4 xl:p-5 analytics-main-pane bg-linear-to-br from-[#F8FAFF] via-[#F4F6FF] to-[#F5F3FF]/65 dark:from-[#0B1120] dark:via-[#0B1120] dark:to-[#0F172A]'
             : activeTab === 'home' || activeTab === 'scan'
             ? 'p-2 sm:p-2.5 xl:p-3 2xl:p-4 overflow-y-auto lg:overflow-hidden justify-between'
             : 'p-2 sm:p-2.5 xl:p-3 2xl:p-4 overflow-y-auto'
         }`}>
           <div className={`w-full max-w-[1600px] mx-auto min-w-0 ${
-            activeTab === 'home' || activeTab === 'scan' ? 'lg:h-full flex flex-col justify-between min-h-0' : ''
+            activeTab === 'home' || activeTab === 'scan'
+              ? 'lg:h-full flex flex-col justify-between min-h-0'
+              : activeTab === 'analytics'
+              ? 'lg:h-full min-h-0'
+              : ''
           }`}>
             
             {/* TAB 1: SCAN WORKSPACE */}
@@ -640,7 +646,11 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
 
             {/* TAB 4: ANALYTICS */}
             {activeTab === 'analytics' && (
-              <AnalyticsDashboard scans={scans} />
+              <AnalyticsDashboard
+                scans={scans}
+                searchQuery={searchQuery}
+                onNavigateToScan={() => setActiveTab('scan')}
+              />
             )}
 
             {/* TAB 5: SETTINGS */}
