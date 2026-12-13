@@ -7,6 +7,7 @@ import ThreatIntelligenceView from './ThreatIntelligenceView';
 import { ScanHistory } from './ScanHistoryView';
 import { AnalyticsDashboard } from './AnalyticsView';
 import SettingsView from './SettingsView';
+import HomeDashboard from './HomeDashboard';
 import { 
   Home, 
   Scan, 
@@ -19,27 +20,13 @@ import {
   Moon, 
   Sun, 
   LogOut, 
-  Sparkles, 
-  ArrowRight, 
   ShieldCheck, 
-  AlertTriangle, 
-  XCircle, 
-  CheckCircle2, 
-  QrCode, 
-  UploadCloud, 
-  MessageSquare, 
-  Mail, 
-  Phone, 
-  ExternalLink,
-  ChevronRight,
   ChevronDown,
-  Info,
   User,
-  Copy,
-  Check,
-  FileText,
   Menu,
-  X
+  X,
+  PanelLeftClose,
+  PanelLeftOpen
 } from 'lucide-react';
 import { getScanHistory, deleteScanHistory, scanUrl, scanText, scanPhone, scanQr, scanContent } from '../services/api';
 import { analyzeSecurityContent } from '../services/securityEngine';
@@ -139,8 +126,14 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
                 ? 'bg-amber-50 text-amber-700 border-amber-200' 
                 : 'bg-emerald-50 text-emerald-700 border-emerald-200',
               iconBg: (score >= 70) ? 'bg-red-100 text-red-600' : (score >= 35) ? 'bg-amber-100 text-amber-600' : 'bg-emerald-100 text-emerald-600',
-              indicators: [item.summary || `${item.scam_category || 'Scam'} analysis recorded`],
-              recommendation: 'View scan record for complete threat intelligence breakdown.'
+              indicators: Array.isArray(item.indicators) && item.indicators.length > 0
+                ? item.indicators
+                : [item.summary || `${item.scam_category || 'Scam'} analysis recorded`],
+              explanation: item.explanation || item.summary || '',
+              saferSteps: Array.isArray(item.recommendations) && item.recommendations.length > 0
+                ? item.recommendations
+                : [],
+              recommendation: (Array.isArray(item.recommendations) && item.recommendations[0]) || 'View scan record for complete threat intelligence breakdown.'
             };
           });
 
@@ -172,6 +165,8 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [initialThreatId, setInitialThreatId] = useState(null);
   const notificationsRef = React.useRef(null);
   const profileRef = React.useRef(null);
 
@@ -202,6 +197,8 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
   // Quick Scan Input states on Home tab
   const [scanType, setScanType] = useState('URL');
   const [inputValue, setInputValue] = useState('');
+  const [emailSender, setEmailSender] = useState('');
+  const [phoneCountry, setPhoneCountry] = useState('+91');
   const [selectedFile, setSelectedFile] = useState(null);
   const [isScanning, setIsScanning] = useState(false);
 
@@ -260,66 +257,115 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
   };
 
   // Real Quick Scan Submission on Home Tab connected to FastAPI
-  const handleRunScan = async (overrideValue = null) => {
-    const textToScan = overrideValue || inputValue || (selectedFile ? selectedFile.name : '');
-    if (!textToScan.trim() || isScanning) return;
+  const handleRunScan = async (overrideValue = null, overrideType = null) => {
+    const activeType = overrideType || scanType;
+    const rawText = overrideValue !== null ? overrideValue : (inputValue || (selectedFile ? selectedFile.name : ''));
+    const textToScan = rawText.trim();
+    if (!textToScan || isScanning) return;
+
+    // Input format validation per active scan mode
+    if (activeType === 'URL' && !textToScan.startsWith('http://') && !textToScan.startsWith('https://') && !textToScan.includes('.')) {
+      setScanError('Please enter a valid URL or domain (e.g. https://example.com).');
+      return;
+    }
+    if ((activeType === 'Phone' || activeType === 'Phone Number') && textToScan.replace(/\D/g, '').length < 7) {
+      setScanError('Please enter a valid phone number with at least 7 digits.');
+      return;
+    }
+    if ((activeType === 'Message' || activeType === 'Email') && textToScan.length < 3) {
+      setScanError(`Please enter at least 3 characters of ${activeType.toLowerCase()} content to analyze.`);
+      return;
+    }
 
     setIsScanning(true);
     setScanError('');
 
+    const formattedPhone =
+      (activeType === 'Phone' || activeType === 'Phone Number') && !textToScan.startsWith('+') && phoneCountry
+        ? `${phoneCountry} ${textToScan}`
+        : textToScan;
+
     try {
       let res = null;
-      if (scanType === 'URL') {
-        res = await scanUrl(textToScan.trim());
-      } else if (scanType === 'Phone' || scanType === 'Phone Number') {
-        res = await scanPhone(textToScan.trim());
-      } else if (scanType === 'QR Code' || scanType === 'QR') {
+      if (activeType === 'URL') {
+        res = await scanUrl(textToScan);
+      } else if (activeType === 'Phone' || activeType === 'Phone Number') {
+        res = await scanPhone(formattedPhone);
+      } else if (activeType === 'Email') {
+        res = await scanText(textToScan, emailSender.trim());
+      } else if (activeType === 'QR Code' || activeType === 'QR') {
         if (selectedFile) {
           const fd = new FormData();
           fd.append('file', selectedFile);
           res = await scanQr(fd);
         } else {
-          res = await scanContent({ content: textToScan.trim(), scan_type: 'qr' });
+          res = await scanContent({ content: textToScan, scan_type: 'qr' });
         }
       } else {
-        res = await scanText(textToScan.trim());
+        res = await scanText(textToScan);
       }
 
       if (res && res.data) {
         const data = res.data;
         const score = Math.round(data.risk_score !== undefined ? data.risk_score : 0);
-        const verdict = (data.verdict === 'SCAM' || data.verdict === 'High Risk' || score >= 70) 
-          ? 'High Risk' 
-          : (data.verdict === 'SUSPICIOUS' || data.verdict === 'Suspicious' || score >= 35) 
-          ? 'Suspicious' 
+        const verdict = (data.verdict === 'SCAM' || data.verdict === 'High Risk' || data.risk_level === 'High Risk' || score >= 70)
+          ? 'High Risk'
+          : (data.verdict === 'SUSPICIOUS' || data.verdict === 'Suspicious' || data.risk_level === 'Suspicious' || score >= 35)
+          ? 'Suspicious'
           : 'Safe';
+
+        const indicators = (data.indicators && data.indicators.length > 0)
+          ? data.indicators
+          : (data.red_flags && data.red_flags.length > 0)
+          ? data.red_flags
+          : (data.threat_indicators && data.threat_indicators.length > 0)
+          ? data.threat_indicators.map((t) => t.description).filter(Boolean)
+          : ['Analysis verified by security engine.'];
+
+        const saferSteps = (data.recommendations && data.recommendations.length > 0)
+          ? data.recommendations
+          : (data.recommended_actions && data.recommended_actions.length > 0)
+          ? data.recommended_actions
+          : [];
+
+        const explanation = data.explanation || data.summary || data.analysis || '';
 
         const newScanObj = {
           id: data.scan_id || 'scan-' + Date.now(),
-          content: textToScan.trim(),
-          type: scanType,
+          content: activeType === 'Phone' || activeType === 'Phone Number' ? formattedPhone : textToScan,
+          type: activeType.toUpperCase(),
           timestamp: 'Just now',
           date: new Date().toISOString().replace('T', ' ').substring(0, 16),
           score,
           verdict,
           badgeClass: verdict === 'High Risk' ? 'bg-red-50 text-red-700 border-red-200' : verdict === 'Suspicious' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200',
           iconBg: verdict === 'High Risk' ? 'bg-red-100 text-red-600' : verdict === 'Suspicious' ? 'bg-amber-100 text-amber-600' : 'bg-emerald-100 text-emerald-600',
-          indicators: data.indicators || data.red_flags || ['Analysis verified by security engine.'],
-          recommendation: (data.recommendations && data.recommendations[0]) || data.explanation || 'Proceed with standard caution.'
+          indicators,
+          explanation,
+          saferSteps,
+          scamCategory: data.scam_category || '',
+          executionTime: data.execution_time_ms || 0,
+          securityChecks: data.security_checks || {},
+          recommendation: saferSteps[0] || explanation || 'Proceed with standard caution.'
         };
 
         setScans(prev => [newScanObj, ...prev.filter(s => s.id !== newScanObj.id)]);
         setSelectedScan(newScanObj);
         setInputValue('');
+        if (activeType === 'Email') setEmailSender('');
         setSelectedFile(null);
       }
     } catch (err) {
       console.warn('Backend server offline or unreachable, applying client-side threat engine:', err);
-      // Offline / Local Threat Engine Fallback: authentic heuristic analysis
-      const localAnalysis = analyzeSecurityContent(textToScan.trim(), scanType);
+      const localAnalysis = analyzeSecurityContent(
+        activeType === 'Phone' || activeType === 'Phone Number' ? formattedPhone : textToScan,
+        activeType,
+        { sender: emailSender.trim() }
+      );
       setScans(prev => [localAnalysis, ...prev.filter(s => s.id !== localAnalysis.id)]);
       setSelectedScan(localAnalysis);
       setInputValue('');
+      if (activeType === 'Email') setEmailSender('');
       setSelectedFile(null);
     } finally {
       setIsScanning(false);
@@ -334,14 +380,23 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
   return (
     <div className={`h-[100dvh] w-full overflow-hidden ${darkMode ? 'bg-[#0B1120] text-[#F1F5F9]' : 'bg-[#F8FAFC] text-[#111827]'} font-sans flex selection:bg-indigo-600 selection:text-white`}>
       
-      {/* 1. FIXED-WIDTH LEFT NAVIGATION SIDEBAR */}
-      <aside className={`w-[244px] xl:w-[256px] shrink-0 hidden lg:flex flex-col justify-between p-3.5 xl:p-4 border-r ${darkMode ? 'bg-linear-to-b from-[#070C19] via-[#080E1E] to-[#070C19] border-[#293953]' : 'bg-linear-to-b from-white via-[#FCFDFF] to-[#F8FAFF] border-slate-200/85'} h-full overflow-hidden select-none shadow-[4px_0_28px_-16px_rgba(37,99,235,0.12)]`}>
+      {/* 1. COLLAPSIBLE LEFT NAVIGATION SIDEBAR */}
+      <aside className={`${sidebarCollapsed ? 'w-[76px] p-2.5' : 'w-[232px] xl:w-[248px] p-3.5 xl:p-4'} shrink-0 hidden lg:flex flex-col justify-between border-r ${darkMode ? 'bg-linear-to-b from-[#070C19] via-[#080E1E] to-[#070C19] border-[#293953]' : 'bg-linear-to-b from-white via-[#FCFDFF] to-[#F8FAFF] border-slate-200/85'} h-full overflow-hidden select-none shadow-[4px_0_28px_-16px_rgba(37,99,235,0.12)] transition-all duration-200`}>
         <div className="flex-1 min-h-0 overflow-y-auto dashboard-scroll space-y-5 pr-0.5">
           
-          {/* Brand Logo */}
-          <div className="relative overflow-hidden px-3 py-2.5 rounded-2xl bg-linear-to-br from-[#EFF6FF] via-white to-[#F5F3FF] dark:from-[#0F172A] dark:via-[#111C32] dark:to-[#162238] border border-blue-100/90 dark:border-[#293953] shadow-[0_4px_14px_-6px_rgba(37,99,235,0.18)] flex items-center justify-between transition-all duration-200 hover:border-indigo-200/90 dark:hover:border-indigo-500/40">
+          {/* Brand Logo + Collapse Toggle */}
+          <div className={`relative overflow-hidden ${sidebarCollapsed ? 'px-2 py-2.5 justify-center' : 'px-3 py-2.5 justify-between'} rounded-2xl bg-linear-to-br from-[#EFF6FF] via-white to-[#F5F3FF] dark:from-[#0F172A] dark:via-[#111C32] dark:to-[#162238] border border-blue-100/90 dark:border-[#293953] shadow-[0_4px_14px_-6px_rgba(37,99,235,0.18)] flex items-center gap-2 transition-all duration-200 hover:border-indigo-200/90 dark:hover:border-indigo-500/40`}>
             <div className="absolute -right-6 -top-6 w-16 h-16 rounded-full bg-linear-to-br from-blue-500/10 to-purple-500/15 blur-xl pointer-events-none" />
-            <Logo onClick={onBackToHome} compact className="relative z-10" />
+            {!sidebarCollapsed && <Logo onClick={onBackToHome} compact className="relative z-10 min-w-0" />}
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed((prev) => !prev)}
+              aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              className="relative z-10 w-7 h-7 rounded-lg text-slate-500 dark:text-[#94A3B8] hover:text-[#2563EB] dark:hover:text-white hover:bg-blue-50 dark:hover:bg-[#1E2D4A] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            >
+              {sidebarCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+            </button>
           </div>
 
           {/* Navigation Links */}
@@ -362,14 +417,15 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
                     if (id === 'scan') setTargetScanType('URL');
                     setActiveTab(id);
                   }}
+                  title={sidebarCollapsed ? label : undefined}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-[13px] xl:text-[13.5px] transition-all duration-200 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 ${
+                  className={`relative w-full flex items-center ${sidebarCollapsed ? 'justify-center px-2 py-2.5' : 'justify-between gap-2.5 px-3 py-2.5'} rounded-xl text-[13px] xl:text-[13.5px] transition-all duration-200 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 ${
                     isActive
                       ? 'bg-linear-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:from-[#4F46E5] dark:via-[#6366F1] dark:to-[#9333EA] text-white font-semibold shadow-[0_8px_20px_-6px_rgba(79,70,229,0.48)] ring-1 ring-inset ring-white/25'
                       : 'text-slate-600 dark:text-[#A8B6CC] font-medium hover:bg-[#EFF6FF]/95 dark:hover:bg-[#111C32] hover:text-[#1E40AF] dark:hover:text-[#F1F5F9] hover:translate-x-0.5 active:scale-[0.99]'
                   }`}
                 >
-                  <span className="flex items-center gap-3 min-w-0">
+                  <span className={`flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3 min-w-0'}`}>
                     <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200 ${
                       isActive
                         ? 'bg-white/15 text-white shadow-2xs'
@@ -377,9 +433,9 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
                     }`}>
                       <IconComponent className="w-[17px] h-[17px] transition-transform duration-200 group-hover:scale-105" />
                     </span>
-                    <span className="truncate">{label}</span>
+                    {!sidebarCollapsed && <span className="truncate">{label}</span>}
                   </span>
-                  {isActive && (
+                  {isActive && !sidebarCollapsed && (
                     <span className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.95)] shrink-0" />
                   )}
                 </button>
@@ -390,32 +446,44 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
 
         {/* Bottom Sidebar Info Card & Sign Out */}
         <div className="shrink-0 space-y-2.5 pt-3 border-t border-slate-200/70 dark:border-[#293953]/70">
-          <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-[#EFF6FF] via-[#F5F3FF] to-[#EEF2FF] dark:from-[#162238] dark:via-[#121D34] dark:to-[#0F172A] p-3.5 border border-indigo-200/70 dark:border-[#293953] text-left space-y-2 shadow-[0_4px_14px_-6px_rgba(79,70,229,0.14)]">
-            <div className="absolute -right-5 -bottom-5 w-16 h-16 rounded-full bg-linear-to-tr from-[#2563EB]/15 to-[#7C3AED]/20 blur-xl pointer-events-none" />
-            <div className="relative z-10 flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-linear-to-tr from-[#2563EB] via-[#4F46E5] to-[#7C3AED] text-white flex items-center justify-center shadow-sm shadow-indigo-500/25 ring-1 ring-white/25 shrink-0">
+          {!sidebarCollapsed ? (
+            <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-[#EFF6FF] via-[#F5F3FF] to-[#EEF2FF] dark:from-[#162238] dark:via-[#121D34] dark:to-[#0F172A] p-3.5 border border-indigo-200/70 dark:border-[#293953] text-left space-y-2 shadow-[0_4px_14px_-6px_rgba(79,70,229,0.14)]">
+              <div className="absolute -right-5 -bottom-5 w-16 h-16 rounded-full bg-linear-to-tr from-[#2563EB]/15 to-[#7C3AED]/20 blur-xl pointer-events-none" />
+              <div className="relative z-10 flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-linear-to-tr from-[#2563EB] via-[#4F46E5] to-[#7C3AED] text-white flex items-center justify-center shadow-sm shadow-indigo-500/25 ring-1 ring-white/25 shrink-0">
+                  <ShieldCheck className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="block text-[9.5px] font-bold uppercase tracking-wider text-[#4F46E5] dark:text-[#818CF8] leading-none">
+                    AI Protection
+                  </span>
+                  <h4 className="text-[12.5px] font-bold text-[#1E1B4B] dark:text-[#F1F5F9] leading-tight tracking-tight mt-0.5 truncate">
+                    Smarter, Safer Internet
+                  </h4>
+                </div>
+              </div>
+              <p className="relative z-10 text-[11px] text-slate-600 dark:text-[#A8B6CC] leading-relaxed">
+                Analyze suspicious content and make informed security decisions.
+              </p>
+            </div>
+          ) : (
+            <div
+              title="AI Protection — Smarter, Safer Internet"
+              className="w-full py-2 rounded-xl bg-linear-to-br from-[#EFF6FF] to-[#F5F3FF] dark:from-[#162238] dark:to-[#0F172A] border border-indigo-200/70 dark:border-[#293953] flex items-center justify-center"
+            >
+              <div className="w-8 h-8 rounded-xl bg-linear-to-tr from-[#2563EB] via-[#4F46E5] to-[#7C3AED] text-white flex items-center justify-center shadow-sm">
                 <ShieldCheck className="w-4 h-4" />
               </div>
-              <div className="min-w-0">
-                <span className="block text-[9.5px] font-bold uppercase tracking-wider text-[#4F46E5] dark:text-[#818CF8] leading-none">
-                  AI Protection
-                </span>
-                <h4 className="text-[12.5px] font-bold text-[#1E1B4B] dark:text-[#F1F5F9] leading-tight tracking-tight mt-0.5 truncate">
-                  Smarter, Safer Internet
-                </h4>
-              </div>
             </div>
-            <p className="relative z-10 text-[11px] text-slate-600 dark:text-[#A8B6CC] leading-relaxed">
-              Analyze suspicious content and make informed security decisions.
-            </p>
-          </div>
+          )}
 
           <button
             onClick={handleSignOut}
+            title={sidebarCollapsed ? 'Log Out' : undefined}
             className="w-full flex items-center justify-center gap-2 h-9.5 px-3 rounded-xl text-xs font-semibold text-slate-600 dark:text-[#A8B6CC] hover:text-red-600 dark:hover:text-[#FB7185] hover:bg-red-50/85 dark:hover:bg-red-950/30 border border-slate-200/85 dark:border-[#293953] hover:border-red-200 dark:hover:border-red-900/50 transition-all duration-200 cursor-pointer shadow-2xs active:scale-[0.99]"
           >
             <LogOut className="w-4 h-4 shrink-0" />
-            <span>Log Out</span>
+            {!sidebarCollapsed && <span>Log Out</span>}
           </button>
         </div>
       </aside>
@@ -709,7 +777,9 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
             ? 'p-3.5 sm:p-4 lg:px-6 lg:py-4 xl:px-7 xl:py-5 scan-history-main-pane bg-linear-to-br from-[#F8FAFF] via-[#F6F8FF] to-[#F5F3FF]/65 dark:from-[#0B1120] dark:via-[#0B1120] dark:to-[#0F172A]'
             : activeTab === 'settings'
             ? 'px-4 py-2.5 sm:px-5 sm:py-3 2xl:px-6 2xl:py-4 overflow-y-auto overflow-x-hidden bg-[#F8FAFF] dark:bg-[#0B1120]'
-            : activeTab === 'home' || activeTab === 'scan'
+            : activeTab === 'home'
+            ? 'p-3 sm:p-3.5 xl:p-4 2xl:p-5 home-main-pane justify-between bg-linear-to-br from-[#F8FAFF] via-[#F6F8FF] to-[#F5F3FF]/50 dark:from-[#0B1120] dark:via-[#0B1120] dark:to-[#0F172A]'
+            : activeTab === 'scan'
             ? 'p-2 sm:p-2.5 xl:p-3 2xl:p-4 overflow-y-auto lg:overflow-hidden justify-between'
             : 'p-2 sm:p-2.5 xl:p-3 2xl:p-4 overflow-y-auto overflow-x-hidden'
         }`}>
@@ -735,6 +805,8 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
               <ThreatIntelligenceView 
                 scans={scans}
                 onNavigateToScan={handleNavigateToScanFromThreat}
+                initialThreatId={initialThreatId}
+                onClearInitialThreat={() => setInitialThreatId(null)}
               />
             )}
 
@@ -771,415 +843,32 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
 
             {/* TAB 0: HOMEPAGE (Full-Width Hero, 4-Card Stats Row & Two-Column Main Content) */}
             {activeTab === 'home' && (
-              <div className="flex flex-col justify-between gap-2 xl:gap-2.5 2xl:gap-3 w-full lg:h-full min-w-0 min-h-0">
-                
-                {/* 1. FULL-WIDTH AI-POWERED FRAUD DETECTION BANNER */}
-                <div 
-                  className="w-full min-w-0 relative shrink-0 overflow-hidden rounded-xl xl:rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 xl:px-5 xl:py-3 text-white shadow-md shadow-blue-600/15 border border-blue-400/30 flex items-center"
-                  style={{ background: 'linear-gradient(110deg, #2563EB 0%, #3B82F6 45%, #6366F1 100%)' }}
-                >
-                  {/* Ambient subtle light accents */}
-                  <div className="absolute -top-16 -right-16 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none" />
-                  <div className="absolute -bottom-12 -left-12 w-52 h-52 bg-indigo-300/20 rounded-full blur-2xl pointer-events-none" />
-
-                  <div className="relative z-10 w-full flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-4 lg:gap-6">
-                    {/* Left: Typography & Hierarchy */}
-                    <div className="space-y-0.5 sm:space-y-1 max-w-2xl min-w-0">
-                      {/* Translucent Badge */}
-                      <div 
-                        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] xl:text-[11px] font-bold uppercase tracking-wider text-white shadow-xs backdrop-blur-md"
-                        style={{ 
-                          backgroundColor: 'rgba(255, 255, 255, 0.16)', 
-                          borderColor: 'rgba(255, 255, 255, 0.28)', 
-                          borderWidth: '1px' 
-                        }}
-                      >
-                        <Sparkles className="w-3 h-3 text-blue-100" />
-                        <span>AI-POWERED FRAUD DETECTION</span>
-                      </div>
-
-                      {/* Heading */}
-                      <h1 className="text-base sm:text-lg lg:text-xl xl:text-2xl font-extrabold text-white tracking-tight leading-tight drop-shadow-xs">
-                        Think Before You Click. <span className="text-white">Let AI Check.</span>
-                      </h1>
-
-                      {/* Subtitle - Unclipped and completely readable */}
-                      <p 
-                        className="text-[11px] sm:text-xs xl:text-sm text-white/90 leading-snug font-normal max-w-xl xl:max-w-2xl"
-                      >
-                        Analyze suspicious links, messages, emails, and phone numbers with advanced AI. Get instant, evidence-backed insights and stay protected from scams.
-                      </p>
-                    </div>
-
-                    {/* Right: Category Labels & Glass Shield Container */}
-                    <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 self-start md:self-center">
-                      {/* Category Labels - horizontal tags on desktop */}
-                      <div className="hidden sm:flex flex-row gap-1.5 xl:gap-2 text-[11px] xl:text-xs font-semibold">
-                        {['URLs', 'SMS', 'Phone Numbers'].map((label) => (
-                          <span 
-                            key={label}
-                            className="px-2.5 py-1 rounded-lg text-white text-center backdrop-blur-md transition-colors duration-200 cursor-default select-none shadow-xs hover:bg-white/20 whitespace-nowrap"
-                            style={{ 
-                              backgroundColor: 'rgba(255, 255, 255, 0.16)', 
-                              borderColor: 'rgba(255, 255, 255, 0.28)', 
-                              borderWidth: '1px' 
-                            }}
-                          >
-                            {label}
-                          </span>
-                        ))}
-                      </div>
-
-                      {/* Translucent Blue-Purple Glass Shield Container */}
-                      <div 
-                        className="w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 xl:w-13 xl:h-13 rounded-xl flex items-center justify-center relative backdrop-blur-md shadow-md shadow-blue-950/20 shrink-0"
-                        style={{ 
-                          backgroundColor: 'rgba(255, 255, 255, 0.16)', 
-                          borderColor: 'rgba(255, 255, 255, 0.28)', 
-                          borderWidth: '1px' 
-                        }}
-                      >
-                        <ShieldCheck className="w-5 h-5 sm:w-5.5 sm:h-5.5 xl:w-6.5 xl:h-6.5 text-white relative z-10 drop-shadow-sm" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 2. FOUR STATISTICS CARDS (ONE BALANCED ROW ON DESKTOP) */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 xl:gap-2.5 2xl:gap-3 w-full min-w-0 shrink-0">
-                  
-                  {/* Total Scans */}
-                  <div className="p-2 sm:p-2.5 xl:p-3 min-h-[58px] xl:min-h-[66px] rounded-xl xl:rounded-2xl bg-white dark:bg-[#111C32] border border-[#E2E8F0] dark:border-[#293953] shadow-xs flex items-center justify-between min-w-0 transition hover:shadow-xs hover:border-blue-200 dark:hover:border-blue-900/50">
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="text-[9px] sm:text-[10px] xl:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#8494AD] truncate">TOTAL SCANS</div>
-                      <div className="text-lg sm:text-xl xl:text-2xl font-black text-slate-900 dark:text-[#F1F5F9] leading-tight">{totalScans}</div>
-                      <div className="text-[10px] sm:text-[11px] text-slate-400 dark:text-[#8494AD] leading-none truncate">All completed analyses</div>
-                    </div>
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 xl:w-9 xl:h-9 rounded-lg xl:rounded-xl bg-blue-50 dark:bg-[#162238] text-blue-600 dark:text-[#6366F1] flex items-center justify-center shrink-0 ml-2">
-                      <Scan className="w-3.5 h-3.5 sm:w-4 sm:h-4 xl:w-4.5 xl:h-4.5" />
-                    </div>
-                  </div>
-
-                  {/* Threats Detected */}
-                  <div className="p-2 sm:p-2.5 xl:p-3 min-h-[58px] xl:min-h-[66px] rounded-xl xl:rounded-2xl bg-white dark:bg-[#111C32] border border-[#E2E8F0] dark:border-[#293953] shadow-xs flex items-center justify-between min-w-0 transition hover:shadow-xs hover:border-red-200 dark:hover:border-red-900/50">
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="text-[9px] sm:text-[10px] xl:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#8494AD] truncate">THREATS DETECTED</div>
-                      <div className="text-lg sm:text-xl xl:text-2xl font-black text-red-600 dark:text-[#FB7185] leading-tight">{threatsDetected}</div>
-                      <div className="text-[10px] sm:text-[11px] text-slate-400 dark:text-[#8494AD] leading-none truncate">High risk threats</div>
-                    </div>
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 xl:w-9 xl:h-9 rounded-lg xl:rounded-xl bg-red-50 dark:bg-rose-950/40 text-red-600 dark:text-[#FB7185] flex items-center justify-center shrink-0 ml-2">
-                      <ShieldAlert className="w-3.5 h-3.5 sm:w-4 sm:h-4 xl:w-4.5 xl:h-4.5" />
-                    </div>
-                  </div>
-
-                  {/* Suspicious Items */}
-                  <div className="p-2 sm:p-2.5 xl:p-3 min-h-[58px] xl:min-h-[66px] rounded-xl xl:rounded-2xl bg-white dark:bg-[#111C32] border border-[#E2E8F0] dark:border-[#293953] shadow-xs flex items-center justify-between min-w-0 transition hover:shadow-xs hover:border-amber-200 dark:hover:border-amber-900/50">
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="text-[9px] sm:text-[10px] xl:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#8494AD] truncate">SUSPICIOUS ITEMS</div>
-                      <div className="text-lg sm:text-xl xl:text-2xl font-black text-amber-600 dark:text-[#FBBF24] leading-tight">{suspiciousCount}</div>
-                      <div className="text-[10px] sm:text-[11px] text-slate-400 dark:text-[#8494AD] leading-none truncate">Needs verification</div>
-                    </div>
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 xl:w-9 xl:h-9 rounded-lg xl:rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-[#FBBF24] flex items-center justify-center shrink-0 ml-2">
-                      <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4 xl:w-4.5 xl:h-4.5" />
-                    </div>
-                  </div>
-
-                  {/* Safe Results */}
-                  <div className="p-2 sm:p-2.5 xl:p-3 min-h-[58px] xl:min-h-[66px] rounded-xl xl:rounded-2xl bg-white dark:bg-[#111C32] border border-[#E2E8F0] dark:border-[#293953] shadow-xs flex items-center justify-between min-w-0 transition hover:shadow-xs hover:border-emerald-200 dark:hover:border-emerald-900/50">
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="text-[9px] sm:text-[10px] xl:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#8494AD] truncate">SAFE RESULTS</div>
-                      <div className="text-lg sm:text-xl xl:text-2xl font-black text-emerald-600 dark:text-[#34D399] leading-tight">{safeCount}</div>
-                      <div className="text-[10px] sm:text-[11px] text-slate-400 dark:text-[#8494AD] leading-none truncate">Clean checkups</div>
-                    </div>
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 xl:w-9 xl:h-9 rounded-lg xl:rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-[#34D399] flex items-center justify-center shrink-0 ml-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 xl:w-4.5 xl:h-4.5" />
-                    </div>
-                  </div>
-
-                </div>
-
-                {/* 3. BALANCED TWO-COLUMN WORKSPACE SECTION */}
-                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(310px,1fr)] xl:grid-cols-[minmax(0,1.4fr)_minmax(340px,1fr)] gap-2 xl:gap-2.5 2xl:gap-3 items-stretch flex-1 min-h-0 w-full">
-                  
-                  {/* ======================================================== */}
-                  {/* LEFT COLUMN: SCANNER PANEL & THREAT INTELLIGENCE        */}
-                  {/* ======================================================== */}
-                  <div className="flex flex-col justify-between gap-2 xl:gap-2.5 min-w-0 min-h-0 h-full">
-                    
-                    {/* CHECK BEFORE YOU TRUST SCANNER PANEL (Primary Focus) */}
-                    <div className="bg-white dark:bg-[#111C32] rounded-xl xl:rounded-2xl p-2.5 sm:p-3 xl:p-3.5 border border-[#E2E8F0] dark:border-[#293953] shadow-xs flex flex-col justify-between gap-1.5 xl:gap-2 flex-1 min-h-0">
-                      
-                      {/* Panel Header & Workspace Link */}
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <h3 className="text-xs sm:text-sm xl:text-base font-extrabold text-slate-900 dark:text-[#F1F5F9] tracking-tight leading-tight">
-                            Check Before You Trust
-                          </h3>
-                          <p className="text-[10px] xl:text-xs text-slate-500 dark:text-[#A8B6CC] leading-tight truncate mt-0.5">
-                            Analyze suspicious messages, links, and digital content in seconds.
-                          </p>
-                        </div>
-                        <button
-                          onClick={() => setActiveTab('scan')}
-                          className="text-[11px] xl:text-xs font-semibold text-blue-600 dark:text-[#6366F1] hover:underline flex items-center gap-1 cursor-pointer shrink-0"
-                        >
-                          <span>Open Workspace</span>
-                          <ArrowRight className="w-3 h-3" />
-                        </button>
-                      </div>
-
-                      {/* Scan Type Selectors */}
-                      <div className="flex flex-wrap gap-1 xl:gap-1.5">
-                        {[
-                          { id: 'URL', label: 'URL', icon: ExternalLink },
-                          { id: 'Message', label: 'Message (SMS)', icon: MessageSquare },
-                          { id: 'Email', label: 'Email', icon: Mail },
-                          { id: 'Phone', label: 'Phone Number', icon: Phone }
-                        ].map(({ id, label, icon: IconComponent }) => (
-                          <button
-                            key={id}
-                            onClick={() => setScanType(id)}
-                            className={`px-2.5 py-1 xl:px-3 xl:py-1 rounded-lg xl:rounded-xl text-[10px] xl:text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
-                              scanType === id
-                                ? 'bg-linear-to-r from-blue-600 to-indigo-600 text-white shadow-xs'
-                                : 'bg-slate-100 dark:bg-[#162238] text-slate-600 dark:text-[#A8B6CC] hover:bg-slate-200 dark:hover:bg-[#17243A]'
-                            }`}
-                          >
-                            <IconComponent className="w-3 h-3 xl:w-3.5 xl:h-3.5" />
-                            <span>{label}</span>
-                          </button>
-                        ))}
-                      </div>
-
-                      {/* Responsive Input Area */}
-                      <div className="flex items-center gap-2">
-                        <div className="relative flex-1 min-w-0">
-                          <input
-                            type="text"
-                            value={inputValue}
-                            onChange={(e) => setInputValue(e.target.value)}
-                            onKeyDown={(e) => { if (e.key === 'Enter') handleRunScan(); }}
-                            placeholder="Paste a suspicious link (e.g. https://example.com) or enter a message..."
-                            className="w-full px-3 py-1.5 xl:py-2 rounded-lg xl:rounded-xl border border-slate-300 dark:border-[#293953] text-xs xl:text-sm text-slate-900 dark:text-[#F1F5F9] focus:outline-hidden focus:ring-2 focus:ring-[#6366F1] bg-slate-50/50 dark:bg-[#162238] placeholder-slate-400 dark:placeholder-[#8494AD] transition"
-                          />
-                        </div>
-                        <button
-                          onClick={() => handleRunScan()}
-                          disabled={isScanning}
-                          className="px-3.5 py-1.5 xl:px-4 xl:py-2 rounded-lg xl:rounded-xl font-bold text-xs xl:text-sm text-white bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-xs transition cursor-pointer shrink-0 flex items-center justify-center gap-1.5 disabled:opacity-50"
-                        >
-                          {isScanning ? (
-                            <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                          ) : (
-                            <>
-                              <span>Analyze</span>
-                              <ArrowRight className="w-3.5 h-3.5" />
-                            </>
-                          )}
-                        </button>
-                      </div>
-
-                      {scanError && (
-                        <div className="py-1 px-2.5 rounded-lg bg-red-50 dark:bg-rose-950/40 border border-red-200 dark:border-[#FB7185]/40 text-red-700 dark:text-[#FB7185] text-[10px] xl:text-[11px] font-semibold flex items-center gap-1.5 animate-in fade-in">
-                          <AlertTriangle className="w-3.5 h-3.5 text-red-600 dark:text-[#FB7185] shrink-0" />
-                          <span>{scanError}</span>
-                        </div>
-                      )}
-
-                      {/* Sample Try Links */}
-                      <div className="flex flex-wrap items-center gap-1.5 text-[10px] xl:text-[11px]">
-                        <span className="font-bold text-slate-400 dark:text-[#8494AD] uppercase tracking-wider text-[9px] xl:text-[10px]">TRY SAMPLE:</span>
-                        <button
-                          onClick={() => { setInputValue('https://fake-login.com'); handleRunScan('https://fake-login.com'); }}
-                          className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#162238] hover:bg-slate-200 dark:hover:bg-[#17243A] text-slate-600 dark:text-[#A8B6CC] font-mono text-[10px] xl:text-[11px] cursor-pointer transition"
-                        >
-                          https://fake-login.com
-                        </button>
-                        <button
-                          onClick={() => { setInputValue('whatsapp scam promo'); handleRunScan('whatsapp scam promo'); }}
-                          className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#162238] hover:bg-slate-200 dark:hover:bg-[#17243A] text-slate-600 dark:text-[#A8B6CC] font-mono text-[10px] xl:text-[11px] cursor-pointer transition"
-                        >
-                          whatsapp scam promo
-                        </button>
-                      </div>
-
-                      {/* 3 Core Value Props (Balanced, Unclipped Feature Cards) */}
-                      <div className="grid grid-cols-3 gap-1.5 xl:gap-2 pt-1.5 xl:pt-2 border-t border-slate-100 dark:border-[#293953]">
-                        <div className="p-1.5 xl:p-2 rounded-lg xl:rounded-xl bg-blue-50/60 dark:bg-[#162238] border border-blue-100/70 dark:border-[#293953] flex items-center gap-2 min-w-0">
-                          <div className="w-6 h-6 xl:w-7 xl:h-7 rounded-md xl:rounded-lg bg-blue-600 dark:bg-[#6366F1] text-white flex items-center justify-center shrink-0 shadow-2xs">
-                            <ShieldCheck className="w-3.5 h-3.5" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="font-bold text-[10px] xl:text-[11px] text-slate-900 dark:text-[#F1F5F9] leading-tight truncate">Detect</div>
-                            <div className="text-[9px] xl:text-[10px] text-slate-500 dark:text-[#A8B6CC] leading-tight truncate">Spot scam patterns.</div>
-                          </div>
-                        </div>
-
-                        <div className="p-1.5 xl:p-2 rounded-lg xl:rounded-xl bg-purple-50/60 dark:bg-[#162238] border border-purple-100/70 dark:border-[#293953] flex items-center gap-2 min-w-0">
-                          <div className="w-6 h-6 xl:w-7 xl:h-7 rounded-md xl:rounded-lg bg-purple-600 dark:bg-[#9333EA] text-white flex items-center justify-center shrink-0 shadow-2xs">
-                            <Sparkles className="w-3.5 h-3.5" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="font-bold text-[10px] xl:text-[11px] text-slate-900 dark:text-[#F1F5F9] leading-tight truncate">Explain</div>
-                            <div className="text-[9px] xl:text-[10px] text-slate-500 dark:text-[#A8B6CC] leading-tight truncate">Clear risk insights.</div>
-                          </div>
-                        </div>
-
-                        <div className="p-1.5 xl:p-2 rounded-lg xl:rounded-xl bg-emerald-50/60 dark:bg-[#162238] border border-emerald-100/70 dark:border-[#293953] flex items-center gap-2 min-w-0">
-                          <div className="w-6 h-6 xl:w-7 xl:h-7 rounded-md xl:rounded-lg bg-emerald-600 dark:bg-[#34D399] text-white flex items-center justify-center shrink-0 shadow-2xs">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="font-bold text-[10px] xl:text-[11px] text-slate-900 dark:text-[#F1F5F9] leading-tight truncate">Protect</div>
-                            <div className="text-[9px] xl:text-[10px] text-slate-500 dark:text-[#A8B6CC] leading-tight truncate">Safety guidance.</div>
-                          </div>
-                        </div>
-                      </div>
-
-                    </div>
-
-                    {/* THREAT INTELLIGENCE SECTION (Compact Dashboard Preview) */}
-                    <div className="bg-white dark:bg-[#111C32] rounded-xl xl:rounded-2xl p-2 sm:p-2.5 xl:p-3 border border-[#E2E8F0] dark:border-[#293953] shadow-xs space-y-1 xl:space-y-1.5 shrink-0">
-                      <div className="flex items-center justify-between">
-                        <div className="min-w-0">
-                          <h4 className="text-xs xl:text-sm font-bold text-slate-900 dark:text-[#F1F5F9] leading-tight truncate">Threat Intelligence</h4>
-                          <p className="text-[9px] xl:text-[10px] text-slate-500 dark:text-[#A8B6CC] leading-none truncate mt-0.5">Latest scam trends and tactics.</p>
-                        </div>
-                        <button
-                          onClick={() => setActiveTab('threat-intel')}
-                          className="text-[10px] xl:text-xs font-semibold text-blue-600 dark:text-[#6366F1] hover:underline flex items-center gap-0.5 cursor-pointer shrink-0"
-                        >
-                          <span>View all</span>
-                          <ArrowRight className="w-3 h-3" />
-                        </button>
-                      </div>
-
-                      <div className="grid grid-cols-3 gap-1.5 xl:gap-2">
-                        <div className="p-1.5 xl:p-2 rounded-lg bg-red-50/50 dark:bg-[#162238] border border-red-100/70 dark:border-[#293953] space-y-0.5 transition hover:shadow-xs">
-                          <span className="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded-full bg-red-100 dark:bg-rose-950/60 text-red-700 dark:text-[#FB7185] inline-block">PHISHING</span>
-                          <div className="font-bold text-[10px] xl:text-[11px] text-slate-900 dark:text-[#F1F5F9] leading-snug truncate">WhatsApp Giveaways</div>
-                          <p className="text-[9px] xl:text-[10px] text-slate-500 dark:text-[#A8B6CC] leading-tight line-clamp-1 xl:line-clamp-2">Fake prizes spreading via messaging loops.</p>
-                        </div>
-
-                        <div className="p-1.5 xl:p-2 rounded-lg bg-amber-50/50 dark:bg-[#162238] border border-amber-100/70 dark:border-[#293953] space-y-0.5 transition hover:shadow-xs">
-                          <span className="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-[#FBBF24] inline-block">INVESTMENT</span>
-                          <div className="font-bold text-[10px] xl:text-[11px] text-slate-900 dark:text-[#F1F5F9] leading-snug truncate">Crypto Fraud</div>
-                          <p className="text-[9px] xl:text-[10px] text-slate-500 dark:text-[#A8B6CC] leading-tight line-clamp-1 xl:line-clamp-2">Fake trading platforms promising high returns.</p>
-                        </div>
-
-                        <div className="p-1.5 xl:p-2 rounded-lg bg-purple-50/50 dark:bg-[#162238] border border-purple-100/70 dark:border-[#293953] space-y-0.5 transition hover:shadow-xs">
-                          <span className="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded-full bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-[#A78BFA] inline-block">MALWARE</span>
-                          <div className="font-bold text-[10px] xl:text-[11px] text-slate-900 dark:text-[#F1F5F9] leading-snug truncate">Malware APKs</div>
-                          <p className="text-[9px] xl:text-[10px] text-slate-500 dark:text-[#A8B6CC] leading-tight line-clamp-1 xl:line-clamp-2">Malicious packages posing as official banking tools.</p>
-                        </div>
-                      </div>
-                    </div>
-
-                  </div>
-
-                  {/* ======================================================== */}
-                  {/* RIGHT COLUMN: RISK ANALYSIS DETAIL CARD & CTA           */}
-                  {/* ======================================================== */}
-                  <div className="flex flex-col justify-between gap-2 xl:gap-2.5 min-w-0 min-h-0 h-full">
-                    
-                    {/* RISK ANALYSIS DETAIL CARD */}
-                    {selectedScan ? (
-                      <div className="bg-white dark:bg-[#111C32] rounded-xl xl:rounded-2xl p-2.5 sm:p-3 xl:p-3.5 border border-[#E2E8F0] dark:border-[#293953] shadow-xs flex flex-col justify-between gap-1.5 xl:gap-2 flex-1 min-h-0 animate-in fade-in">
-                        <div className="flex items-center justify-between">
-                          <h4 className="text-xs sm:text-sm xl:text-base font-bold text-slate-900 dark:text-[#F1F5F9]">Risk Analysis</h4>
-                          <span className="text-[9px] xl:text-[10px] font-semibold text-slate-500 dark:text-[#8494AD] bg-slate-100 dark:bg-[#162238] px-2 py-0.5 rounded-md">{selectedScan.type}</span>
-                        </div>
-
-                        {/* Inspected Content Target */}
-                        <div className="py-1 px-2.5 rounded-lg bg-slate-50 dark:bg-[#162238] border border-slate-200/70 dark:border-[#293953] text-[10px] xl:text-[11px] font-mono text-slate-700 dark:text-[#A8B6CC] truncate">
-                          <span className="font-semibold text-slate-400 dark:text-[#8494AD] font-sans mr-1.5 uppercase text-[9px] xl:text-[10px]">Target:</span>
-                          {selectedScan.content}
-                        </div>
-
-                        {/* Circular Risk Meter */}
-                        <div className="flex items-center gap-2.5 xl:gap-3 p-1.5 xl:p-2 rounded-lg xl:rounded-xl bg-slate-50/80 dark:bg-[#162238] border border-slate-200/70 dark:border-[#293953]">
-                          <div className={`relative w-9 h-9 xl:w-10 xl:h-10 rounded-full bg-white dark:bg-[#111C32] border-2 xl:border-3 ${
-                            selectedScan.score >= 70 ? 'border-red-500 dark:border-[#FB7185]' : selectedScan.score >= 35 ? 'border-amber-500 dark:border-[#FBBF24]' : 'border-emerald-500 dark:border-[#34D399]'
-                          } flex items-center justify-center shrink-0 shadow-xs`}>
-                            <div className="text-xs xl:text-sm font-black text-slate-900 dark:text-[#F1F5F9]">{selectedScan.score}</div>
-                          </div>
-                          <div className="min-w-0">
-                            <div className={`inline-block text-[9px] xl:text-[10px] font-bold px-1.5 py-0.2 rounded-full border ${selectedScan.badgeClass}`}>
-                              {selectedScan.verdict}
-                            </div>
-                            <div className="text-[11px] xl:text-xs font-bold text-slate-800 dark:text-[#F1F5F9] leading-tight truncate mt-0.5">
-                              {selectedScan.score >= 70 ? 'Likely Scam Threat' : selectedScan.score >= 35 ? 'Suspicious Indicators' : 'Low Threat Level'}
-                            </div>
-                            <div className="text-[9px] xl:text-[10px] text-slate-400 dark:text-[#8494AD]">
-                              Confidence: 98% AI verified
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Evidence Indicators */}
-                        <div className="space-y-0.5">
-                          <div className="text-[8px] xl:text-[9px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#8494AD]">
-                            EVIDENCE INDICATORS
-                          </div>
-                          <ul className="space-y-0.5 text-[10px] xl:text-[11px] text-slate-600 dark:text-[#A8B6CC]">
-                            {(selectedScan.indicators || []).slice(0, 2).map((ind, i) => (
-                              <li key={i} className="flex items-start gap-1.5 leading-snug truncate">
-                                <CheckCircle2 className="w-3 h-3 text-[#FB7185] shrink-0 mt-0.5" />
-                                <span className="truncate">{ind}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        {/* Recommendation */}
-                        <div className="p-1.5 xl:p-2 rounded-lg xl:rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-[10px] xl:text-[11px] text-emerald-900 dark:text-[#34D399]">
-                          <div className="font-bold flex items-center gap-1 text-emerald-800 dark:text-[#34D399]">
-                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-[#34D399]" />
-                            <span>Recommended Action</span>
-                          </div>
-                          <p className="mt-0.5 text-[9px] xl:text-[10px] text-emerald-700 dark:text-[#A8B6CC] leading-snug line-clamp-2">
-                            {selectedScan.recommendation}
-                          </p>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="bg-white dark:bg-[#111C32] rounded-xl xl:rounded-2xl p-4 border border-[#E2E8F0] dark:border-[#293953] shadow-xs text-center flex flex-col items-center justify-center gap-1.5 flex-1 min-h-0">
-                        <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-[#162238] text-blue-600 dark:text-[#6366F1] flex items-center justify-center mx-auto shadow-xs">
-                          <ShieldCheck className="w-5 h-5" />
-                        </div>
-                        <h4 className="text-xs sm:text-sm xl:text-base font-bold text-slate-900 dark:text-[#F1F5F9]">Risk Analysis Ready</h4>
-                        <p className="text-[10px] xl:text-xs text-slate-500 dark:text-[#A8B6CC] max-w-xs mx-auto leading-relaxed">
-                          Run a scan on the left to view in-depth risk scores, threat signals, and recommended security actions.
-                        </p>
-                      </div>
-                    )}
-
-                    {/* SCAMSENSE AI BOTTOM CALL-TO-ACTION */}
-                    <div className="rounded-xl xl:rounded-2xl bg-linear-to-r from-blue-600 to-indigo-600 dark:from-[#4F46E5] dark:to-[#9333EA] px-3 py-2 sm:px-3.5 sm:py-2.5 text-white flex items-center justify-between gap-3 shadow-md shadow-indigo-600/15 shrink-0">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-7 h-7 xl:w-8 xl:h-8 rounded-lg xl:rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center shrink-0">
-                          <ShieldCheck className="w-4 h-4 text-white" />
-                        </div>
-                        <div className="min-w-0">
-                          <span className="font-bold text-xs sm:text-sm leading-tight block truncate">ScamSense AI</span>
-                          <p className="text-[10px] xl:text-[11px] text-blue-100 leading-tight truncate">
-                            Join the fight against online fraud.
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => setActiveTab('scan')}
-                        className="px-3 py-1.5 rounded-lg xl:rounded-xl bg-white text-blue-600 font-bold text-[10px] xl:text-xs hover:bg-blue-50 transition cursor-pointer shrink-0 shadow-xs whitespace-nowrap text-center"
-                      >
-                        Start New Scan &rarr;
-                      </button>
-                    </div>
-
-                  </div>
-
-                </div>
-
-              </div>
+              <HomeDashboard
+                totalScans={totalScans}
+                threatsDetected={threatsDetected}
+                suspiciousCount={suspiciousCount}
+                safeCount={safeCount}
+                scanType={scanType}
+                setScanType={setScanType}
+                inputValue={inputValue}
+                setInputValue={setInputValue}
+                emailSender={emailSender}
+                setEmailSender={setEmailSender}
+                phoneCountry={phoneCountry}
+                setPhoneCountry={setPhoneCountry}
+                isScanning={isScanning}
+                scanError={scanError}
+                setScanError={setScanError}
+                selectedScan={selectedScan}
+                onClearSelectedScan={() => setSelectedScan(null)}
+                onRunScan={handleRunScan}
+                onOpenWorkspace={() => setActiveTab('scan')}
+                onOpenThreatIntel={(threatId) => {
+                  setInitialThreatId(threatId || null);
+                  setActiveTab('threat-intel');
+                }}
+                onOpenHistory={() => setActiveTab('scan-history')}
+              />
             )}
 
           </div>

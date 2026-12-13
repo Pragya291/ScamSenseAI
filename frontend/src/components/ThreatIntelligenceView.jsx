@@ -231,11 +231,24 @@ function formatCategoryIconBg(category) {
   return 'bg-red-100 text-red-600';
 }
 
-export default function ThreatIntelligenceView({ scans = [], onNavigateToScan }) {
+export default function ThreatIntelligenceView({
+  scans = [],
+  onNavigateToScan,
+  initialThreatId = null,
+  onClearInitialThreat
+}) {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeArticleModal, setActiveArticleModal] = useState(null);
+  const [activeArticleModal, setActiveArticleModal] = useState(() =>
+    initialThreatId ? THREAT_DATABASE.find((t) => t.id === initialThreatId) || null : null
+  );
   const [communityAdvisories, setCommunityAdvisories] = useState([]);
+
+  useEffect(() => {
+    if (initialThreatId && onClearInitialThreat) {
+      onClearInitialThreat();
+    }
+  }, [initialThreatId, onClearInitialThreat]);
 
   // Preserve dynamic API integration for public community reports when backend is reachable
   useEffect(() => {

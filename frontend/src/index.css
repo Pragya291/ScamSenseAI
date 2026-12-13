@@ -276,3 +276,15 @@ body {
     overflow: hidden;
   }
 }
+
+/* Home Dashboard Viewport Fit (1366x768, 1440x900, 1920x1080) without clipping */
+.home-main-pane {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+@media (min-width: 1024px) and (min-height: 730px) {
+  .home-main-pane {
+    overflow: hidden;
+  }
+}
