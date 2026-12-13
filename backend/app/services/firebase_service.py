@@ -8,8 +8,14 @@ logger = logging.getLogger("scamsense.firebase")
 
 import os
 
+_has_valid_credentials = False
+_firestore_client_cached = None
+_firestore_checked = False
+
+
 class FirebaseService:
     def __init__(self):
+        global _has_valid_credentials, _firestore_client_cached, _firestore_checked
         self.is_initialized = False
         self.db = None
 
@@ -28,6 +34,7 @@ class FirebaseService:
                             cert_dict = json.loads(base64.b64decode(raw_str).decode("utf-8"))
                         cred = credentials.Certificate(cert_dict)
                         firebase_admin.initialize_app(cred, options={"projectId": project_id})
+                        _has_valid_credentials = True
                     except Exception as json_err:
                         logger.warning(f"Could not parse FIREBASE_SERVICE_ACCOUNT_JSON from environment: {json_err}")
 
@@ -48,20 +55,26 @@ class FirebaseService:
                         try:
                             cred = credentials.Certificate(cred_path)
                             firebase_admin.initialize_app(cred, options={"projectId": project_id})
+                            _has_valid_credentials = True
                         except Exception as cert_err:
                             logger.warning(f"Failed to load serviceAccountKey certificate: {cert_err}. Falling back to projectId initialization.")
                             firebase_admin.initialize_app(options={"projectId": project_id})
                     else:
                         firebase_admin.initialize_app(options={"projectId": project_id})
 
-            try:
-                self.db = firestore.client()
-            except Exception as fs_err:
-                logger.info(f"Firestore client deferred or unavailable ({fs_err}). Using database fallback.")
+            if _has_valid_credentials:
+                if not _firestore_checked:
+                    _firestore_checked = True
+                    try:
+                        _firestore_client_cached = firestore.client()
+                    except Exception as fs_err:
+                        logger.info(f"Firestore client deferred or unavailable ({fs_err}). Using database fallback.")
+                        _firestore_client_cached = None
+                self.db = _firestore_client_cached
+            else:
                 self.db = None
 
             self.is_initialized = True
-            logger.info(f"Firebase Admin SDK active for project '{project_id}'.")
         except Exception as e:
             logger.warning(f"Could not initialize Firebase Admin SDK: {e}. Falling back to local database.")
             self.is_initialized = False
@@ -71,7 +84,7 @@ class FirebaseService:
         if not self.is_initialized:
             return None
         try:
-            decoded_token = auth.verify_id_token(id_token, clock_skew_seconds=10)
+            decoded_token = auth.verify_id_token(id_token, clock_skew_seconds=60)
             return decoded_token
         except Exception as e:
             logger.error(f"Firebase ID Token verification failed: {e}")

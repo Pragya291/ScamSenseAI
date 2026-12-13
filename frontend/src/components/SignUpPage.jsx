@@ -15,7 +15,7 @@ import {
 import AuthBrandingPanel from './AuthBrandingPanel';
 
 export default function SignUpPage({ onNavigateToSignIn, onBackToHome, onSuccessRedirect }) {
-  const { signUpWithEmail, signInWithGoogle, signInWithGoogleRedirect, isFirebaseConfigured } = useAuth();
+  const { signUpWithEmail, signInWithGoogle, signInWithGoogleRedirect, authError, clearError } = useAuth();
   
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -60,6 +60,7 @@ export default function SignUpPage({ onNavigateToSignIn, onBackToHome, onSuccess
   const handleSubmit = async (e) => {
     e.preventDefault();
     setFormError('');
+    if (clearError) clearError();
     setSuccessInfo('');
     setCanRedirect(false);
     setUnauthorizedDomain('');
@@ -86,6 +87,7 @@ export default function SignUpPage({ onNavigateToSignIn, onBackToHome, onSuccess
 
   const handleGoogleSignUp = async () => {
     setFormError('');
+    if (clearError) clearError();
     setSuccessInfo('');
     setCanRedirect(false);
     setUnauthorizedDomain('');
@@ -93,6 +95,12 @@ export default function SignUpPage({ onNavigateToSignIn, onBackToHome, onSuccess
 
     try {
       const result = await signInWithGoogle();
+
+      if (result.redirecting) {
+        setSuccessInfo('Redirecting to Google sign-in...');
+        return;
+      }
+
       setGoogleLoading(false);
 
       if (result.success) {
@@ -100,7 +108,7 @@ export default function SignUpPage({ onNavigateToSignIn, onBackToHome, onSuccess
         setTimeout(() => {
           if (onSuccessRedirect) onSuccessRedirect();
         }, 700);
-      } else if (!result.redirecting) {
+      } else {
         setFormError(result.error);
         if (result.canUseRedirect) {
           setCanRedirect(true);
@@ -110,16 +118,21 @@ export default function SignUpPage({ onNavigateToSignIn, onBackToHome, onSuccess
           setUnauthorizedDomain(host);
         }
       }
-    } catch (err) {
+    } catch {
       setGoogleLoading(false);
-      setFormError('Google sign-in encountered an issue. Try Google redirect or instant access below.');
+      setFormError('Google sign-in encountered an issue. Try Google redirect or email sign-up.');
     }
   };
 
   const handleRedirectSignUp = async () => {
     setFormError('');
+    if (clearError) clearError();
     setGoogleLoading(true);
-    await signInWithGoogleRedirect();
+    const result = await signInWithGoogleRedirect();
+    if (result && !result.redirecting) {
+      setGoogleLoading(false);
+      if (result.error) setFormError(result.error);
+    }
   };
 
   const handleCopyDomain = () => {
@@ -184,11 +197,11 @@ export default function SignUpPage({ onNavigateToSignIn, onBackToHome, onSuccess
             </div>
 
             {/* Error Message */}
-            {formError && (
+            {(formError || authError) && (
               <div className="mb-5 p-3.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/40 text-red-700 dark:text-red-300 text-xs font-medium space-y-2 animate-in fade-in">
                 <div className="flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
-                  <span>{formError}</span>
+                  <span>{formError || authError}</span>
                 </div>
 
                 {unauthorizedDomain && (

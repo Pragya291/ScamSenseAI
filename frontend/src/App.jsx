@@ -33,6 +33,18 @@ function AppContent() {
   });
   const [activeTab, setActiveTab] = useState('home');
 
+  // Automatically enter dashboard when auth completes (e.g. returning from Google Redirect flow)
+  React.useEffect(() => {
+    if (!loading && user && (currentView === 'signin' || currentView === 'signup' || currentView === 'forgot-password')) {
+      setCurrentView('dashboard');
+      setActiveTab('home');
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('scamsense_current_view', 'dashboard');
+        window.location.hash = 'dashboard';
+      }
+    }
+  }, [loading, user, currentView]);
+
   // Navigation handlers
   const navigateTo = (view, tab = 'home') => {
     // Protected route check: Dashboard requires an authenticated user
@@ -106,7 +118,8 @@ function AppContent() {
           await signOutUser();
           navigateTo('landing');
         }} 
-        onBackToHome={() => navigateTo('landing')} 
+        onBackToHome={() => navigateTo('landing')}
+        onLearnHowItWorks={scrollToHowItWorks}
       />
     );
   }

@@ -18,6 +18,51 @@ import { loginUser, registerUser, getMe } from '../services/api';
 
 const AuthContext = createContext(null);
 
+// Map Firebase error codes to friendly, safe, plain English messages
+function mapAuthError(error) {
+  if (!error) return 'An unexpected error occurred.';
+  const code = error.code || '';
+  const currentHost = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+
+  switch (code) {
+    case 'auth/invalid-email':
+      return 'Please enter a valid email address.';
+    case 'auth/user-disabled':
+      return 'This account has been disabled. Please contact support.';
+    case 'auth/user-not-found':
+    case 'auth/wrong-password':
+    case 'auth/invalid-credential':
+      return 'Invalid email or password. Please try again.';
+    case 'auth/email-already-in-use':
+      return 'An account already exists with this email. Please sign in instead.';
+    case 'auth/weak-password':
+      return 'Password should be at least 8 characters with letters and numbers.';
+    case 'auth/popup-closed-by-user':
+      return 'Google sign-in popup was closed before completing.';
+    case 'auth/popup-blocked':
+      return 'Google sign-in popup was blocked by your browser. Please allow popups or use Google Redirect sign-in.';
+    case 'auth/popup-timeout':
+      return 'Google sign-in popup timed out or browser blocked cross-origin communication. You can use Google Redirect Flow below.';
+    case 'auth/cancelled-popup-request':
+      return 'Authentication request cancelled.';
+    case 'auth/network-request-failed':
+      return 'Network connection failed. Please check your internet connection.';
+    case 'auth/too-many-requests':
+      return 'Too many unsuccessful attempts. Please try again later or reset your password.';
+    case 'auth/invalid-api-key':
+    case 'auth/api-key-not-valid':
+      return 'Firebase API key is invalid or not yet configured.';
+    case 'auth/unauthorized-domain':
+      return `Domain '${currentHost}' is not authorized for Google Sign-In in Firebase Console. Add '${currentHost}' to Firebase Console -> Authentication -> Settings -> Authorized domains.`;
+    case 'auth/operation-not-allowed':
+      return 'Google Sign-In is not enabled in Firebase Console. Please enable Google in Firebase Console -> Authentication -> Sign-in method.';
+    case 'auth/account-exists-with-different-credential':
+      return 'An account already exists with the same email using a different sign-in method.';
+    default:
+      return error.message || 'Authentication failed. Please verify your credentials and try again.';
+  }
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -36,6 +81,10 @@ export function AuthProvider({ children }) {
 
     // Handler for expired backend JWT sessions
     const handleAuthExpired = () => {
+      // Never log out an active Firebase session due to a backend 401
+      if (auth && auth.currentUser && !auth.currentUser.isMock) {
+        return;
+      }
       localStorage.removeItem('scamsense_token');
       localStorage.removeItem('scamsense_user');
       if (isMounted) {
@@ -70,65 +119,80 @@ export function AuthProvider({ children }) {
           localStorage.setItem('scamsense_user', JSON.stringify(validatedUser));
         }
       } catch (err) {
-        // Token is invalid or expired
-        if (isMounted) {
-          localStorage.removeItem('scamsense_token');
-          localStorage.removeItem('scamsense_user');
-          setUser(null);
+        const status = err?.response?.status;
+        if (status === 401 || status === 403) {
+          // Token is genuinely invalid or expired
+          if (isMounted) {
+            localStorage.removeItem('scamsense_token');
+            localStorage.removeItem('scamsense_user');
+            setUser(null);
+          }
+        } else {
+          // Backend unreachable / cold start / 5xx: preserve cached user session
+          try {
+            const cached = localStorage.getItem('scamsense_user');
+            if (cached && isMounted) {
+              setUser(JSON.parse(cached));
+            }
+          } catch {}
         }
       } finally {
         if (isMounted) setLoading(false);
       }
     };
 
-    // Check for mobile redirect result from Firebase Google sign-in
+    const persistFirebaseUser = async (fbUser) => {
+      if (!fbUser || fbUser.isMock) return;
+      if (isMounted) setUser(fbUser);
+      try {
+        const idToken = await fbUser.getIdToken();
+        localStorage.setItem('scamsense_token', idToken);
+        localStorage.setItem('scamsense_user', JSON.stringify({
+          uid: fbUser.uid,
+          displayName: fbUser.displayName,
+          email: fbUser.email,
+          photoURL: fbUser.photoURL,
+          emailVerified: fbUser.emailVerified,
+          providerId: fbUser.providerData?.[0]?.providerId || 'google.com'
+        }));
+      } catch (tokenErr) {
+        console.warn("Could not retrieve Firebase ID token:", tokenErr);
+      }
+      syncUserProfileWithFirestore(fbUser);
+    };
+
+    // Check for redirect result from Firebase Google sign-in
     if (isFirebaseConfigured) {
-      getRedirectResult(auth)
+      let redirectSettled = false;
+      const redirectPromise = getRedirectResult(auth)
         .then(async (result) => {
           if (result && result.user && isMounted) {
-            setUser(result.user);
-            try {
-              const idToken = await result.user.getIdToken();
-              localStorage.setItem('scamsense_token', idToken);
-              localStorage.setItem('scamsense_user', JSON.stringify({
-                uid: result.user.uid,
-                displayName: result.user.displayName,
-                email: result.user.email,
-                photoURL: result.user.photoURL,
-                emailVerified: result.user.emailVerified,
-                providerId: result.user.providerData?.[0]?.providerId || 'google.com'
-              }));
-            } catch (tokErr) {}
-            syncUserProfileWithFirestore(result.user);
+            await persistFirebaseUser(result.user);
           }
         })
         .catch((error) => {
           console.error("Redirect auth error:", error);
           if (isMounted) setAuthError(mapAuthError(error));
+        })
+        .finally(() => {
+          redirectSettled = true;
         });
 
       // Subscribe to Firebase auth state changes
       const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
         clearTimeout(timer);
         if (currentUser && !currentUser.isMock) {
-          if (isMounted) setUser(currentUser);
-          try {
-            const idToken = await currentUser.getIdToken();
-            localStorage.setItem('scamsense_token', idToken);
-            localStorage.setItem('scamsense_user', JSON.stringify({
-              uid: currentUser.uid,
-              displayName: currentUser.displayName,
-              email: currentUser.email,
-              photoURL: currentUser.photoURL,
-              emailVerified: currentUser.emailVerified,
-              providerId: currentUser.providerData?.[0]?.providerId || 'google.com'
-            }));
-          } catch (tokenErr) {
-            console.warn("Could not retrieve Firebase ID token:", tokenErr);
-          }
-          syncUserProfileWithFirestore(currentUser);
+          await persistFirebaseUser(currentUser);
           if (isMounted) setLoading(false);
         } else {
+          if (!redirectSettled) {
+            await redirectPromise;
+            if (auth.currentUser && !auth.currentUser.isMock) {
+              await persistFirebaseUser(auth.currentUser);
+              if (isMounted) setLoading(false);
+              return;
+            }
+          }
           // Firebase reports no current user; check if valid backend JWT session exists
           await validateBackendSession();
         }
@@ -151,51 +215,6 @@ export function AuthProvider({ children }) {
       };
     }
   }, []);
-
-  // Map Firebase error codes to friendly, safe, plain English messages
-  const mapAuthError = (error) => {
-    if (!error) return 'An unexpected error occurred.';
-    const code = error.code || '';
-    const currentHost = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
-    
-    switch (code) {
-      case 'auth/invalid-email':
-        return 'Please enter a valid email address.';
-      case 'auth/user-disabled':
-        return 'This account has been disabled. Please contact support.';
-      case 'auth/user-not-found':
-      case 'auth/wrong-password':
-      case 'auth/invalid-credential':
-        return 'Invalid email or password. Please try again.';
-      case 'auth/email-already-in-use':
-        return 'An account already exists with this email. Please sign in instead.';
-      case 'auth/weak-password':
-        return 'Password should be at least 8 characters with letters and numbers.';
-      case 'auth/popup-closed-by-user':
-        return 'Google sign-in popup was closed before completing.';
-      case 'auth/popup-blocked':
-        return 'Google sign-in popup was blocked by your browser. Please allow popups or use Google Redirect sign-in.';
-      case 'auth/popup-timeout':
-        return 'Google sign-in popup timed out or browser blocked cross-origin communication.';
-      case 'auth/cancelled-popup-request':
-        return 'Authentication request cancelled.';
-      case 'auth/network-request-failed':
-        return 'Network connection failed. Please check your internet connection.';
-      case 'auth/too-many-requests':
-        return 'Too many unsuccessful attempts. Please try again later or reset your password.';
-      case 'auth/invalid-api-key':
-      case 'auth/api-key-not-valid':
-        return 'Firebase API key is invalid or not yet configured.';
-      case 'auth/unauthorized-domain':
-        return `Domain '${currentHost}' is not authorized for Google Sign-In in Firebase Console. Add '${currentHost}' to Firebase Console -> Authentication -> Settings -> Authorized domains.`;
-      case 'auth/operation-not-allowed':
-        return 'Google Sign-In is not enabled in Firebase Console. Please enable Google in Firebase Console -> Authentication -> Sign-in method.';
-      case 'auth/account-exists-with-different-credential':
-        return 'An account already exists with the same email using a different sign-in method.';
-      default:
-        return error.message || 'Authentication failed. Please verify your credentials and try again.';
-    }
-  };
 
   // Sign up with Email and Password: creates independent user account in backend & Firebase
   const signUpWithEmail = async (name, email, password) => {
@@ -352,25 +371,30 @@ export function AuthProvider({ children }) {
       return { success: false, error: errorMsg };
     }
 
-    if (preferRedirect) {
+    const startRedirectFlow = async () => {
       try {
         await signInWithRedirect(auth, googleProvider);
         return { redirecting: true };
       } catch (redirectErr) {
         const msg = mapAuthError(redirectErr);
         setAuthError(msg);
-        return { success: false, error: msg, rawError: redirectErr };
+        return { success: false, error: msg, errorCode: redirectErr?.code, rawError: redirectErr };
       }
+    };
+
+    if (preferRedirect) {
+      return await startRedirectFlow();
     }
 
+    let timeoutId = null;
     try {
       const popupPromise = signInWithPopup(auth, googleProvider);
       const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => {
+        timeoutId = setTimeout(() => {
           const timeoutErr = new Error('Google Sign-In popup timed out or browser blocked cross-origin communication.');
           timeoutErr.code = 'auth/popup-timeout';
           reject(timeoutErr);
-        }, 20000);
+        }, 60000);
       });
 
       const result = await Promise.race([popupPromise, timeoutPromise]);
@@ -387,20 +411,48 @@ export function AuthProvider({ children }) {
           emailVerified: gUser.emailVerified,
           providerId: gUser.providerData?.[0]?.providerId || 'google.com'
         }));
-      } catch (tokErr) {}
+      } catch {}
       syncUserProfileWithFirestore(gUser);
       return { success: true, user: gUser };
     } catch (popupError) {
       console.warn("Google Sign-In error:", popupError);
+
+      // If auth completed via onAuthStateChanged while popup communication stalled, succeed cleanly
+      if (auth.currentUser && !auth.currentUser.isMock) {
+        const gUser = auth.currentUser;
+        setUser(gUser);
+        return { success: true, user: gUser };
+      }
+
+      const code = popupError?.code || '';
+      const msg = String(popupError?.message || '');
+      const isPopupBlockedOrCoop =
+        code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-environment' ||
+        /Cross-Origin-Opener-Policy|window\.closed/i.test(msg);
+
+      // Automatically fall back to redirect when browser blocks popups or COOP communication
+      if (isPopupBlockedOrCoop) {
+        return await startRedirectFlow();
+      }
+
       const friendlyMsg = mapAuthError(popupError);
       setAuthError(friendlyMsg);
-      return { 
-        success: false, 
-        error: friendlyMsg, 
-        errorCode: popupError.code, 
-        canUseRedirect: popupError.code === 'auth/popup-blocked',
-        rawError: popupError 
+      const canUseRedirect =
+        code === 'auth/popup-blocked' ||
+        code === 'auth/popup-timeout' ||
+        code === 'auth/cancelled-popup-request' ||
+        code === 'auth/operation-not-supported-in-this-environment';
+
+      return {
+        success: false,
+        error: friendlyMsg,
+        errorCode: code,
+        canUseRedirect,
+        rawError: popupError
       };
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
   };
 

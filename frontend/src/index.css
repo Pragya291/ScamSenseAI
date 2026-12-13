@@ -264,3 +264,15 @@ body {
     gap: 1rem;
   }
 }
+
+/* Scan History Full-Viewport Fit on 1366x768, 1440x900, and 1920x1080 Viewports */
+.scan-history-main-pane {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+@media (min-width: 1024px) and (min-height: 640px) {
+  .scan-history-main-pane {
+    overflow: hidden;
+  }
+}

@@ -70,19 +70,47 @@ api.interceptors.request.use(async (config) => {
   return Promise.reject(error);
 });
 
-// Response interceptor to catch network / connection errors with friendly messages
+// Response interceptor to catch network / connection errors and refresh Firebase tokens on 401
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    const originalConfig = error.config || {};
+    const reqUrl = String(originalConfig.url || '');
+    const isAuthAttempt =
+      reqUrl.includes('/auth/login') ||
+      reqUrl.includes('/auth/register') ||
+      reqUrl.includes('/auth/token');
+
     if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
       error.friendlyMessage = 'Server response timed out. The backend server may be waking up from cold start (~30-45s on free tier). Please retry in a moment.';
     } else if (!error.response) {
       const activeBase = getApiBaseUrl();
       error.friendlyMessage = `Unable to connect to ScamSense AI server at ${activeBase}. Please ensure backend is running or update endpoint in Settings.`;
     } else if (error.response.status === 401) {
-      error.friendlyMessage = 'Session expired or unauthorized. Please sign in again.';
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('scamsense_auth_expired'));
+      // If user has an active Firebase session, try refreshing ID token once before failing
+      if (!isAuthAttempt && auth && auth.currentUser && !originalConfig._retry) {
+        try {
+          originalConfig._retry = true;
+          const refreshedToken = await auth.currentUser.getIdToken(true);
+          localStorage.setItem('scamsense_token', refreshedToken);
+          originalConfig.headers = originalConfig.headers || {};
+          originalConfig.headers.Authorization = `Bearer ${refreshedToken}`;
+          return api(originalConfig);
+        } catch {
+          // Proceed to non-destructive fallback below
+        }
+      }
+
+      if (isAuthAttempt) {
+        error.friendlyMessage = error.response.data?.detail || 'Invalid email or password.';
+      } else if (auth && auth.currentUser) {
+        // Keep active Firebase session intact so callers can gracefully fall back locally
+        error.friendlyMessage = 'Backend could not verify your token right now. Local session remains active.';
+      } else {
+        error.friendlyMessage = 'Session expired or unauthorized. Please sign in again.';
+        if (typeof window !== 'undefined' && localStorage.getItem('scamsense_token')) {
+          window.dispatchEvent(new CustomEvent('scamsense_auth_expired'));
+        }
       }
     } else if (error.response.status === 403) {
       error.friendlyMessage = error.response.data?.detail || 'Operation forbidden. You do not have permission to access this resource.';
