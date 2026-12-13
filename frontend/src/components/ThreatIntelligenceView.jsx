@@ -173,36 +173,36 @@ const CATEGORY_CARDS = [
     id: 'Phishing',
     label: 'Phishing',
     icon: MessageSquareWarning,
-    iconBg: 'bg-amber-50 text-amber-600 border-amber-200/70 dark:bg-amber-950/40 dark:text-[#FBBF24] dark:border-amber-900/60',
-    activeBorder: 'border-amber-400 dark:border-[#FBBF24]'
+    iconBg: 'bg-amber-50 text-amber-600 border-amber-200/70 dark:bg-[#17243B] dark:text-[#FB923C] dark:border-[#263650]',
+    activeBorder: 'border-amber-400 dark:border-[#FB923C]'
   },
   {
     id: 'Malware',
     label: 'Malware',
     icon: Bug,
-    iconBg: 'bg-pink-50 text-pink-600 border-pink-200/70 dark:bg-pink-950/40 dark:text-pink-400 dark:border-pink-900/60',
-    activeBorder: 'border-pink-400 dark:border-pink-400'
+    iconBg: 'bg-pink-50 text-pink-600 border-pink-200/70 dark:bg-[#17243B] dark:text-[#F472B6] dark:border-[#263650]',
+    activeBorder: 'border-pink-400 dark:border-[#F472B6]'
   },
   {
     id: 'Investment',
     label: 'Investment',
     icon: Coins,
-    iconBg: 'bg-yellow-50 text-yellow-700 border-yellow-200/70 dark:bg-yellow-950/40 dark:text-[#FBBF24] dark:border-yellow-900/60',
+    iconBg: 'bg-yellow-50 text-yellow-700 border-yellow-200/70 dark:bg-[#17243B] dark:text-[#FBBF24] dark:border-[#263650]',
     activeBorder: 'border-yellow-400 dark:border-[#FBBF24]'
   },
   {
     id: 'Social Engineering',
     label: 'Social Engineering',
     icon: Users,
-    iconBg: 'bg-purple-50 text-purple-600 border-purple-200/70 dark:bg-purple-950/40 dark:text-purple-400 dark:border-purple-900/60',
-    activeBorder: 'border-purple-400 dark:border-purple-400'
+    iconBg: 'bg-purple-50 text-purple-600 border-purple-200/70 dark:bg-[#17243B] dark:text-[#6554F5] dark:border-[#263650]',
+    activeBorder: 'border-purple-400 dark:border-[#6554F5]'
   },
   {
     id: 'Scams',
     label: 'Scams',
     icon: ShieldAlert,
-    iconBg: 'bg-red-50 text-red-600 border-red-200/70 dark:bg-red-950/40 dark:text-[#FB7185] dark:border-red-900/60',
-    activeBorder: 'border-red-400 dark:border-[#FB7185]'
+    iconBg: 'bg-red-50 text-red-600 border-red-200/70 dark:bg-[#17243B] dark:text-[#F87171] dark:border-[#263650]',
+    activeBorder: 'border-red-400 dark:border-[#F87171]'
   }
 ];
 
@@ -391,20 +391,20 @@ export default function ThreatIntelligenceView({
       {/* SECTION 1: COMPACT PAGE HEADER WITH ALIGNED SHIELD VISUAL & STATUS BADGE */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-11 h-11 rounded-xl bg-linear-to-br from-[#2563EB]/10 via-[#4F46E5]/10 to-[#7C3AED]/10 dark:from-[#4F46E5]/20 dark:to-[#9333EA]/20 border border-[#2563EB]/20 dark:border-[#6366F1]/30 flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-5 h-5 text-[#2563EB] dark:text-[#6366F1]" />
+          <div className="w-11 h-11 rounded-xl bg-linear-to-br from-[#2563EB]/10 via-[#4F46E5]/10 to-[#7C3AED]/10 dark:bg-none dark:bg-[#17243B] border border-[#2563EB]/20 dark:border-[#263650] flex items-center justify-center shrink-0">
+            <ShieldCheck className="w-5 h-5 text-[#2563EB] dark:text-[#3982F6]" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9] tracking-tight leading-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-[#F1F5FC] tracking-tight leading-tight">
               Threat Intelligence
             </h1>
-            <p className="text-xs sm:text-[13px] text-[#64748B] dark:text-[#A8B6CC] mt-0.5 leading-snug">
+            <p className="text-xs sm:text-[13px] text-[#64748B] dark:text-[#A1AEC3] mt-0.5 leading-snug">
               Latest scam trends, tactics and safety tips to keep you informed.
             </p>
           </div>
         </div>
 
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-[#111C32] border border-[#E2E8F0] dark:border-[#293953] shadow-2xs text-xs font-medium text-[#475569] dark:text-[#A8B6CC] self-start sm:self-center shrink-0">
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-[#111C32] border border-[#E2E8F0] dark:border-[#263650] shadow-2xs dark:shadow-none text-xs font-medium text-[#475569] dark:text-[#A1AEC3] self-start sm:self-center shrink-0">
           <span className="relative flex h-2 w-2 shrink-0">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -421,52 +421,52 @@ export default function ThreatIntelligenceView({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         
         {/* Left Featured Alert Card (6 cols) */}
-        <article className="lg:col-span-6 bg-white dark:bg-[#111C32] rounded-2xl p-5 sm:p-6 border border-[#E2E8F0] dark:border-[#293953] shadow-xs hover:shadow-sm transition-shadow duration-200 flex flex-col justify-between gap-4 min-w-0">
+        <article className="lg:col-span-6 bg-white dark:bg-[#111C32] rounded-2xl p-5 sm:p-6 border border-[#E2E8F0] dark:border-[#263650] shadow-xs dark:shadow-none hover:shadow-sm dark:hover:shadow-none transition-shadow duration-200 flex flex-col justify-between gap-4 min-w-0">
           
           <div className="space-y-4">
             {/* Top Alert Badge & Date */}
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 dark:bg-red-950/40 border border-red-200/80 dark:border-red-900/60 text-red-700 dark:text-[#FB7185] text-[11px] font-semibold uppercase tracking-wider">
-                <AlertTriangle className="w-3.5 h-3.5 text-red-600 dark:text-[#FB7185]" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 dark:bg-[#2A1520] border border-red-200/80 dark:border-[#7F1D1D]/60 text-red-700 dark:text-[#F87171] text-[11px] font-semibold uppercase tracking-wider">
+                <AlertTriangle className="w-3.5 h-3.5 text-red-600 dark:text-[#F87171]" />
                 <span>Latest Alert</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 text-xs text-[#64748B] dark:text-[#8494AD] font-medium">
-                <Clock className="w-3.5 h-3.5 text-slate-400 dark:text-[#8494AD]" />
+              <span className="inline-flex items-center gap-1.5 text-xs text-[#64748B] dark:text-[#77869F] font-medium">
+                <Clock className="w-3.5 h-3.5 text-slate-400 dark:text-[#77869F]" />
                 <span>{featuredThreat.date}</span>
               </span>
             </div>
 
             {/* Structured Cybersecurity Notification Banner */}
-            <div className="relative rounded-xl overflow-hidden bg-linear-to-br from-[#F8FAFF] via-[#EEF3FF] to-[#F5F3FF] dark:from-[#0B1120] dark:via-[#111C32] dark:to-[#162238] border border-blue-200/70 dark:border-[#293953] p-4 sm:p-5 space-y-4 group">
+            <div className="relative rounded-xl overflow-hidden bg-linear-to-br from-[#F8FAFF] via-[#EEF3FF] to-[#F5F3FF] dark:bg-none dark:bg-[#17243B] border border-blue-200/70 dark:border-[#263650] p-4 sm:p-5 space-y-4 group">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/90 dark:bg-[#162238]/90 border border-[#E2E8F0] dark:border-[#293953] text-[11px] font-semibold uppercase tracking-wide text-[#2563EB] dark:text-[#60A5FA]">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/90 dark:bg-[#111C32] border border-[#E2E8F0] dark:border-[#263650] text-[11px] font-semibold uppercase tracking-wide text-[#2563EB] dark:text-[#3982F6]">
                   <Lock className="w-3 h-3 shrink-0" />
                   <span>Active Advisory • Social Engineering</span>
                 </span>
-                <span className="text-[11px] font-medium text-[#64748B] dark:text-[#A8B6CC]">
+                <span className="text-[11px] font-medium text-[#64748B] dark:text-[#A1AEC3]">
                   {featuredThreat.category}
                 </span>
               </div>
 
               <div className="flex items-center justify-between gap-3.5">
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-12 h-12 rounded-xl bg-linear-to-tr from-[#2563EB] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA] text-white flex items-center justify-center shadow-sm shadow-blue-600/20 shrink-0 transition-transform duration-200 group-hover:scale-105">
+                  <div className="w-12 h-12 rounded-xl bg-linear-to-tr from-[#2563EB] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] text-white flex items-center justify-center shadow-sm shadow-blue-600/20 dark:shadow-none shrink-0 transition-transform duration-200 group-hover:scale-105">
                     <ShieldAlert className="w-6 h-6 text-white" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                    <div className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5FC] truncate">
                       {featuredThreat.reportedBy}
                     </div>
-                    <div className="text-xs text-[#64748B] dark:text-[#A8B6CC] mt-0.5 truncate">
+                    <div className="text-xs text-[#64748B] dark:text-[#A1AEC3] mt-0.5 truncate">
                       Security Advisory Notice
                     </div>
                   </div>
                 </div>
 
                 {/* Masked OTP Visual Indicator */}
-                <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-[#162238] border border-[#E2E8F0] dark:border-[#293953] shadow-2xs shrink-0">
-                  <KeyRound className="w-3.5 h-3.5 text-[#4F46E5] dark:text-[#6366F1]" />
-                  <span className="font-mono text-xs font-semibold tracking-widest text-[#0F172A] dark:text-[#F1F5F9]">
+                <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-[#111C32] border border-[#E2E8F0] dark:border-[#263650] shadow-2xs dark:shadow-none shrink-0">
+                  <KeyRound className="w-3.5 h-3.5 text-[#4F46E5] dark:text-[#6554F5]" />
+                  <span className="font-mono text-xs font-semibold tracking-widest text-[#0F172A] dark:text-[#F1F5FC]">
                     OTP ••••
                   </span>
                 </div>
@@ -475,18 +475,18 @@ export default function ThreatIntelligenceView({
 
             {/* Prominent Headline & Readable Description */}
             <div className="space-y-2">
-              <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] dark:text-[#F1F5F9] tracking-tight leading-snug">
+              <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] dark:text-[#F1F5FC] tracking-tight leading-snug">
                 {featuredThreat.title}
               </h2>
-              <p className="text-[13px] sm:text-sm text-[#475569] dark:text-[#A8B6CC] leading-relaxed">
+              <p className="text-[13px] sm:text-sm text-[#475569] dark:text-[#A1AEC3] leading-relaxed">
                 {featuredThreat.description}
               </p>
             </div>
           </div>
 
           {/* Card Footer: Aligned Safety Message & Read More CTA */}
-          <div className="pt-4 border-t border-slate-100 dark:border-[#293953] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs text-[#475569] dark:text-[#A8B6CC] min-w-0">
+          <div className="pt-4 border-t border-slate-100 dark:border-[#263650] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-[#475569] dark:text-[#A1AEC3] min-w-0">
               <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-[#34D399] shrink-0" />
               <span className="font-medium leading-snug">
                 Always verify via your official bank app before acting.
@@ -495,7 +495,7 @@ export default function ThreatIntelligenceView({
 
             <button
               onClick={() => handleReadMore(featuredThreat)}
-              className="px-5 py-2.5 rounded-xl font-semibold text-white bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA] hover:from-[#1D4ED8] hover:to-[#6D28D9] shadow-sm shadow-blue-500/20 hover:shadow-md transition-all duration-200 cursor-pointer inline-flex items-center justify-center gap-2 text-xs sm:text-sm shrink-0 group/btn"
+              className="px-5 py-2.5 rounded-xl font-semibold text-white bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] hover:from-[#1D4ED8] hover:to-[#6D28D9] shadow-sm shadow-blue-500/20 dark:shadow-none hover:shadow-md dark:hover:shadow-none transition-all duration-200 cursor-pointer inline-flex items-center justify-center gap-2 text-xs sm:text-sm shrink-0 group/btn"
             >
               <span>Read More</span>
               <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
@@ -521,35 +521,35 @@ export default function ThreatIntelligenceView({
                     handleReadMore(threat);
                   }
                 }}
-                className="bg-white dark:bg-[#111C32] rounded-2xl p-4 sm:p-5 border border-[#E2E8F0] dark:border-[#293953] shadow-xs hover:shadow-md hover:border-blue-300/80 dark:hover:border-[#6366F1] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex items-center justify-between gap-4 group min-w-0 h-full focus:outline-hidden focus:ring-2 focus:ring-[#4F46E5]/30"
+                className="bg-white dark:bg-[#111C32] rounded-2xl p-4 sm:p-5 border border-[#E2E8F0] dark:border-[#263650] shadow-xs dark:shadow-none hover:shadow-md dark:hover:shadow-none hover:border-blue-300/80 dark:hover:border-[#3982F6]/60 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex items-center justify-between gap-4 group min-w-0 h-full focus:outline-hidden focus:ring-2 focus:ring-[#4F46E5]/30"
               >
                 <div className="flex items-start gap-3.5 min-w-0 flex-1">
-                  <div className={`w-11 h-11 rounded-xl ${threat.iconColor} dark:bg-[#162238] border border-black/5 dark:border-[#293953] flex items-center justify-center shrink-0 mt-0.5 transition-transform duration-200 group-hover:scale-105`}>
+                  <div className={`w-11 h-11 rounded-xl ${threat.iconColor} dark:bg-[#17243B] border border-black/5 dark:border-[#263650] flex items-center justify-center shrink-0 mt-0.5 transition-transform duration-200 group-hover:scale-105`}>
                     <Icon className="w-5 h-5" />
                   </div>
 
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="flex items-center justify-between gap-2.5 min-w-0">
-                      <h3 className="text-sm sm:text-[15px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] group-hover:text-[#2563EB] dark:group-hover:text-[#6366F1] transition-colors truncate">
+                      <h3 className="text-sm sm:text-[15px] font-semibold text-[#0F172A] dark:text-[#F1F5FC] group-hover:text-[#2563EB] dark:group-hover:text-[#3982F6] transition-colors truncate">
                         {threat.title}
                       </h3>
-                      <span className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border shrink-0 ${threat.badgeClass} dark:bg-[#162238] dark:border-[#293953]`}>
+                      <span className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border shrink-0 ${threat.badgeClass} dark:bg-[#17243B] dark:border-[#263650]`}>
                         {threat.category}
                       </span>
                     </div>
 
-                    <p className="text-[13px] text-[#475569] dark:text-[#A8B6CC] line-clamp-2 leading-relaxed">
+                    <p className="text-[13px] text-[#475569] dark:text-[#A1AEC3] line-clamp-2 leading-relaxed">
                       {threat.description}
                     </p>
 
-                    <div className="flex items-center gap-1.5 text-[11px] text-[#64748B] dark:text-[#8494AD] font-medium">
-                      <Clock className="w-3 h-3 shrink-0 text-slate-400 dark:text-[#8494AD]" />
+                    <div className="flex items-center gap-1.5 text-[11px] text-[#64748B] dark:text-[#77869F] font-medium">
+                      <Clock className="w-3 h-3 shrink-0 text-slate-400 dark:text-[#77869F]" />
                       <span>{threat.date}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="w-8 h-8 rounded-lg bg-[#F8FAFC] dark:bg-[#162238] border border-[#E2E8F0]/80 dark:border-[#293953] text-slate-400 dark:text-[#8494AD] group-hover:text-[#2563EB] dark:group-hover:text-[#6366F1] group-hover:bg-blue-50 dark:group-hover:bg-[#1E2D4A] group-hover:border-blue-200 flex items-center justify-center shrink-0 self-center transition-all duration-200">
+                <div className="w-8 h-8 rounded-lg bg-[#F8FAFC] dark:bg-[#17243B] border border-[#E2E8F0]/80 dark:border-[#263650] text-slate-400 dark:text-[#A1AEC3] group-hover:text-[#2563EB] dark:group-hover:text-[#3982F6] group-hover:bg-blue-50 dark:group-hover:bg-[#1D2D4A] group-hover:border-blue-200 flex items-center justify-center shrink-0 self-center transition-all duration-200">
                   <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </div>
               </div>
@@ -563,7 +563,7 @@ export default function ThreatIntelligenceView({
       <div className="space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3 flex-wrap">
-            <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9] tracking-tight">
+            <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5FC] tracking-tight">
               Categories
             </h3>
             {isFilterActive && (
@@ -572,7 +572,7 @@ export default function ThreatIntelligenceView({
                   setSelectedCategory('All');
                   setSearchQuery('');
                 }}
-                className="text-xs font-medium text-[#2563EB] dark:text-[#6366F1] bg-[#EEF3FF] dark:bg-[#162238] hover:bg-blue-100/70 px-2.5 py-1 rounded-lg transition cursor-pointer inline-flex items-center gap-1"
+                className="text-xs font-medium text-[#2563EB] dark:text-[#3982F6] bg-[#EEF3FF] dark:bg-[#17243B] border border-transparent dark:border-[#263650] hover:bg-blue-100/70 dark:hover:bg-[#1D2D4A] px-2.5 py-1 rounded-lg transition cursor-pointer inline-flex items-center gap-1"
               >
                 <span>Show all</span>
                 <X className="w-3 h-3" />
@@ -582,19 +582,19 @@ export default function ThreatIntelligenceView({
 
           {/* Search threats input */}
           <div className="relative w-full sm:w-64 lg:w-72">
-            <Search className="w-4 h-4 text-slate-400 dark:text-[#8494AD] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-slate-400 dark:text-[#77869F] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search threat advisories..."
-              className="w-full h-10 pl-10 pr-8 rounded-xl border border-[#E2E8F0] dark:border-[#293953] bg-white dark:bg-[#162238] text-xs sm:text-sm text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-[#8494AD] focus:outline-hidden focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] dark:focus:ring-[#6366F1] transition shadow-2xs"
+              className="w-full h-10 pl-10 pr-8 rounded-xl border border-[#E2E8F0] dark:border-[#263650] bg-white dark:bg-[#101B30] text-xs sm:text-sm text-[#0F172A] dark:text-[#F1F5FC] placeholder:text-slate-400 dark:placeholder:text-[#77869F] focus:outline-hidden focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] dark:focus:ring-[#6554F5]/25 dark:focus:border-[#6554F5] transition shadow-2xs dark:shadow-none"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear advisory search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-[#F1F5F9] transition cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-[#F1F5FC] transition cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -616,18 +616,18 @@ export default function ThreatIntelligenceView({
                 aria-pressed={isActive}
                 className={`w-full text-left p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center gap-3 min-w-0 group ${
                   isActive
-                    ? `bg-linear-to-br from-[#EEF3FF] to-white dark:from-[#162238] dark:to-[#111C32] ${cat.activeBorder} shadow-sm ring-2 ring-[#4F46E5]/15`
-                    : 'bg-white dark:bg-[#111C32] border-[#E2E8F0] dark:border-[#293953] shadow-2xs hover:shadow-sm hover:-translate-y-0.5 hover:border-slate-300 dark:hover:border-[#6366F1]/60'
+                    ? `bg-linear-to-br from-[#EEF3FF] to-white dark:bg-none dark:bg-[#17243B] ${cat.activeBorder} shadow-sm dark:shadow-none ring-2 ring-[#4F46E5]/15`
+                    : 'bg-white dark:bg-[#111C32] border-[#E2E8F0] dark:border-[#263650] shadow-2xs dark:shadow-none hover:shadow-sm dark:hover:shadow-none hover:-translate-y-0.5 hover:border-slate-300 dark:hover:border-[#3982F6]/60'
                 }`}
               >
                 <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${cat.iconBg}`}>
                   <Icon className="w-5 h-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs sm:text-[13px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate leading-tight">
+                  <div className="text-xs sm:text-[13px] font-semibold text-[#0F172A] dark:text-[#F1F5FC] truncate leading-tight">
                     {cat.label}
                   </div>
-                  <div className="text-[11px] text-[#64748B] dark:text-[#8494AD] truncate mt-0.5">
+                  <div className="text-[11px] text-[#64748B] dark:text-[#A1AEC3] truncate mt-0.5">
                     {matchCount} {matchCount === 1 ? 'advisory' : 'advisories'}
                   </div>
                 </div>
@@ -640,7 +640,7 @@ export default function ThreatIntelligenceView({
         {isFilterActive && (
           <div className="pt-2 space-y-3 animate-in fade-in duration-200">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#8494AD]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#A1AEC3]">
                 Matching Advisories ({filteredThreats.length})
               </span>
             </div>
@@ -661,41 +661,41 @@ export default function ThreatIntelligenceView({
                           handleReadMore(threat);
                         }
                       }}
-                      className="bg-white dark:bg-[#111C32] rounded-2xl p-4 sm:p-5 border border-[#E2E8F0] dark:border-[#293953] shadow-2xs hover:shadow-md hover:border-blue-300/80 dark:hover:border-[#6366F1] transition-all duration-200 cursor-pointer flex items-center justify-between gap-4 group min-w-0"
+                      className="bg-white dark:bg-[#111C32] rounded-2xl p-4 sm:p-5 border border-[#E2E8F0] dark:border-[#263650] shadow-2xs dark:shadow-none hover:shadow-md dark:hover:shadow-none hover:border-blue-300/80 dark:hover:border-[#3982F6]/60 transition-all duration-200 cursor-pointer flex items-center justify-between gap-4 group min-w-0"
                     >
                       <div className="flex items-start gap-3.5 min-w-0 flex-1">
-                        <div className={`w-11 h-11 rounded-xl ${threat.iconColor} dark:bg-[#162238] flex items-center justify-center shrink-0`}>
+                        <div className={`w-11 h-11 rounded-xl ${threat.iconColor} dark:bg-[#17243B] dark:border dark:border-[#263650] flex items-center justify-center shrink-0`}>
                           <Icon className="w-5 h-5" />
                         </div>
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex items-center justify-between gap-2 min-w-0">
-                            <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9] group-hover:text-[#2563EB] transition-colors truncate">
+                            <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5FC] group-hover:text-[#2563EB] dark:group-hover:text-[#3982F6] transition-colors truncate">
                               {threat.title}
                             </h4>
-                            <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full border shrink-0 ${threat.badgeClass} dark:bg-[#162238] dark:border-[#293953]`}>
+                            <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full border shrink-0 ${threat.badgeClass} dark:bg-[#17243B] dark:border-[#263650]`}>
                               {threat.category}
                             </span>
                           </div>
-                          <p className="text-[13px] text-[#475569] dark:text-[#A8B6CC] line-clamp-2 leading-relaxed">
+                          <p className="text-[13px] text-[#475569] dark:text-[#A1AEC3] line-clamp-2 leading-relaxed">
                             {threat.description}
                           </p>
-                          <div className="flex items-center gap-1.5 text-[11px] text-[#64748B] dark:text-[#8494AD] font-medium pt-0.5">
+                          <div className="flex items-center gap-1.5 text-[11px] text-[#64748B] dark:text-[#77869F] font-medium pt-0.5">
                             <Clock className="w-3 h-3 shrink-0" />
                             <span>{threat.date}</span>
                           </div>
                         </div>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#2563EB] group-hover:translate-x-0.5 transition shrink-0" />
+                      <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#2563EB] dark:group-hover:text-[#3982F6] group-hover:translate-x-0.5 transition shrink-0" />
                     </div>
                   );
                 })}
               </div>
             ) : (
-              <div className="bg-white dark:bg-[#111C32] rounded-2xl p-6 border border-[#E2E8F0] dark:border-[#293953] text-center space-y-1.5">
-                <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+              <div className="bg-white dark:bg-[#111C32] rounded-2xl p-6 border border-[#E2E8F0] dark:border-[#263650] text-center space-y-1.5">
+                <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5FC]">
                   No threat advisories match your current filter.
                 </p>
-                <p className="text-xs text-[#64748B] dark:text-[#A8B6CC]">
+                <p className="text-xs text-[#64748B] dark:text-[#A1AEC3]">
                   Try clearing your search query or selecting another threat category.
                 </p>
               </div>
@@ -706,22 +706,22 @@ export default function ThreatIntelligenceView({
 
       {/* SECTION 4: SCAM STATS OVERVIEW CARDS (REAL USER SCAN COUNTS) */}
       <div className="space-y-3.5">
-        <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9] tracking-tight">
+        <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5FC] tracking-tight">
           Scam Stats Overview
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
           
           {/* Card 1: Safe Reports */}
-          <div className="bg-white dark:bg-[#111C32] rounded-2xl p-5 border border-emerald-100 dark:border-[#293953] shadow-xs flex items-center gap-4 min-w-0">
-            <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-[#34D399] flex items-center justify-center shrink-0 border border-emerald-200/70 dark:border-emerald-800/50">
+          <div className="bg-white dark:bg-[#111C32] rounded-2xl p-5 border border-emerald-100 dark:border-[#263650] shadow-xs dark:shadow-none flex items-center gap-4 min-w-0">
+            <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-[#17243B] text-emerald-600 dark:text-[#34D399] flex items-center justify-center shrink-0 border border-emerald-200/70 dark:border-[#263650]">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11px] font-semibold text-[#64748B] dark:text-[#8494AD] uppercase tracking-wider truncate">
+              <div className="text-[11px] font-semibold text-[#64748B] dark:text-[#A1AEC3] uppercase tracking-wider truncate">
                 Safe Reports
               </div>
-              <div className="text-2xl sm:text-[28px] font-bold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5 tracking-tight leading-tight">
+              <div className="text-2xl sm:text-[28px] font-bold text-[#0F172A] dark:text-[#F1F5FC] mt-0.5 tracking-tight leading-tight">
                 {safeScansCount}
               </div>
               <div className="text-xs text-emerald-600 dark:text-[#34D399] font-medium mt-0.5 truncate">
@@ -731,36 +731,36 @@ export default function ThreatIntelligenceView({
           </div>
 
           {/* Card 2: Suspicious Detected */}
-          <div className="bg-white dark:bg-[#111C32] rounded-2xl p-5 border border-amber-100 dark:border-[#293953] shadow-xs flex items-center gap-4 min-w-0">
-            <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-[#FBBF24] flex items-center justify-center shrink-0 border border-amber-200/70 dark:border-amber-800/50">
+          <div className="bg-white dark:bg-[#111C32] rounded-2xl p-5 border border-amber-100 dark:border-[#263650] shadow-xs dark:shadow-none flex items-center gap-4 min-w-0">
+            <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-[#17243B] text-amber-600 dark:text-[#FB923C] flex items-center justify-center shrink-0 border border-amber-200/70 dark:border-[#263650]">
               <AlertTriangle className="w-6 h-6" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11px] font-semibold text-[#64748B] dark:text-[#8494AD] uppercase tracking-wider truncate">
+              <div className="text-[11px] font-semibold text-[#64748B] dark:text-[#A1AEC3] uppercase tracking-wider truncate">
                 Suspicious Detected
               </div>
-              <div className="text-2xl sm:text-[28px] font-bold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5 tracking-tight leading-tight">
+              <div className="text-2xl sm:text-[28px] font-bold text-[#0F172A] dark:text-[#F1F5FC] mt-0.5 tracking-tight leading-tight">
                 {suspiciousScansCount}
               </div>
-              <div className="text-xs text-amber-600 dark:text-[#FBBF24] font-medium mt-0.5 truncate">
+              <div className="text-xs text-amber-600 dark:text-[#FB923C] font-medium mt-0.5 truncate">
                 Flagged for review
               </div>
             </div>
           </div>
 
           {/* Card 3: High Risk Scams */}
-          <div className="bg-white dark:bg-[#111C32] rounded-2xl p-5 border border-red-100 dark:border-[#293953] shadow-xs flex items-center gap-4 min-w-0">
-            <div className="w-12 h-12 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-[#FB7185] flex items-center justify-center shrink-0 border border-red-200/70 dark:border-red-800/50">
+          <div className="bg-white dark:bg-[#111C32] rounded-2xl p-5 border border-red-100 dark:border-[#263650] shadow-xs dark:shadow-none flex items-center gap-4 min-w-0">
+            <div className="w-12 h-12 rounded-xl bg-red-50 dark:bg-[#17243B] text-red-600 dark:text-[#F87171] flex items-center justify-center shrink-0 border border-red-200/70 dark:border-[#263650]">
               <ShieldAlert className="w-6 h-6" />
             </div>
             <div className="min-w-0">
-              <div className="text-[11px] font-semibold text-[#64748B] dark:text-[#8494AD] uppercase tracking-wider truncate">
+              <div className="text-[11px] font-semibold text-[#64748B] dark:text-[#A1AEC3] uppercase tracking-wider truncate">
                 High Risk Scams
               </div>
-              <div className="text-2xl sm:text-[28px] font-bold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5 tracking-tight leading-tight">
+              <div className="text-2xl sm:text-[28px] font-bold text-[#0F172A] dark:text-[#F1F5FC] mt-0.5 tracking-tight leading-tight">
                 {highRiskScansCount}
               </div>
-              <div className="text-xs text-red-600 dark:text-[#FB7185] font-medium mt-0.5 truncate">
+              <div className="text-xs text-red-600 dark:text-[#F87171] font-medium mt-0.5 truncate">
                 High-risk threats detected
               </div>
             </div>
@@ -770,19 +770,19 @@ export default function ThreatIntelligenceView({
       </div>
 
       {/* SECTION 5: SAFETY TIP STRIP */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-linear-to-r from-[#EEF3FF] via-[#F5F7FC] to-[#F5F3FF] dark:from-[#162238] dark:to-[#111C32] border border-[#E2E8F0] dark:border-[#293953] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+      <div className="p-4 sm:p-5 rounded-2xl bg-linear-to-r from-[#EEF3FF] via-[#F5F7FC] to-[#F5F3FF] dark:bg-none dark:bg-[#111C32] border border-[#E2E8F0] dark:border-[#263650] shadow-2xs dark:shadow-none flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
         <div className="flex items-start sm:items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-linear-to-tr from-[#2563EB] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA] text-white flex items-center justify-center shrink-0 shadow-2xs">
+          <div className="w-9 h-9 rounded-xl bg-linear-to-tr from-[#2563EB] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] text-white flex items-center justify-center shrink-0 shadow-2xs dark:shadow-none">
             <Lightbulb className="w-5 h-5" />
           </div>
-          <div className="text-xs sm:text-[13px] text-[#475569] dark:text-[#A8B6CC] leading-relaxed">
-            <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">Security Tip: </span>
+          <div className="text-xs sm:text-[13px] text-[#475569] dark:text-[#A1AEC3] leading-relaxed">
+            <span className="font-semibold text-[#0F172A] dark:text-[#F1F5FC]">Security Tip: </span>
             Never share an OTP, PIN, or password with anyone who calls or messages claiming to represent your bank.
           </div>
         </div>
         <button
           onClick={() => onNavigateToScan && onNavigateToScan('Message')}
-          className="text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline shrink-0 cursor-pointer self-start sm:self-center inline-flex items-center gap-1"
+          className="text-xs font-semibold text-[#2563EB] dark:text-[#3982F6] hover:underline shrink-0 cursor-pointer self-start sm:self-center inline-flex items-center gap-1"
         >
           <span>Check suspicious message</span>
           <ArrowRight className="w-3.5 h-3.5" />
@@ -792,34 +792,34 @@ export default function ThreatIntelligenceView({
       {/* DETAILED THREAT ARTICLE MODAL */}
       {activeArticleModal && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/60 dark:bg-[#080F1F]/80 backdrop-blur-xs dark:backdrop-blur-none flex items-center justify-center p-4"
           onClick={() => setActiveArticleModal(null)}
         >
           <div
-            className="bg-white dark:bg-[#111C32] rounded-2xl sm:rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-[#E2E8F0] dark:border-[#293953] space-y-5 animate-in zoom-in-95"
+            className="bg-white dark:bg-[#111C32] rounded-2xl sm:rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-[#E2E8F0] dark:border-[#263650] space-y-5 animate-in zoom-in-95"
             onClick={(e) => e.stopPropagation()}
           >
             
             {/* Modal Header */}
-            <div className="flex items-start justify-between border-b border-slate-100 dark:border-[#293953] pb-4 gap-4">
+            <div className="flex items-start justify-between border-b border-slate-100 dark:border-[#263650] pb-4 gap-4">
               <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${activeArticleModal.badgeClass} dark:bg-[#162238] dark:border-[#293953]`}>
+                  <span className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${activeArticleModal.badgeClass} dark:bg-[#17243B] dark:border-[#263650]`}>
                     {activeArticleModal.category}
                   </span>
-                  <span className="text-xs text-[#64748B] dark:text-[#8494AD]">{activeArticleModal.date}</span>
+                  <span className="text-xs text-[#64748B] dark:text-[#77869F]">{activeArticleModal.date}</span>
                 </div>
-                <h3 className="text-lg sm:text-xl font-bold text-[#0F172A] dark:text-[#F1F5F9] leading-snug">
+                <h3 className="text-lg sm:text-xl font-bold text-[#0F172A] dark:text-[#F1F5FC] leading-snug">
                   {activeArticleModal.title}
                 </h3>
-                <div className="text-xs text-[#64748B] dark:text-[#8494AD] font-medium">
+                <div className="text-xs text-[#64748B] dark:text-[#A1AEC3] font-medium">
                   Source: {activeArticleModal.reportedBy}
                 </div>
               </div>
               <button
                 onClick={() => setActiveArticleModal(null)}
                 aria-label="Close modal"
-                className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-[#F1F5F9] hover:bg-slate-100 dark:hover:bg-[#162238] transition cursor-pointer shrink-0"
+                className="p-2 rounded-xl text-slate-400 dark:text-[#A1AEC3] hover:text-slate-600 dark:hover:text-[#F1F5FC] hover:bg-slate-100 dark:hover:bg-[#17243B] transition cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -827,10 +827,10 @@ export default function ThreatIntelligenceView({
 
             {/* Overview */}
             <div className="space-y-2">
-              <h4 className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] uppercase tracking-wider">
+              <h4 className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5FC] uppercase tracking-wider">
                 Threat Summary
               </h4>
-              <p className="text-[13px] sm:text-sm text-[#475569] dark:text-[#A8B6CC] leading-relaxed bg-[#F8FAFC] dark:bg-[#162238] p-4 rounded-xl border border-[#E2E8F0] dark:border-[#293953]">
+              <p className="text-[13px] sm:text-sm text-[#475569] dark:text-[#A1AEC3] leading-relaxed bg-[#F8FAFC] dark:bg-[#17243B] p-4 rounded-xl border border-[#E2E8F0] dark:border-[#263650]">
                 {activeArticleModal.overview}
               </p>
             </div>
@@ -838,13 +838,13 @@ export default function ThreatIntelligenceView({
             {/* How it works */}
             {activeArticleModal.stepsToFraud && (
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] uppercase tracking-wider">
+                <h4 className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5FC] uppercase tracking-wider">
                   How This Scam Unfolds
                 </h4>
                 <div className="space-y-2">
                   {activeArticleModal.stepsToFraud.map((step, idx) => (
-                    <div key={idx} className="flex items-start gap-3 p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#162238] border border-[#E2E8F0] dark:border-[#293953] text-xs text-slate-700 dark:text-[#A8B6CC]">
-                      <span className="w-5 h-5 rounded-full bg-slate-800 dark:bg-[#293953] text-white font-semibold text-[10px] flex items-center justify-center shrink-0">
+                    <div key={idx} className="flex items-start gap-3 p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#17243B] border border-[#E2E8F0] dark:border-[#263650] text-xs text-slate-700 dark:text-[#A1AEC3]">
+                      <span className="w-5 h-5 rounded-full bg-slate-800 dark:bg-[#111C32] dark:border dark:border-[#263650] text-white font-semibold text-[10px] flex items-center justify-center shrink-0">
                         {idx + 1}
                       </span>
                       <span className="leading-relaxed">{step}</span>
@@ -857,13 +857,13 @@ export default function ThreatIntelligenceView({
             {/* Warning signs */}
             {activeArticleModal.warningSigns && (
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold text-red-900 dark:text-[#FB7185] uppercase tracking-wider">
+                <h4 className="text-xs font-semibold text-red-900 dark:text-[#F87171] uppercase tracking-wider">
                   Key Warning Signs
                 </h4>
-                <ul className="space-y-1.5 text-xs text-red-900 dark:text-red-200">
+                <ul className="space-y-1.5 text-xs text-red-900 dark:text-[#F1F5FC]">
                   {activeArticleModal.warningSigns.map((sign, idx) => (
-                    <li key={idx} className="p-2.5 rounded-xl bg-red-50/70 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 flex items-start gap-2">
-                      <AlertTriangle className="w-4 h-4 text-red-600 dark:text-[#FB7185] shrink-0 mt-0.5" />
+                    <li key={idx} className="p-2.5 rounded-xl bg-red-50/70 dark:bg-[#2A1520] border border-red-200 dark:border-[#7F1D1D]/60 flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 text-red-600 dark:text-[#F87171] shrink-0 mt-0.5" />
                       <span>{sign}</span>
                     </li>
                   ))}
@@ -877,9 +877,9 @@ export default function ThreatIntelligenceView({
                 <h4 className="text-xs font-semibold text-emerald-900 dark:text-[#34D399] uppercase tracking-wider">
                   Recommended Protective Measures
                 </h4>
-                <ul className="space-y-1.5 text-xs text-emerald-900 dark:text-emerald-200">
+                <ul className="space-y-1.5 text-xs text-emerald-900 dark:text-[#F1F5FC]">
                   {activeArticleModal.protectionRules.map((rule, idx) => (
-                    <li key={idx} className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 flex items-start gap-2">
+                    <li key={idx} className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-[#0F2622] border border-emerald-200 dark:border-[#065F46]/60 flex items-start gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-[#34D399] shrink-0 mt-0.5" />
                       <span>{rule}</span>
                     </li>
@@ -890,15 +890,15 @@ export default function ThreatIntelligenceView({
 
             {/* If Affected */}
             {activeArticleModal.ifAffected && (
-              <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
-                <span className="font-semibold">If you have already engaged: </span>
+              <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-[#271E14] border border-amber-200 dark:border-[#78350F]/60 text-xs text-amber-900 dark:text-[#F1F5FC] leading-relaxed">
+                <span className="font-semibold text-amber-900 dark:text-[#FB923C]">If you have already engaged: </span>
                 <span>{activeArticleModal.ifAffected}</span>
               </div>
             )}
 
             {/* Modal Actions */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-[#293953]">
-              <span className="text-xs text-[#64748B] dark:text-[#8494AD]">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-[#263650]">
+              <span className="text-xs text-[#64748B] dark:text-[#77869F]">
                 {activeArticleModal.verified
                   ? 'Verified community threat report'
                   : 'Curated advisory • ScamSense Threat Intelligence'}
@@ -907,14 +907,14 @@ export default function ThreatIntelligenceView({
               <div className="flex items-center gap-2.5 w-full sm:w-auto">
                 <button
                   onClick={() => setActiveArticleModal(null)}
-                  className="px-4 py-2.5 rounded-xl border border-[#E2E8F0] dark:border-[#293953] text-xs font-semibold text-slate-700 dark:text-[#A8B6CC] hover:bg-slate-50 dark:hover:bg-[#162238] dark:hover:text-[#F1F5F9] transition w-full sm:w-auto cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl border border-[#E2E8F0] dark:border-[#263650] dark:bg-[#17243B] text-xs font-semibold text-slate-700 dark:text-[#A1AEC3] hover:bg-slate-50 dark:hover:bg-[#1D2D4A] dark:hover:text-[#F1F5FC] transition w-full sm:w-auto cursor-pointer"
                 >
                   Close
                 </button>
 
                 <button
                   onClick={() => handleInspectInScan(activeArticleModal)}
-                  className="px-5 py-2.5 rounded-xl bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA] text-white text-xs font-semibold shadow-xs hover:opacity-95 transition flex items-center justify-center gap-2 w-full sm:w-auto cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] text-white text-xs font-semibold shadow-xs dark:shadow-none hover:opacity-95 transition flex items-center justify-center gap-2 w-full sm:w-auto cursor-pointer"
                 >
                   <Scan className="w-4 h-4" />
                   <span>Check Suspicious Content</span>

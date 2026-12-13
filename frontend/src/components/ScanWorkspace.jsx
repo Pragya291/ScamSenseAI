@@ -65,7 +65,7 @@ export default function ScanWorkspace({
     timestamp: 'Just now',
     score: 88,
     verdict: 'High Risk',
-    badgeClass: 'bg-red-50 text-red-600 border-red-200',
+    badgeClass: 'bg-red-50 text-red-600 border-red-200 dark:bg-[#2A1520] dark:text-[#F87171] dark:border-[#7F1D1D]/60',
     indicators: [
       'Urgent payment request',
       'Suspicious domain: secure-pay-verify.net',
@@ -213,10 +213,10 @@ export default function ScanWorkspace({
         : 'Safe';
 
       const badgeClass = verdict === 'High Risk'
-        ? 'bg-red-50 text-red-600 border-red-200'
+        ? 'bg-red-50 text-red-600 border-red-200 dark:bg-[#2A1520] dark:text-[#F87171] dark:border-[#7F1D1D]/60'
         : verdict === 'Suspicious'
-        ? 'bg-amber-50 text-amber-700 border-amber-200'
-        : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-[#271E14] dark:text-[#FB923C] dark:border-[#78350F]/60'
+        : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-[#0F2622] dark:text-[#34D399] dark:border-[#065F46]/60';
 
       const indicators = (data.indicators && data.indicators.length > 0)
         ? data.indicators
@@ -306,10 +306,10 @@ export default function ScanWorkspace({
       
       {/* 1. Page Header (Compact) */}
       <div className="shrink-0">
-        <h1 className="text-base sm:text-lg xl:text-xl font-extrabold text-[#111827] dark:text-[#F1F5F9] tracking-tight leading-tight">
-          Scan Anything <span className="text-transparent bg-clip-text bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#6366F1] dark:to-[#9333EA]">Suspicious</span>
+        <h1 className="text-base sm:text-lg xl:text-xl font-extrabold text-[#111827] dark:text-[#F1F5FC] tracking-tight leading-tight">
+          Scan Anything <span className="text-transparent bg-clip-text bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5]">Suspicious</span>
         </h1>
-        <p className="text-[11px] sm:text-xs text-[#64748B] dark:text-[#A8B6CC] mt-0.5 leading-tight">
+        <p className="text-[11px] sm:text-xs text-[#64748B] dark:text-[#A1AEC3] mt-0.5 leading-tight">
           Paste a message or URL, or upload a QR code / screenshot — Detect. Explain. Protect.
         </p>
       </div>
@@ -319,7 +319,7 @@ export default function ScanWorkspace({
         
         {/* LEFT COLUMN: Input / Scan Card (7 cols) */}
         <div className="lg:col-span-7 flex flex-col min-h-0">
-          <div className="bg-white dark:bg-[#111C32] rounded-xl xl:rounded-2xl p-2.5 sm:p-3 xl:p-3.5 border border-[#E2E8F0] dark:border-[#293953] shadow-xs flex flex-col justify-between gap-1.5 xl:gap-2 h-full min-h-0">
+          <div className="bg-white dark:bg-[#111C32] rounded-xl xl:rounded-2xl p-2.5 sm:p-3 xl:p-3.5 border border-[#E2E8F0] dark:border-[#263650] shadow-xs dark:shadow-none flex flex-col justify-between gap-1.5 xl:gap-2 h-full min-h-0">
             
             {/* Scan Type Selectors - All 6 Options Properly Aligned */}
             <div className="flex flex-wrap items-center gap-1 xl:gap-1.5">
@@ -342,8 +342,8 @@ export default function ScanWorkspace({
                     }}
                     className={`px-2.5 py-1 xl:px-3 xl:py-1 rounded-lg xl:rounded-xl text-[10px] xl:text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
                       isActive
-                        ? 'bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA] text-white shadow-xs'
-                        : 'bg-slate-100 dark:bg-[#162238] text-slate-600 dark:text-[#A8B6CC] hover:bg-slate-200 dark:hover:bg-[#1E2D4A] dark:hover:text-[#F1F5F9]'
+                        ? 'bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] text-white shadow-xs dark:shadow-none'
+                        : 'bg-slate-100 dark:bg-[#17243B] text-slate-600 dark:text-[#A1AEC3] border border-transparent dark:border-[#263650] hover:bg-slate-200 dark:hover:bg-[#1D2D4A] dark:hover:text-[#F1F5FC]'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -363,8 +363,8 @@ export default function ScanWorkspace({
               }}
               className={`border-2 border-dashed rounded-xl xl:rounded-2xl p-2 sm:p-2.5 xl:p-3 text-center transition cursor-pointer relative overflow-hidden ${
                 dragOver 
-                  ? 'border-blue-500 bg-blue-50/60 dark:bg-blue-950/30' 
-                  : 'border-purple-200/80 dark:border-[#293953] bg-linear-to-br from-blue-50/40 via-purple-50/40 to-slate-50 dark:from-[#162238]/60 dark:via-[#111C32] dark:to-[#0B1120] hover:border-blue-400 dark:hover:border-[#6366F1]'
+                  ? 'border-blue-500 bg-blue-50/60 dark:bg-[#17243B] dark:border-[#3982F6]' 
+                  : 'border-purple-200/80 dark:border-[#263650] bg-linear-to-br from-blue-50/40 via-purple-50/40 to-slate-50 dark:bg-none dark:bg-[#101B30] hover:border-blue-400 dark:hover:border-[#6554F5]'
               }`}
             >
               <input
@@ -376,23 +376,23 @@ export default function ScanWorkspace({
               />
 
               {selectedFile ? (
-                <div className="flex items-center justify-between gap-3 p-1.5 bg-white dark:bg-[#162238] rounded-xl border border-purple-200 dark:border-[#293953] shadow-2xs">
+                <div className="flex items-center justify-between gap-3 p-1.5 bg-white dark:bg-[#17243B] rounded-xl border border-purple-200 dark:border-[#263650] shadow-2xs dark:shadow-none">
                   <div className="flex items-center gap-2.5 min-w-0">
                     {filePreview ? (
-                      <img src={filePreview} alt="Preview" className="w-9 h-9 object-cover rounded-lg border border-slate-200 dark:border-[#293953] shrink-0" />
+                      <img src={filePreview} alt="Preview" className="w-9 h-9 object-cover rounded-lg border border-slate-200 dark:border-[#263650] shrink-0" />
                     ) : (
-                      <div className="w-9 h-9 rounded-lg bg-purple-100 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-lg bg-purple-100 dark:bg-[#111C32] text-purple-600 dark:text-[#6554F5] flex items-center justify-center shrink-0">
                         <ImageIcon className="w-4 h-4" />
                       </div>
                     )}
                     <div className="text-left min-w-0">
-                      <div className="text-xs font-bold text-slate-900 dark:text-[#F1F5F9] truncate max-w-xs">{selectedFile.name}</div>
-                      <div className="text-[10px] text-slate-500 dark:text-[#8494AD]">{(selectedFile.size / 1024).toFixed(1)} KB • Image ready</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-[#F1F5FC] truncate max-w-xs">{selectedFile.name}</div>
+                      <div className="text-[10px] text-slate-500 dark:text-[#A1AEC3]">{(selectedFile.size / 1024).toFixed(1)} KB • Image ready</div>
                     </div>
                   </div>
                   <button
                     onClick={(e) => { e.stopPropagation(); clearFile(); }}
-                    className="p-1 rounded-lg text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition cursor-pointer"
+                    className="p-1 rounded-lg text-slate-400 hover:text-red-600 dark:hover:text-[#F87171] hover:bg-red-50 dark:hover:bg-[#111C32] transition cursor-pointer"
                     title="Remove File"
                   >
                     <X className="w-4 h-4" />
@@ -401,18 +401,18 @@ export default function ScanWorkspace({
               ) : (
                 <div className="flex items-center justify-center gap-3">
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <div className="w-7 h-7 xl:w-8 xl:h-8 rounded-lg xl:rounded-xl bg-linear-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-2xs">
+                    <div className="w-7 h-7 xl:w-8 xl:h-8 rounded-lg xl:rounded-xl bg-linear-to-tr from-blue-600 to-indigo-600 dark:from-[#3982F6] dark:to-[#6554F5] text-white flex items-center justify-center shadow-2xs dark:shadow-none">
                       <QrCode className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
                     </div>
-                    <div className="w-7 h-7 xl:w-8 xl:h-8 rounded-lg xl:rounded-xl bg-linear-to-tr from-purple-600 to-pink-600 text-white flex items-center justify-center shadow-2xs">
+                    <div className="w-7 h-7 xl:w-8 xl:h-8 rounded-lg xl:rounded-xl bg-linear-to-tr from-purple-600 to-pink-600 text-white flex items-center justify-center shadow-2xs dark:shadow-none">
                       <ImageIcon className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
                     </div>
                   </div>
                   <div className="text-left min-w-0">
-                    <h3 className="text-xs xl:text-sm font-bold text-slate-900 dark:text-[#F1F5F9] leading-tight truncate">
+                    <h3 className="text-xs xl:text-sm font-bold text-slate-900 dark:text-[#F1F5FC] leading-tight truncate">
                       Drag & drop QR code or screenshot here
                     </h3>
-                    <p className="text-[10px] xl:text-[11px] text-slate-500 dark:text-[#A8B6CC] leading-tight truncate mt-0.5">
+                    <p className="text-[10px] xl:text-[11px] text-slate-500 dark:text-[#A1AEC3] leading-tight truncate mt-0.5">
                       PNG, JPG up to 10MB • or paste content in the input below
                     </p>
                   </div>
@@ -427,20 +427,20 @@ export default function ScanWorkspace({
               {scanType === 'Message' && (
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1 min-w-0">
-                    <MessageSquare className="w-4 h-4 text-slate-400 dark:text-[#8494AD] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <MessageSquare className="w-4 h-4 text-slate-400 dark:text-[#77869F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
                       value={inputValue}
                       onChange={(e) => setInputValue(e.target.value)}
                       onKeyDown={(e) => { if (e.key === 'Enter') handleAnalyze(); }}
                       placeholder="Paste suspicious SMS, WhatsApp message, or direct message..."
-                      className="w-full pl-9 pr-3.5 py-1.5 xl:py-2 rounded-lg xl:rounded-xl border border-slate-300 dark:border-[#293953] text-xs xl:text-sm text-slate-900 dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-[#8494AD] focus:outline-hidden focus:ring-2 focus:ring-[#2563EB] dark:focus:ring-[#6366F1] bg-slate-50/50 dark:bg-[#162238] transition"
+                      className="w-full pl-9 pr-3.5 py-1.5 xl:py-2 rounded-lg xl:rounded-xl border border-slate-300 dark:border-[#263650] text-xs xl:text-sm text-slate-900 dark:text-[#F1F5FC] placeholder:text-slate-400 dark:placeholder:text-[#77869F] focus:outline-hidden focus:ring-2 focus:ring-[#2563EB] dark:focus:ring-[#6554F5] bg-slate-50/50 dark:bg-[#101B30] transition"
                     />
                   </div>
                   <button
                     onClick={handleAnalyze}
                     disabled={isScanning}
-                    className="px-3.5 py-1.5 xl:px-4 xl:py-2 rounded-lg xl:rounded-xl font-bold text-xs xl:text-sm text-white bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA] hover:from-[#1D4ED8] hover:to-[#6D28D9] shadow-xs transition cursor-pointer shrink-0 flex items-center justify-center gap-1.5 disabled:opacity-50"
+                    className="px-3.5 py-1.5 xl:px-4 xl:py-2 rounded-lg xl:rounded-xl font-bold text-xs xl:text-sm text-white bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] hover:from-[#1D4ED8] hover:to-[#6D28D9] shadow-xs dark:shadow-none transition cursor-pointer shrink-0 flex items-center justify-center gap-1.5 disabled:opacity-50"
                   >
                     {isScanning ? (
                       <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -463,32 +463,32 @@ export default function ScanWorkspace({
                       value={emailSender}
                       onChange={(e) => setEmailSender(e.target.value)}
                       placeholder="Sender email (e.g. support@bank.xyz)"
-                      className="w-full px-3 py-1.5 rounded-lg xl:rounded-xl border border-slate-300 dark:border-[#293953] text-xs xl:text-sm text-slate-900 dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-[#8494AD] focus:outline-hidden focus:ring-2 focus:ring-[#2563EB] dark:focus:ring-[#6366F1] bg-slate-50/50 dark:bg-[#162238]"
+                      className="w-full px-3 py-1.5 rounded-lg xl:rounded-xl border border-slate-300 dark:border-[#263650] text-xs xl:text-sm text-slate-900 dark:text-[#F1F5FC] placeholder:text-slate-400 dark:placeholder:text-[#77869F] focus:outline-hidden focus:ring-2 focus:ring-[#2563EB] dark:focus:ring-[#6554F5] bg-slate-50/50 dark:bg-[#101B30]"
                     />
                     <input
                       type="text"
                       value={emailSubject}
                       onChange={(e) => setEmailSubject(e.target.value)}
                       placeholder="Subject line (e.g. Urgent KYC)"
-                      className="w-full px-3 py-1.5 rounded-lg xl:rounded-xl border border-slate-300 dark:border-[#293953] text-xs xl:text-sm text-slate-900 dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-[#8494AD] focus:outline-hidden focus:ring-2 focus:ring-[#2563EB] dark:focus:ring-[#6366F1] bg-slate-50/50 dark:bg-[#162238]"
+                      className="w-full px-3 py-1.5 rounded-lg xl:rounded-xl border border-slate-300 dark:border-[#263650] text-xs xl:text-sm text-slate-900 dark:text-[#F1F5FC] placeholder:text-slate-400 dark:placeholder:text-[#77869F] focus:outline-hidden focus:ring-2 focus:ring-[#2563EB] dark:focus:ring-[#6554F5] bg-slate-50/50 dark:bg-[#101B30]"
                     />
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="relative flex-1 min-w-0">
-                      <Mail className="w-4 h-4 text-slate-400 dark:text-[#8494AD] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Mail className="w-4 h-4 text-slate-400 dark:text-[#77869F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="text"
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Enter') handleAnalyze(); }}
                         placeholder="Paste email body or headers..."
-                        className="w-full pl-9 pr-3.5 py-1.5 xl:py-2 rounded-lg xl:rounded-xl border border-slate-300 dark:border-[#293953] text-xs xl:text-sm text-slate-900 dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-[#8494AD] focus:outline-hidden focus:ring-2 focus:ring-[#2563EB] dark:focus:ring-[#6366F1] bg-slate-50/50 dark:bg-[#162238] transition"
+                        className="w-full pl-9 pr-3.5 py-1.5 xl:py-2 rounded-lg xl:rounded-xl border border-slate-300 dark:border-[#263650] text-xs xl:text-sm text-slate-900 dark:text-[#F1F5FC] placeholder:text-slate-400 dark:placeholder:text-[#77869F] focus:outline-hidden focus:ring-2 focus:ring-[#2563EB] dark:focus:ring-[#6554F5] bg-slate-50/50 dark:bg-[#101B30] transition"
                       />
                     </div>
                     <button
                       onClick={handleAnalyze}
                       disabled={isScanning}
-                      className="px-3.5 py-1.5 xl:px-4 xl:py-2 rounded-lg xl:rounded-xl font-bold text-xs xl:text-sm text-white bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA] hover:from-[#1D4ED8] hover:to-[#6D28D9] shadow-xs transition cursor-pointer shrink-0 flex items-center justify-center gap-1.5 disabled:opacity-50"
+                      className="px-3.5 py-1.5 xl:px-4 xl:py-2 rounded-lg xl:rounded-xl font-bold text-xs xl:text-sm text-white bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] hover:from-[#1D4ED8] hover:to-[#6D28D9] shadow-xs dark:shadow-none transition cursor-pointer shrink-0 flex items-center justify-center gap-1.5 disabled:opacity-50"
                     >
                       {isScanning ? (
                         <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -509,29 +509,29 @@ export default function ScanWorkspace({
                   <select
                     value={phoneCountry}
                     onChange={(e) => setPhoneCountry(e.target.value)}
-                    className="px-2.5 py-1.5 xl:py-2 rounded-lg xl:rounded-xl border border-slate-300 dark:border-[#293953] text-xs xl:text-sm bg-slate-50 dark:bg-[#162238] text-slate-900 dark:text-[#F1F5F9] font-semibold focus:outline-hidden shrink-0"
+                    className="px-2.5 py-1.5 xl:py-2 rounded-lg xl:rounded-xl border border-slate-300 dark:border-[#263650] text-xs xl:text-sm bg-slate-50 dark:bg-[#101B30] text-slate-900 dark:text-[#F1F5FC] font-semibold focus:outline-hidden shrink-0"
                   >
-                    <option value="+91" className="bg-white dark:bg-[#162238] text-slate-900 dark:text-[#F1F5F9]">🇮🇳 +91</option>
-                    <option value="+1" className="bg-white dark:bg-[#162238] text-slate-900 dark:text-[#F1F5F9]">🇺🇸 +1</option>
-                    <option value="+44" className="bg-white dark:bg-[#162238] text-slate-900 dark:text-[#F1F5F9]">🇬🇧 +44</option>
-                    <option value="+61" className="bg-white dark:bg-[#162238] text-slate-900 dark:text-[#F1F5F9]">🇦🇺 +61</option>
-                    <option value="+971" className="bg-white dark:bg-[#162238] text-slate-900 dark:text-[#F1F5F9]">🇦🇪 +971</option>
+                    <option value="+91" className="bg-white dark:bg-[#111C32] text-slate-900 dark:text-[#F1F5FC]">🇮🇳 +91</option>
+                    <option value="+1" className="bg-white dark:bg-[#111C32] text-slate-900 dark:text-[#F1F5FC]">🇺🇸 +1</option>
+                    <option value="+44" className="bg-white dark:bg-[#111C32] text-slate-900 dark:text-[#F1F5FC]">🇬🇧 +44</option>
+                    <option value="+61" className="bg-white dark:bg-[#111C32] text-slate-900 dark:text-[#F1F5FC]">🇦🇺 +61</option>
+                    <option value="+971" className="bg-white dark:bg-[#111C32] text-slate-900 dark:text-[#F1F5FC]">🇦🇪 +971</option>
                   </select>
                   <div className="relative flex-1 min-w-0">
-                    <Phone className="w-4 h-4 text-slate-400 dark:text-[#8494AD] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Phone className="w-4 h-4 text-slate-400 dark:text-[#77869F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="tel"
                       value={inputValue}
                       onChange={(e) => setInputValue(e.target.value)}
                       onKeyDown={(e) => { if (e.key === 'Enter') handleAnalyze(); }}
                       placeholder="Enter phone number (e.g. 98765 43210)..."
-                      className="w-full pl-9 pr-3.5 py-1.5 xl:py-2 rounded-lg xl:rounded-xl border border-slate-300 dark:border-[#293953] text-xs xl:text-sm text-slate-900 dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-[#8494AD] focus:outline-hidden focus:ring-2 focus:ring-[#2563EB] dark:focus:ring-[#6366F1] bg-slate-50/50 dark:bg-[#162238] transition"
+                      className="w-full pl-9 pr-3.5 py-1.5 xl:py-2 rounded-lg xl:rounded-xl border border-slate-300 dark:border-[#263650] text-xs xl:text-sm text-slate-900 dark:text-[#F1F5FC] placeholder:text-slate-400 dark:placeholder:text-[#77869F] focus:outline-hidden focus:ring-2 focus:ring-[#2563EB] dark:focus:ring-[#6554F5] bg-slate-50/50 dark:bg-[#101B30] transition"
                     />
                   </div>
                   <button
                     onClick={handleAnalyze}
                     disabled={isScanning}
-                    className="px-3.5 py-1.5 xl:px-4 xl:py-2 rounded-lg xl:rounded-xl font-bold text-xs xl:text-sm text-white bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA] hover:from-[#1D4ED8] hover:to-[#6D28D9] shadow-xs transition cursor-pointer shrink-0 flex items-center justify-center gap-1.5 disabled:opacity-50"
+                    className="px-3.5 py-1.5 xl:px-4 xl:py-2 rounded-lg xl:rounded-xl font-bold text-xs xl:text-sm text-white bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] hover:from-[#1D4ED8] hover:to-[#6D28D9] shadow-xs dark:shadow-none transition cursor-pointer shrink-0 flex items-center justify-center gap-1.5 disabled:opacity-50"
                   >
                     {isScanning ? (
                       <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -549,7 +549,7 @@ export default function ScanWorkspace({
               {(scanType === 'URL' || scanType === 'QR Code' || scanType === 'Screenshot') && (
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1 min-w-0">
-                    <Search className="w-4 h-4 text-slate-400 dark:text-[#8494AD] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Search className="w-4 h-4 text-slate-400 dark:text-[#77869F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
                       value={inputValue}
@@ -560,14 +560,14 @@ export default function ScanWorkspace({
                           ? "Paste a suspicious link (e.g. https://example.com)..."
                           : "Or paste decoded URL/text from the QR or image..."
                       }
-                      className="w-full pl-9 pr-3.5 py-1.5 xl:py-2 rounded-lg xl:rounded-xl border border-slate-300 dark:border-[#293953] text-xs xl:text-sm text-slate-900 dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-[#8494AD] focus:outline-hidden focus:ring-2 focus:ring-[#2563EB] dark:focus:ring-[#6366F1] bg-slate-50/50 dark:bg-[#162238] transition"
+                      className="w-full pl-9 pr-3.5 py-1.5 xl:py-2 rounded-lg xl:rounded-xl border border-slate-300 dark:border-[#263650] text-xs xl:text-sm text-slate-900 dark:text-[#F1F5FC] placeholder:text-slate-400 dark:placeholder:text-[#77869F] focus:outline-hidden focus:ring-2 focus:ring-[#2563EB] dark:focus:ring-[#6554F5] bg-slate-50/50 dark:bg-[#101B30] transition"
                     />
                   </div>
                   
                   <button
                     onClick={handleAnalyze}
                     disabled={isScanning}
-                    className="px-3.5 py-1.5 xl:px-4 xl:py-2 rounded-lg xl:rounded-xl font-bold text-xs xl:text-sm text-white bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA] hover:from-[#1D4ED8] hover:to-[#6D28D9] shadow-xs transition cursor-pointer shrink-0 flex items-center justify-center gap-1.5 disabled:opacity-50"
+                    className="px-3.5 py-1.5 xl:px-4 xl:py-2 rounded-lg xl:rounded-xl font-bold text-xs xl:text-sm text-white bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] hover:from-[#1D4ED8] hover:to-[#6D28D9] shadow-xs dark:shadow-none transition cursor-pointer shrink-0 flex items-center justify-center gap-1.5 disabled:opacity-50"
                   >
                     {isScanning ? (
                       <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -601,52 +601,52 @@ export default function ScanWorkspace({
 
             {/* Try Sample Links */}
             <div className="flex flex-wrap items-center gap-1.5 text-[10px] xl:text-[11px]">
-              <span className="font-bold text-slate-400 dark:text-[#8494AD] uppercase tracking-wider text-[9px] xl:text-[10px]">TRY SAMPLE:</span>
+              <span className="font-bold text-slate-400 dark:text-[#77869F] uppercase tracking-wider text-[9px] xl:text-[10px]">TRY SAMPLE:</span>
               <button
                 type="button"
                 onClick={() => { setInputValue('https://fake-login.com'); }}
-                className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#162238] hover:bg-slate-200 dark:hover:bg-[#1E2D4A] text-slate-600 dark:text-[#A8B6CC] font-mono text-[10px] xl:text-[11px] cursor-pointer transition"
+                className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#17243B] border border-transparent dark:border-[#263650] hover:bg-slate-200 dark:hover:bg-[#1D2D4A] text-slate-600 dark:text-[#A1AEC3] dark:hover:text-[#F1F5FC] font-mono text-[10px] xl:text-[11px] cursor-pointer transition"
               >
                 https://fake-login.com
               </button>
               <button
                 type="button"
                 onClick={() => { setInputValue('whatsapp scam promo'); }}
-                className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#162238] hover:bg-slate-200 dark:hover:bg-[#1E2D4A] text-slate-600 dark:text-[#A8B6CC] font-mono text-[10px] xl:text-[11px] cursor-pointer transition"
+                className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#17243B] border border-transparent dark:border-[#263650] hover:bg-slate-200 dark:hover:bg-[#1D2D4A] text-slate-600 dark:text-[#A1AEC3] dark:hover:text-[#F1F5FC] font-mono text-[10px] xl:text-[11px] cursor-pointer transition"
               >
                 whatsapp scam promo
               </button>
             </div>
 
             {/* 3 Core Value Props (Balanced, Sleek Feature Cards) */}
-            <div className="grid grid-cols-3 gap-1.5 xl:gap-2 pt-1.5 border-t border-slate-100 dark:border-[#293953]">
-              <div className="p-1.5 xl:p-2 rounded-lg xl:rounded-xl bg-blue-50/60 dark:bg-[#162238] border border-blue-100/70 dark:border-[#293953] flex items-center gap-2 min-w-0">
-                <div className="w-6 h-6 xl:w-7 xl:h-7 rounded-md xl:rounded-lg bg-blue-600 dark:bg-[#6366F1] text-white flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="grid grid-cols-3 gap-1.5 xl:gap-2 pt-1.5 border-t border-slate-100 dark:border-[#263650]">
+              <div className="p-1.5 xl:p-2 rounded-lg xl:rounded-xl bg-blue-50/60 dark:bg-[#17243B] border border-blue-100/70 dark:border-[#263650] flex items-center gap-2 min-w-0">
+                <div className="w-6 h-6 xl:w-7 xl:h-7 rounded-md xl:rounded-lg bg-blue-600 dark:bg-[#3982F6] text-white flex items-center justify-center shrink-0 shadow-2xs dark:shadow-none">
                   <ShieldCheck className="w-3.5 h-3.5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="font-bold text-[10px] xl:text-[11px] text-slate-900 dark:text-[#F1F5F9] leading-tight truncate">Detect</div>
-                  <div className="text-[8.5px] xl:text-[9.5px] text-slate-500 dark:text-[#A8B6CC] leading-tight truncate">Spot scam signals</div>
+                  <div className="font-bold text-[10px] xl:text-[11px] text-slate-900 dark:text-[#F1F5FC] leading-tight truncate">Detect</div>
+                  <div className="text-[8.5px] xl:text-[9.5px] text-slate-500 dark:text-[#A1AEC3] leading-tight truncate">Spot scam signals</div>
                 </div>
               </div>
 
-              <div className="p-1.5 xl:p-2 rounded-lg xl:rounded-xl bg-purple-50/60 dark:bg-[#162238] border border-purple-100/70 dark:border-[#293953] flex items-center gap-2 min-w-0">
-                <div className="w-6 h-6 xl:w-7 xl:h-7 rounded-md xl:rounded-lg bg-purple-600 dark:bg-[#9333EA] text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="p-1.5 xl:p-2 rounded-lg xl:rounded-xl bg-purple-50/60 dark:bg-[#17243B] border border-purple-100/70 dark:border-[#263650] flex items-center gap-2 min-w-0">
+                <div className="w-6 h-6 xl:w-7 xl:h-7 rounded-md xl:rounded-lg bg-purple-600 dark:bg-[#6554F5] text-white flex items-center justify-center shrink-0 shadow-2xs dark:shadow-none">
                   <Sparkles className="w-3.5 h-3.5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="font-bold text-[10px] xl:text-[11px] text-slate-900 dark:text-[#F1F5F9] leading-tight truncate">Explain</div>
-                  <div className="text-[8.5px] xl:text-[9.5px] text-slate-500 dark:text-[#A8B6CC] leading-tight truncate">Clear risk breakdown</div>
+                  <div className="font-bold text-[10px] xl:text-[11px] text-slate-900 dark:text-[#F1F5FC] leading-tight truncate">Explain</div>
+                  <div className="text-[8.5px] xl:text-[9.5px] text-slate-500 dark:text-[#A1AEC3] leading-tight truncate">Clear risk breakdown</div>
                 </div>
               </div>
 
-              <div className="p-1.5 xl:p-2 rounded-lg xl:rounded-xl bg-emerald-50/60 dark:bg-[#162238] border border-emerald-100/70 dark:border-[#293953] flex items-center gap-2 min-w-0">
-                <div className="w-6 h-6 xl:w-7 xl:h-7 rounded-md xl:rounded-lg bg-emerald-600 dark:bg-[#34D399] text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="p-1.5 xl:p-2 rounded-lg xl:rounded-xl bg-emerald-50/60 dark:bg-[#17243B] border border-emerald-100/70 dark:border-[#263650] flex items-center gap-2 min-w-0">
+                <div className="w-6 h-6 xl:w-7 xl:h-7 rounded-md xl:rounded-lg bg-emerald-600 dark:bg-[#10B981] text-white flex items-center justify-center shrink-0 shadow-2xs dark:shadow-none">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="font-bold text-[10px] xl:text-[11px] text-slate-900 dark:text-[#F1F5F9] leading-tight truncate">Protect</div>
-                  <div className="text-[8.5px] xl:text-[9.5px] text-slate-500 dark:text-[#A8B6CC] leading-tight truncate">Safety guidance</div>
+                  <div className="font-bold text-[10px] xl:text-[11px] text-slate-900 dark:text-[#F1F5FC] leading-tight truncate">Protect</div>
+                  <div className="text-[8.5px] xl:text-[9.5px] text-slate-500 dark:text-[#A1AEC3] leading-tight truncate">Safety guidance</div>
                 </div>
               </div>
             </div>
@@ -656,15 +656,15 @@ export default function ScanWorkspace({
 
         {/* RIGHT COLUMN: Live Result Preview Card (5 cols) */}
         <div className="lg:col-span-5 flex flex-col min-h-0">
-          <div className="bg-white dark:bg-[#111C32] rounded-xl xl:rounded-2xl p-2.5 sm:p-3 xl:p-3.5 border border-[#E2E8F0] dark:border-[#293953] shadow-xs flex flex-col justify-between gap-1.5 xl:gap-2 h-full min-h-0 relative overflow-hidden">
+          <div className="bg-white dark:bg-[#111C32] rounded-xl xl:rounded-2xl p-2.5 sm:p-3 xl:p-3.5 border border-[#E2E8F0] dark:border-[#263650] shadow-xs dark:shadow-none flex flex-col justify-between gap-1.5 xl:gap-2 h-full min-h-0 relative overflow-hidden">
             
             {/* Top Header & Verdict Badge */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 xl:w-7 xl:h-7 rounded-lg bg-linear-to-tr from-blue-600 to-purple-600 dark:from-[#4F46E5] dark:to-[#9333EA] text-white flex items-center justify-center shadow-2xs">
+                <div className="w-6 h-6 xl:w-7 xl:h-7 rounded-lg bg-linear-to-tr from-blue-600 to-purple-600 dark:from-[#3982F6] dark:to-[#6554F5] text-white flex items-center justify-center shadow-2xs dark:shadow-none">
                   <ShieldCheck className="w-3.5 h-3.5" />
                 </div>
-                <h3 className="text-xs sm:text-sm xl:text-base font-bold text-slate-900 dark:text-[#F1F5F9] tracking-tight">
+                <h3 className="text-xs sm:text-sm xl:text-base font-bold text-slate-900 dark:text-[#F1F5FC] tracking-tight">
                   Live Result Preview
                 </h3>
               </div>
@@ -681,13 +681,13 @@ export default function ScanWorkspace({
             </div>
 
             {/* Target Content Pill */}
-            <div className="py-0.5 px-2 rounded-md bg-slate-50 dark:bg-[#162238] border border-slate-200/70 dark:border-[#293953] text-[9.5px] xl:text-[10.5px] font-mono text-slate-700 dark:text-[#A8B6CC] truncate">
-              <span className="font-semibold text-slate-400 dark:text-[#8494AD] font-sans mr-1 uppercase text-[8.5px] xl:text-[9.5px]">Target:</span>
+            <div className="py-0.5 px-2 rounded-md bg-slate-50 dark:bg-[#17243B] border border-slate-200/70 dark:border-[#263650] text-[9.5px] xl:text-[10.5px] font-mono text-slate-700 dark:text-[#A1AEC3] truncate">
+              <span className="font-semibold text-slate-400 dark:text-[#77869F] font-sans mr-1 uppercase text-[8.5px] xl:text-[9.5px]">Target:</span>
               {scanResult.content}
             </div>
 
             {/* Circular Risk Score Gauge & Summary Row */}
-            <div className="flex items-center gap-3 p-1.5 xl:p-2 rounded-xl bg-slate-50/70 dark:bg-[#162238]/70 border border-slate-200/70 dark:border-[#293953]">
+            <div className="flex items-center gap-3 p-1.5 xl:p-2 rounded-xl bg-slate-50/70 dark:bg-[#17243B] border border-slate-200/70 dark:border-[#263650]">
               <div className="relative w-15 h-15 xl:w-17 xl:h-17 flex items-center justify-center shrink-0">
                 <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
                   <circle
@@ -695,7 +695,7 @@ export default function ScanWorkspace({
                     cy="50"
                     r="38"
                     stroke="#E2E8F0"
-                    className="dark:stroke-[#293953]"
+                    className="dark:stroke-[#263650]"
                     strokeWidth="8"
                     fill="none"
                   />
@@ -720,10 +720,10 @@ export default function ScanWorkspace({
                   </defs>
                 </svg>
                 <div className="absolute flex flex-col items-center justify-center text-center">
-                  <span className="text-base xl:text-lg font-black text-slate-900 dark:text-[#F1F5F9] leading-none">
+                  <span className="text-base xl:text-lg font-black text-slate-900 dark:text-[#F1F5FC] leading-none">
                     {scanResult.score}
                   </span>
-                  <span className="text-[8px] text-slate-400 dark:text-[#8494AD] font-semibold">/100</span>
+                  <span className="text-[8px] text-slate-400 dark:text-[#77869F] font-semibold">/100</span>
                 </div>
               </div>
 
@@ -732,26 +732,26 @@ export default function ScanWorkspace({
                   <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full border ${scanResult.badgeClass}`}>
                     {scanResult.verdict}
                   </span>
-                  <span className="text-[9.5px] text-slate-400 dark:text-[#8494AD]">98% AI Confidence</span>
+                  <span className="text-[9.5px] text-slate-400 dark:text-[#77869F]">98% AI Confidence</span>
                 </div>
-                <div className="text-[11px] xl:text-xs font-bold text-slate-800 dark:text-[#F1F5F9] leading-tight truncate mt-0.5">
+                <div className="text-[11px] xl:text-xs font-bold text-slate-800 dark:text-[#F1F5FC] leading-tight truncate mt-0.5">
                   {scanResult.score >= 70 ? 'High Risk Threat Detected' : scanResult.score >= 35 ? 'Suspicious Indicators Flagged' : 'Low Threat Level Verified'}
                 </div>
-                <p className="text-[9px] xl:text-[10px] text-slate-500 dark:text-[#A8B6CC] leading-tight line-clamp-1 xl:line-clamp-2 mt-0.5">
+                <p className="text-[9px] xl:text-[10px] text-slate-500 dark:text-[#A1AEC3] leading-tight line-clamp-1 xl:line-clamp-2 mt-0.5">
                   {scanResult.explanation}
                 </p>
               </div>
             </div>
 
             {/* Detected Risk Indicators Box */}
-            <div className="p-1.5 xl:p-2 rounded-xl bg-red-50/60 dark:bg-red-950/30 border border-red-200/80 dark:border-red-900/50 space-y-1">
-              <div className="text-[9.5px] xl:text-[10.5px] font-bold text-red-950 dark:text-red-300 uppercase tracking-wider flex items-center gap-1.5">
-                <AlertTriangle className="w-3 h-3 text-red-600 dark:text-red-400 shrink-0" />
+            <div className="p-1.5 xl:p-2 rounded-xl bg-red-50/60 dark:bg-[#2A1520] border border-red-200/80 dark:border-[#7F1D1D]/60 space-y-1">
+              <div className="text-[9.5px] xl:text-[10.5px] font-bold text-red-950 dark:text-[#F87171] uppercase tracking-wider flex items-center gap-1.5">
+                <AlertTriangle className="w-3 h-3 text-red-600 dark:text-[#F87171] shrink-0" />
                 <span>Detected Risk Indicators</span>
               </div>
               <ul className="space-y-0.5">
                 {scanResult.indicators.slice(0, 3).map((ind, idx) => (
-                  <li key={idx} className="flex items-start gap-1.5 text-[9.5px] xl:text-[10.5px] text-red-900 dark:text-red-200 leading-snug">
+                  <li key={idx} className="flex items-start gap-1.5 text-[9.5px] xl:text-[10.5px] text-red-900 dark:text-[#F1F5FC] leading-snug">
                     <span className="w-3 h-3 rounded-full bg-red-500 text-white text-[8px] font-bold flex items-center justify-center shrink-0 mt-0.5">!</span>
                     <span className="truncate">{ind}</span>
                   </li>
@@ -760,27 +760,27 @@ export default function ScanWorkspace({
             </div>
 
             {/* Safer Next Step Card */}
-            <div className="p-1.5 xl:p-2 rounded-xl bg-linear-to-br from-blue-50/70 to-purple-50/70 dark:from-[#162238] dark:to-[#111C32] border border-blue-200/80 dark:border-[#293953] space-y-1">
+            <div className="p-1.5 xl:p-2 rounded-xl bg-linear-to-br from-blue-50/70 to-purple-50/70 dark:bg-none dark:bg-[#17243B] border border-blue-200/80 dark:border-[#263650] space-y-1">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <div className="w-5 h-5 rounded-md bg-linear-to-tr from-blue-600 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                  <div className="w-5 h-5 rounded-md bg-linear-to-tr from-blue-600 to-purple-600 dark:from-[#3982F6] dark:to-[#6554F5] text-white flex items-center justify-center shrink-0 shadow-2xs dark:shadow-none">
                     <ShieldCheck className="w-3 h-3" />
                   </div>
-                  <span className="text-[10px] xl:text-[11px] font-bold text-slate-900 dark:text-[#F1F5F9]">Safer Next Step:</span>
+                  <span className="text-[10px] xl:text-[11px] font-bold text-slate-900 dark:text-[#F1F5FC]">Safer Next Step:</span>
                 </div>
                 <button
                   onClick={() => setShowFullReportModal(true)}
-                  className="text-[9.5px] xl:text-[10px] font-semibold text-purple-700 dark:text-[#A78BFA] hover:underline flex items-center gap-0.5 cursor-pointer"
+                  className="text-[9.5px] xl:text-[10px] font-semibold text-purple-700 dark:text-[#3982F6] hover:underline flex items-center gap-0.5 cursor-pointer"
                 >
                   <span>Full report</span>
                   <ArrowRight className="w-3 h-3" />
                 </button>
               </div>
 
-              <ul className="space-y-0.5 text-[9.5px] xl:text-[10.5px] text-slate-700 dark:text-[#A8B6CC]">
+              <ul className="space-y-0.5 text-[9.5px] xl:text-[10.5px] text-slate-700 dark:text-[#A1AEC3]">
                 {scanResult.saferSteps.slice(0, 2).map((step, idx) => (
                   <li key={idx} className="flex items-start gap-1.5 leading-tight truncate">
-                    <span className="text-blue-600 dark:text-[#60A5FA] font-bold">•</span>
+                    <span className="text-blue-600 dark:text-[#3982F6] font-bold">•</span>
                     <span className="truncate">{step}</span>
                   </li>
                 ))}
@@ -788,10 +788,10 @@ export default function ScanWorkspace({
             </div>
 
             {/* Quick Actions Row */}
-            <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-[#293953] text-[10px] xl:text-[11px]">
+            <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-[#263650] text-[10px] xl:text-[11px]">
               <button
                 onClick={handleCopySummary}
-                className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#293953] bg-slate-50 dark:bg-[#162238] hover:bg-slate-100 dark:hover:bg-[#1E2D4A] font-semibold text-slate-700 dark:text-[#A8B6CC] hover:dark:text-[#F1F5F9] flex items-center gap-1.5 cursor-pointer transition shadow-2xs"
+                className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#263650] bg-slate-50 dark:bg-[#17243B] hover:bg-slate-100 dark:hover:bg-[#1D2D4A] font-semibold text-slate-700 dark:text-[#A1AEC3] hover:dark:text-[#F1F5FC] flex items-center gap-1.5 cursor-pointer transition shadow-2xs dark:shadow-none"
               >
                 {copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-[#34D399]" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedSummary ? 'Copied' : 'Copy Summary'}</span>
@@ -799,9 +799,9 @@ export default function ScanWorkspace({
 
               <button
                 onClick={handleSaveToHistory}
-                className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#293953] bg-slate-50 dark:bg-[#162238] hover:bg-slate-100 dark:hover:bg-[#1E2D4A] font-semibold text-slate-700 dark:text-[#A8B6CC] hover:dark:text-[#F1F5F9] flex items-center gap-1.5 cursor-pointer transition shadow-2xs"
+                className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#263650] bg-slate-50 dark:bg-[#17243B] hover:bg-slate-100 dark:hover:bg-[#1D2D4A] font-semibold text-slate-700 dark:text-[#A1AEC3] hover:dark:text-[#F1F5FC] flex items-center gap-1.5 cursor-pointer transition shadow-2xs dark:shadow-none"
               >
-                <Bookmark className="w-3.5 h-3.5 text-blue-600 dark:text-[#60A5FA]" />
+                <Bookmark className="w-3.5 h-3.5 text-blue-600 dark:text-[#3982F6]" />
                 <span>{savedSuccess ? 'Saved!' : 'Save to History'}</span>
               </button>
             </div>
@@ -812,12 +812,12 @@ export default function ScanWorkspace({
       </div>
 
       {/* 3. Detection Workflow • 6-step review (Single Horizontal Row) */}
-      <div className="bg-white dark:bg-[#111C32] rounded-xl xl:rounded-2xl p-2 sm:p-2.5 xl:p-3 border border-[#E2E8F0] dark:border-[#293953] shadow-xs space-y-1.5 shrink-0 w-full">
+      <div className="bg-white dark:bg-[#111C32] rounded-xl xl:rounded-2xl p-2 sm:p-2.5 xl:p-3 border border-[#E2E8F0] dark:border-[#263650] shadow-xs dark:shadow-none space-y-1.5 shrink-0 w-full">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs xl:text-sm font-bold text-slate-900 dark:text-[#F1F5F9] tracking-tight leading-none">
+          <h3 className="text-xs xl:text-sm font-bold text-slate-900 dark:text-[#F1F5FC] tracking-tight leading-none">
             Detection Workflow • 6-step review
           </h3>
-          <span className="text-[10px] xl:text-[11px] font-semibold text-slate-400 dark:text-[#8494AD] leading-none">
+          <span className="text-[10px] xl:text-[11px] font-semibold text-slate-400 dark:text-[#77869F] leading-none">
             {isScanning ? `Analyzing step ${currentStep}/6...` : 'Automated AI Pipeline'}
           </span>
         </div>
@@ -834,25 +834,25 @@ export default function ScanWorkspace({
                 key={idx}
                 className={`p-1.5 xl:p-2 rounded-lg xl:rounded-xl border transition flex items-center gap-2 xl:gap-2.5 min-w-0 ${
                   isCurrent
-                    ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/40 dark:border-[#6366F1] shadow-2xs'
+                    ? 'border-blue-500 bg-blue-50/50 dark:bg-[#17243B] dark:border-[#6554F5] shadow-2xs dark:shadow-none'
                     : isPassed
-                    ? 'border-purple-200 dark:border-[#293953] bg-purple-50/30 dark:bg-[#162238]'
-                    : 'border-slate-200 dark:border-[#293953]/70 bg-slate-50/50 dark:bg-[#162238]/50'
+                    ? 'border-purple-200 dark:border-[#263650] bg-purple-50/30 dark:bg-[#17243B]'
+                    : 'border-slate-200 dark:border-[#263650] bg-slate-50/50 dark:bg-[#101B30]'
                 }`}
               >
                 <div className={`w-6 h-6 xl:w-7 xl:h-7 rounded-full font-bold text-[10px] xl:text-xs flex items-center justify-center shrink-0 transition ${
                   isCurrent
-                    ? 'bg-blue-600 dark:bg-[#6366F1] text-white animate-pulse'
+                    ? 'bg-blue-600 dark:bg-[#6554F5] text-white animate-pulse'
                     : isPassed
-                    ? 'bg-linear-to-tr from-blue-600 to-purple-600 dark:from-[#4F46E5] dark:to-[#9333EA] text-white'
-                    : 'bg-slate-200 dark:bg-[#293953] text-slate-600 dark:text-[#A8B6CC]'
+                    ? 'bg-linear-to-tr from-blue-600 to-purple-600 dark:from-[#3982F6] dark:to-[#6554F5] text-white'
+                    : 'bg-slate-200 dark:bg-[#17243B] text-slate-600 dark:text-[#A1AEC3]'
                 }`}>
                   {step.num}
                 </div>
 
                 <div className="min-w-0 space-y-0.2">
-                  <div className="text-[10px] xl:text-[11px] font-bold text-slate-900 dark:text-[#F1F5F9] leading-tight truncate">{step.title}</div>
-                  <div className="text-[8.5px] xl:text-[9.5px] text-slate-500 dark:text-[#8494AD] leading-tight truncate">{step.sub}</div>
+                  <div className="text-[10px] xl:text-[11px] font-bold text-slate-900 dark:text-[#F1F5FC] leading-tight truncate">{step.title}</div>
+                  <div className="text-[8.5px] xl:text-[9.5px] text-slate-500 dark:text-[#77869F] leading-tight truncate">{step.sub}</div>
                 </div>
               </div>
             );
@@ -862,23 +862,23 @@ export default function ScanWorkspace({
 
       {/* FULL DETAILED REPORT MODAL */}
       {showFullReportModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#111C32] rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-[#293953] space-y-6 animate-in zoom-in-95">
+        <div className="fixed inset-0 z-50 bg-slate-950/70 dark:bg-[#080F1F]/80 backdrop-blur-xs dark:backdrop-blur-none flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#111C32] rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-[#263650] space-y-6 animate-in zoom-in-95">
             
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#293953] pb-4">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#263650] pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-linear-to-tr from-blue-600 to-purple-600 dark:from-[#4F46E5] dark:to-[#9333EA] text-white flex items-center justify-center">
+                <div className="w-10 h-10 rounded-2xl bg-linear-to-tr from-blue-600 to-purple-600 dark:from-[#3982F6] dark:to-[#6554F5] text-white flex items-center justify-center">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-[#F1F5F9]">Complete Threat Assessment Report</h3>
-                  <div className="text-xs text-slate-400 dark:text-[#8494AD] font-mono">ID: {scanResult.id} • {scanResult.timestamp}</div>
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-[#F1F5FC]">Complete Threat Assessment Report</h3>
+                  <div className="text-xs text-slate-400 dark:text-[#77869F] font-mono">ID: {scanResult.id} • {scanResult.timestamp}</div>
                 </div>
               </div>
               <button
                 onClick={() => setShowFullReportModal(false)}
-                className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-[#F1F5F9] hover:bg-slate-100 dark:hover:bg-[#162238] transition"
+                className="p-2 rounded-xl text-slate-400 dark:text-[#A1AEC3] hover:text-slate-600 dark:hover:text-[#F1F5FC] hover:bg-slate-100 dark:hover:bg-[#17243B] transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -886,43 +886,43 @@ export default function ScanWorkspace({
 
             {/* Scanned Input */}
             <div className="space-y-1.5">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-[#8494AD]">Target Content</span>
-              <div className="p-3 bg-slate-50 dark:bg-[#162238] rounded-xl border border-slate-200 dark:border-[#293953] font-mono text-xs text-slate-800 dark:text-[#F1F5F9] break-all select-all">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-[#77869F]">Target Content</span>
+              <div className="p-3 bg-slate-50 dark:bg-[#17243B] rounded-xl border border-slate-200 dark:border-[#263650] font-mono text-xs text-slate-800 dark:text-[#F1F5FC] break-all select-all">
                 {scanResult.content}
               </div>
             </div>
 
             {/* Verdict & Score */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#162238] border border-slate-200 dark:border-[#293953]">
-                <div className="text-xs text-slate-500 dark:text-[#8494AD] font-semibold">Classification Verdict</div>
-                <div className="text-xl font-extrabold text-slate-900 dark:text-[#F1F5F9] mt-0.5">{scanResult.verdict}</div>
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#17243B] border border-slate-200 dark:border-[#263650]">
+                <div className="text-xs text-slate-500 dark:text-[#A1AEC3] font-semibold">Classification Verdict</div>
+                <div className="text-xl font-extrabold text-slate-900 dark:text-[#F1F5FC] mt-0.5">{scanResult.verdict}</div>
               </div>
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#162238] border border-slate-200 dark:border-[#293953]">
-                <div className="text-xs text-slate-500 dark:text-[#8494AD] font-semibold">Calculated Threat Score</div>
-                <div className="text-xl font-extrabold text-red-600 dark:text-[#FB7185] mt-0.5">{scanResult.score} / 100</div>
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#17243B] border border-slate-200 dark:border-[#263650]">
+                <div className="text-xs text-slate-500 dark:text-[#A1AEC3] font-semibold">Calculated Threat Score</div>
+                <div className="text-xl font-extrabold text-red-600 dark:text-[#F87171] mt-0.5">{scanResult.score} / 100</div>
               </div>
             </div>
 
             {/* Why this result? Detailed explanation */}
             <div className="space-y-2">
-              <h4 className="text-xs font-bold text-slate-900 dark:text-[#F1F5F9] uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-slate-900 dark:text-[#F1F5FC] uppercase tracking-wider">
                 Why this result? (Signal Analysis)
               </h4>
-              <p className="text-xs text-slate-600 dark:text-[#A8B6CC] leading-relaxed bg-slate-50 dark:bg-[#162238] p-3.5 rounded-xl border border-slate-200 dark:border-[#293953]">
+              <p className="text-xs text-slate-600 dark:text-[#A1AEC3] leading-relaxed bg-slate-50 dark:bg-[#17243B] p-3.5 rounded-xl border border-slate-200 dark:border-[#263650]">
                 {scanResult.explanation}
               </p>
             </div>
 
             {/* Evidence points */}
             <div className="space-y-2">
-              <h4 className="text-xs font-bold text-slate-900 dark:text-[#F1F5F9] uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-slate-900 dark:text-[#F1F5FC] uppercase tracking-wider">
                 Confirmed Evidence Indicators
               </h4>
-              <ul className="space-y-1.5 text-xs text-slate-700 dark:text-[#A8B6CC]">
+              <ul className="space-y-1.5 text-xs text-slate-700 dark:text-[#A1AEC3]">
                 {scanResult.indicators.map((ind, i) => (
-                  <li key={i} className="flex items-start gap-2 p-2 rounded-lg bg-red-50/50 dark:bg-red-950/30 border border-red-100 dark:border-red-900/50 text-red-900 dark:text-red-200">
-                    <span className="text-red-600 dark:text-red-400 font-bold">•</span>
+                  <li key={i} className="flex items-start gap-2 p-2 rounded-lg bg-red-50/50 dark:bg-[#2A1520] border border-red-100 dark:border-[#7F1D1D]/60 text-red-900 dark:text-[#F1F5FC]">
+                    <span className="text-red-600 dark:text-[#F87171] font-bold">•</span>
                     <span>{ind}</span>
                   </li>
                 ))}
@@ -931,12 +931,12 @@ export default function ScanWorkspace({
 
             {/* Recommended Protective Action */}
             <div className="space-y-2">
-              <h4 className="text-xs font-bold text-slate-900 dark:text-[#F1F5F9] uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-slate-900 dark:text-[#F1F5FC] uppercase tracking-wider">
                 Recommended Actions
               </h4>
-              <ul className="space-y-1.5 text-xs text-slate-700 dark:text-[#A8B6CC]">
+              <ul className="space-y-1.5 text-xs text-slate-700 dark:text-[#A1AEC3]">
                 {scanResult.saferSteps.map((step, i) => (
-                  <li key={i} className="flex items-start gap-2 p-2 rounded-lg bg-emerald-50/50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50 text-emerald-900 dark:text-emerald-200">
+                  <li key={i} className="flex items-start gap-2 p-2 rounded-lg bg-emerald-50/50 dark:bg-[#0F2622] border border-emerald-100 dark:border-[#065F46]/60 text-emerald-900 dark:text-[#F1F5FC]">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-[#34D399] shrink-0 mt-0.5" />
                     <span>{step}</span>
                   </li>
@@ -945,16 +945,16 @@ export default function ScanWorkspace({
             </div>
 
             {/* Footer Buttons */}
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-[#293953]">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-[#263650]">
               <button
                 onClick={handleCopySummary}
-                className="px-4 py-2 rounded-xl border border-slate-200 dark:border-[#293953] text-xs font-bold text-slate-700 dark:text-[#A8B6CC] hover:bg-slate-50 dark:hover:bg-[#162238] dark:hover:text-[#F1F5F9] transition"
+                className="px-4 py-2 rounded-xl border border-slate-200 dark:border-[#263650] dark:bg-[#17243B] text-xs font-bold text-slate-700 dark:text-[#F1F5FC] hover:bg-slate-50 dark:hover:bg-[#1D2D4A] transition cursor-pointer"
               >
                 Copy Report Summary
               </button>
               <button
                 onClick={() => setShowFullReportModal(false)}
-                className="px-5 py-2 rounded-xl bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#4F46E5] dark:to-[#9333EA] text-white text-xs font-bold shadow-xs hover:opacity-95 transition"
+                className="px-5 py-2 rounded-xl bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] text-white text-xs font-bold shadow-xs dark:shadow-none hover:opacity-95 transition cursor-pointer"
               >
                 Done
               </button>

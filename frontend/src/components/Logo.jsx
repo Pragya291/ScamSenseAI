@@ -16,8 +16,8 @@ export default function Logo({ className = "h-9 w-auto", showText = true, onClic
       </div>
 
       {showText && (
-        <span className={`${compact ? 'text-base' : 'text-xl'} font-bold tracking-tight text-slate-900 dark:text-[#F1F5F9] flex items-center`}>
-          ScamSense <span className="text-indigo-600 dark:text-[#6366F1] ml-1">AI</span>
+        <span className={`${compact ? 'text-base' : 'text-xl'} font-bold tracking-tight text-slate-900 dark:text-[#F1F5FC] flex items-center`}>
+          ScamSense <span className="text-indigo-600 dark:text-[#6554F5] ml-1">AI</span>
         </span>
       )}
     </div>

@@ -54,9 +54,9 @@ const THREAT_PREVIEWS = [
     title: 'WhatsApp Giveaways',
     description: 'Fake prize & reward links spreading through forwarded messaging loops.',
     icon: ShieldAlert,
-    cardBg: 'bg-red-50/55 dark:bg-rose-950/20 border-red-200/75 dark:border-rose-900/45 hover:border-red-300 dark:hover:border-rose-700/60',
-    badgeClass: 'bg-red-100/90 dark:bg-rose-950/70 text-red-700 dark:text-[#FB7185] border-red-200/80 dark:border-rose-800/60',
-    iconBg: 'bg-red-100 dark:bg-rose-950/60 text-red-600 dark:text-[#FB7185]'
+    cardBg: 'bg-red-50/55 dark:bg-[#17243B] border-red-200/75 dark:border-[#263650] hover:border-red-300 dark:hover:border-[#F87171]/60',
+    badgeClass: 'bg-red-100/90 dark:bg-[#2A1520] text-red-700 dark:text-[#F87171] border-red-200/80 dark:border-[#7F1D1D]/60',
+    iconBg: 'bg-red-100 dark:bg-[#111C32] text-red-600 dark:text-[#F87171] dark:border dark:border-[#263650]'
   },
   {
     id: 'threat-crypto',
@@ -64,9 +64,9 @@ const THREAT_PREVIEWS = [
     title: 'Crypto Fraud',
     description: 'Fake trading platforms promising guaranteed high daily returns.',
     icon: Coins,
-    cardBg: 'bg-amber-50/55 dark:bg-amber-950/20 border-amber-200/75 dark:border-amber-900/45 hover:border-amber-300 dark:hover:border-amber-700/60',
-    badgeClass: 'bg-amber-100/90 dark:bg-amber-950/70 text-amber-800 dark:text-[#FBBF24] border-amber-200/80 dark:border-amber-800/60',
-    iconBg: 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-[#FBBF24]'
+    cardBg: 'bg-amber-50/55 dark:bg-[#17243B] border-amber-200/75 dark:border-[#263650] hover:border-amber-300 dark:hover:border-[#FB923C]/60',
+    badgeClass: 'bg-amber-100/90 dark:bg-[#271E14] text-amber-800 dark:text-[#FB923C] border-amber-200/80 dark:border-[#78350F]/60',
+    iconBg: 'bg-amber-100 dark:bg-[#111C32] text-amber-700 dark:text-[#FB923C] dark:border dark:border-[#263650]'
   },
   {
     id: 'threat-apk',
@@ -74,9 +74,9 @@ const THREAT_PREVIEWS = [
     title: 'Malware APKs',
     description: 'Malicious Android packages posing as official banking & utility tools.',
     icon: Bug,
-    cardBg: 'bg-purple-50/55 dark:bg-purple-950/20 border-purple-200/75 dark:border-purple-900/45 hover:border-purple-300 dark:hover:border-purple-700/60',
-    badgeClass: 'bg-purple-100/90 dark:bg-purple-950/70 text-purple-700 dark:text-[#C4B5FD] border-purple-200/80 dark:border-purple-800/60',
-    iconBg: 'bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-[#C4B5FD]'
+    cardBg: 'bg-purple-50/55 dark:bg-[#17243B] border-purple-200/75 dark:border-[#263650] hover:border-purple-300 dark:hover:border-[#6554F5]/60',
+    badgeClass: 'bg-purple-100/90 dark:bg-[#1D1B3A] text-purple-700 dark:text-[#A78BFA] border-purple-200/80 dark:border-[#6554F5]/40',
+    iconBg: 'bg-purple-100 dark:bg-[#111C32] text-purple-700 dark:text-[#A78BFA] dark:border dark:border-[#263650]'
   }
 ];
 
@@ -95,29 +95,29 @@ function getVerdictMeta(scan) {
     return {
       label: 'Dangerous',
       subtitle: 'High threat risk detected',
-      pillClass: 'bg-red-50 dark:bg-rose-950/60 text-red-700 dark:text-[#FB7185] border-red-200 dark:border-rose-800/60',
-      bannerBg: 'bg-red-50/70 dark:bg-rose-950/25 border-red-200/80 dark:border-rose-900/50',
+      pillClass: 'bg-red-50 dark:bg-[#2A1520] text-red-700 dark:text-[#F87171] border-red-200 dark:border-[#7F1D1D]/60',
+      bannerBg: 'bg-red-50/70 dark:bg-[#17243B] border-red-200/80 dark:border-[#263650]',
       strokeColor: '#EF4444',
       dotClass: 'bg-red-500',
-      scoreTextClass: 'text-red-600 dark:text-[#FB7185]'
+      scoreTextClass: 'text-red-600 dark:text-[#F87171]'
     };
   }
   if (isSuspicious) {
     return {
       label: 'Suspicious',
       subtitle: 'Caution advised — anomalous signals',
-      pillClass: 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-[#FBBF24] border-amber-200 dark:border-amber-800/60',
-      bannerBg: 'bg-amber-50/70 dark:bg-amber-950/25 border-amber-200/80 dark:border-amber-900/50',
+      pillClass: 'bg-amber-50 dark:bg-[#271E14] text-amber-700 dark:text-[#FB923C] border-amber-200 dark:border-[#78350F]/60',
+      bannerBg: 'bg-amber-50/70 dark:bg-[#17243B] border-amber-200/80 dark:border-[#263650]',
       strokeColor: '#F59E0B',
       dotClass: 'bg-amber-500',
-      scoreTextClass: 'text-amber-600 dark:text-[#FBBF24]'
+      scoreTextClass: 'text-amber-600 dark:text-[#FB923C]'
     };
   }
   return {
     label: 'Safe',
     subtitle: 'No critical threats identified',
-    pillClass: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-[#34D399] border-emerald-200 dark:border-emerald-800/60',
-    bannerBg: 'bg-emerald-50/70 dark:bg-emerald-950/25 border-emerald-200/80 dark:border-emerald-900/50',
+    pillClass: 'bg-emerald-50 dark:bg-[#0F2622] text-emerald-700 dark:text-[#34D399] border-emerald-200 dark:border-[#065F46]/60',
+    bannerBg: 'bg-emerald-50/70 dark:bg-[#17243B] border-emerald-200/80 dark:border-[#263650]',
     strokeColor: '#10B981',
     dotClass: 'bg-emerald-500',
     scoreTextClass: 'text-emerald-600 dark:text-[#34D399]'
@@ -193,10 +193,10 @@ export default function HomeDashboard({
           : `${totalScans} completed ${totalScans === 1 ? 'analysis' : 'analyses'}`,
       icon: Scan,
       cardClass:
-        'bg-linear-to-br from-white via-white to-blue-50/70 dark:from-[#111C32] dark:via-[#111C32] dark:to-[#16233B] border-slate-200/90 dark:border-[#293953] hover:border-blue-300/90 dark:hover:border-indigo-500/50',
-      valueClass: 'text-slate-900 dark:text-[#F1F5F9]',
+        'bg-linear-to-br from-white via-white to-blue-50/70 dark:bg-none dark:bg-[#111C32] border-slate-200/90 dark:border-[#263650] hover:border-blue-300/90 dark:hover:border-[#3982F6]/60',
+      valueClass: 'text-slate-900 dark:text-[#F1F5FC]',
       iconWrapClass:
-        'bg-blue-50/90 dark:bg-indigo-950/55 text-[#2563EB] dark:text-[#818CF8] border-blue-200/80 dark:border-indigo-800/50'
+        'bg-blue-50/90 dark:bg-[#17243B] text-[#2563EB] dark:text-[#3982F6] border-blue-200/80 dark:border-[#263650]'
     },
     {
       label: 'Threats Detected',
@@ -209,10 +209,10 @@ export default function HomeDashboard({
           : `${Math.round((threatsDetected / totalScans) * 100)}% of total scans`,
       icon: ShieldAlert,
       cardClass:
-        'bg-linear-to-br from-white via-white to-red-50/60 dark:from-[#111C32] dark:via-[#111C32] dark:to-[#221628] border-slate-200/90 dark:border-[#293953] hover:border-red-300/85 dark:hover:border-rose-500/45',
-      valueClass: 'text-red-600 dark:text-[#FB7185]',
+        'bg-linear-to-br from-white via-white to-red-50/60 dark:bg-none dark:bg-[#111C32] border-slate-200/90 dark:border-[#263650] hover:border-red-300/85 dark:hover:border-[#F87171]/60',
+      valueClass: 'text-red-600 dark:text-[#F87171]',
       iconWrapClass:
-        'bg-red-50/90 dark:bg-rose-950/55 text-red-600 dark:text-[#FB7185] border-red-200/80 dark:border-rose-800/50'
+        'bg-red-50/90 dark:bg-[#17243B] text-red-600 dark:text-[#F87171] border-red-200/80 dark:border-[#263650]'
     },
     {
       label: 'Suspicious Items',
@@ -225,10 +225,10 @@ export default function HomeDashboard({
           : `${Math.round((suspiciousCount / totalScans) * 100)}% of total scans`,
       icon: AlertTriangle,
       cardClass:
-        'bg-linear-to-br from-white via-white to-amber-50/65 dark:from-[#111C32] dark:via-[#111C32] dark:to-[#231D18] border-slate-200/90 dark:border-[#293953] hover:border-amber-300/85 dark:hover:border-amber-500/45',
-      valueClass: 'text-amber-600 dark:text-[#FBBF24]',
+        'bg-linear-to-br from-white via-white to-amber-50/65 dark:bg-none dark:bg-[#111C32] border-slate-200/90 dark:border-[#263650] hover:border-amber-300/85 dark:hover:border-[#FB923C]/60',
+      valueClass: 'text-amber-600 dark:text-[#FB923C]',
       iconWrapClass:
-        'bg-amber-50/90 dark:bg-amber-950/55 text-amber-600 dark:text-[#FBBF24] border-amber-200/80 dark:border-amber-800/50'
+        'bg-amber-50/90 dark:bg-[#17243B] text-amber-600 dark:text-[#FB923C] border-amber-200/80 dark:border-[#263650]'
     },
     {
       label: 'Safe Results',
@@ -241,10 +241,10 @@ export default function HomeDashboard({
           : `${Math.round((safeCount / totalScans) * 100)}% verified safe`,
       icon: CheckCircle2,
       cardClass:
-        'bg-linear-to-br from-white via-white to-emerald-50/65 dark:from-[#111C32] dark:via-[#111C32] dark:to-[#112426] border-slate-200/90 dark:border-[#293953] hover:border-emerald-300/85 dark:hover:border-emerald-500/45',
+        'bg-linear-to-br from-white via-white to-emerald-50/65 dark:bg-none dark:bg-[#111C32] border-slate-200/90 dark:border-[#263650] hover:border-emerald-300/85 dark:hover:border-[#34D399]/60',
       valueClass: 'text-emerald-600 dark:text-[#34D399]',
       iconWrapClass:
-        'bg-emerald-50/90 dark:bg-emerald-950/55 text-emerald-600 dark:text-[#34D399] border-emerald-200/80 dark:border-emerald-800/50'
+        'bg-emerald-50/90 dark:bg-[#17243B] text-emerald-600 dark:text-[#34D399] border-emerald-200/80 dark:border-[#263650]'
     }
   ];
 
@@ -320,12 +320,12 @@ export default function HomeDashboard({
           </defs>
           <rect width="100%" height="100%" fill="url(#heroGrid)" />
         </svg>
-        <div className="absolute -top-16 right-8 w-56 h-56 rounded-full bg-white/10 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-16 -left-10 w-48 h-48 rounded-full bg-purple-300/15 blur-2xl pointer-events-none" />
+        <div className="absolute -top-16 right-8 w-56 h-56 rounded-full bg-white/10 blur-3xl pointer-events-none dark:hidden" />
+        <div className="absolute -bottom-16 -left-10 w-48 h-48 rounded-full bg-purple-300/15 blur-2xl pointer-events-none dark:hidden" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-5">
           <div className="min-w-0 max-w-2xl space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 backdrop-blur-md text-[10px] font-bold uppercase tracking-wider text-blue-50">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 backdrop-blur-md dark:backdrop-blur-none text-[10px] font-bold uppercase tracking-wider text-blue-50">
               <Sparkles className="w-3 h-3 text-blue-100 shrink-0" />
               <span>AI-Powered Fraud Detection</span>
             </div>
@@ -345,14 +345,14 @@ export default function HomeDashboard({
               {['URLs', 'SMS', 'Phone Numbers'].map((tag) => (
                 <span
                   key={tag}
-                  className="h-7 px-2.5 rounded-lg bg-white/14 hover:bg-white/22 border border-white/25 backdrop-blur-md text-[11px] font-semibold text-white inline-flex items-center justify-center whitespace-nowrap transition-colors duration-200 select-none"
+                  className="h-7 px-2.5 rounded-lg bg-white/14 hover:bg-white/22 border border-white/25 backdrop-blur-md dark:backdrop-blur-none text-[11px] font-semibold text-white inline-flex items-center justify-center whitespace-nowrap transition-colors duration-200 select-none"
                 >
                   {tag}
                 </span>
               ))}
             </div>
 
-            <div className="w-10 h-10 xl:w-11 xl:h-11 rounded-xl bg-white/16 border border-white/30 backdrop-blur-md shadow-inner flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 xl:w-11 xl:h-11 rounded-xl bg-white/16 border border-white/30 backdrop-blur-md dark:backdrop-blur-none shadow-inner flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5 xl:w-5.5 xl:h-5.5 text-white drop-shadow-xs" />
             </div>
           </div>
@@ -369,10 +369,10 @@ export default function HomeDashboard({
           return (
             <div
               key={card.label}
-              className={`group rounded-2xl px-4 py-3 xl:px-4.5 xl:py-3.5 min-h-[82px] xl:min-h-[88px] border shadow-[0_1px_3px_rgba(15,23,42,0.04),0_4px_10px_-4px_rgba(15,23,42,0.04)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:hover:shadow-[0_10px_24px_-10px_rgba(0,0,0,0.45)] transition-all duration-200 flex items-center justify-between gap-3 min-w-0 ${card.cardClass}`}
+              className={`group rounded-2xl px-4 py-3 xl:px-4.5 xl:py-3.5 min-h-[82px] xl:min-h-[88px] border shadow-[0_1px_3px_rgba(15,23,42,0.04),0_4px_10px_-4px_rgba(15,23,42,0.04)] dark:shadow-none hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:hover:shadow-none transition-all duration-200 flex items-center justify-between gap-3 min-w-0 ${card.cardClass}`}
             >
               <div className="min-w-0 space-y-1">
-                <div className="text-[10px] xl:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#8494AD] truncate">
+                <div className="text-[10px] xl:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#A1AEC3] truncate">
                   {card.label}
                 </div>
                 <div
@@ -380,7 +380,7 @@ export default function HomeDashboard({
                 >
                   {card.value}
                 </div>
-                <div className="text-[11px] font-medium text-slate-500 dark:text-[#94A3B8] truncate leading-tight">
+                <div className="text-[11px] font-medium text-slate-500 dark:text-[#77869F] truncate leading-tight">
                   {card.support}
                 </div>
               </div>
@@ -402,13 +402,13 @@ export default function HomeDashboard({
           {/* PRIMARY CENTERPIECE: CHECK BEFORE YOU TRUST SCAN WORKSPACE */}
           <section
             aria-label="Scan Workspace"
-            className="bg-white dark:bg-[#111C32] rounded-2xl p-4 sm:p-5 border border-slate-200/90 dark:border-[#293953] shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] flex flex-col justify-between gap-3.5 xl:gap-4 flex-1 min-h-0 relative overflow-hidden"
+            className="bg-white dark:bg-[#111C32] rounded-2xl p-4 sm:p-5 border border-slate-200/90 dark:border-[#263650] shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] dark:shadow-none flex flex-col justify-between gap-3.5 xl:gap-4 flex-1 min-h-0 relative overflow-hidden"
           >
             {/* Subtle top brand bar */}
             <div
               className="absolute top-0 left-0 right-0 h-[3px]"
               style={{
-                background: 'linear-gradient(90deg, #2563EB 0%, #4F46E5 50%, #7C3AED 100%)'
+                background: 'linear-gradient(90deg, #3982F6 0%, #6554F5 100%)'
               }}
             />
 
@@ -416,14 +416,14 @@ export default function HomeDashboard({
             <div className="flex items-start sm:items-center justify-between gap-3 pt-0.5">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-base xl:text-[18px] font-extrabold text-slate-900 dark:text-[#F1F5F9] tracking-tight leading-tight">
+                  <h2 className="text-base xl:text-[18px] font-extrabold text-slate-900 dark:text-[#F1F5FC] tracking-tight leading-tight">
                     Check Before You Trust
                   </h2>
-                  <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 dark:bg-indigo-950/50 text-[#2563EB] dark:text-[#818CF8] border border-blue-200/75 dark:border-indigo-800/50">
+                  <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 dark:bg-[#17243B] text-[#2563EB] dark:text-[#3982F6] border border-blue-200/75 dark:border-[#263650]">
                     Multi-Vector AI
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-[#A8B6CC] mt-0.5 leading-snug">
+                <p className="text-xs text-slate-500 dark:text-[#A1AEC3] mt-0.5 leading-snug">
                   Inspect suspicious URLs, SMS messages, emails, and phone numbers in seconds.
                 </p>
               </div>
@@ -431,7 +431,7 @@ export default function HomeDashboard({
               <button
                 type="button"
                 onClick={onOpenWorkspace}
-                className="text-xs font-semibold text-[#2563EB] dark:text-[#818CF8] hover:text-[#1D4ED8] dark:hover:text-[#A5B4FC] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-blue-50/80 dark:hover:bg-[#162238] transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                className="text-xs font-semibold text-[#2563EB] dark:text-[#3982F6] hover:text-[#1D4ED8] dark:hover:text-[#6554F5] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-blue-50/80 dark:hover:bg-[#17243B] transition-colors cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <span>Open Workspace</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -442,7 +442,7 @@ export default function HomeDashboard({
             <div
               role="tablist"
               aria-label="Scan Input Mode"
-              className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 rounded-xl bg-slate-100/90 dark:bg-[#0B1120]/75 border border-slate-200/80 dark:border-[#293953]"
+              className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 rounded-xl bg-slate-100/90 dark:bg-[#080F1F] border border-slate-200/80 dark:border-[#263650]"
             >
               {SCAN_TABS.map(({ id, label, icon: TabIcon }) => {
                 const isActive = scanType === id;
@@ -458,8 +458,8 @@ export default function HomeDashboard({
                     }}
                     className={`h-9 px-3 rounded-lg text-[11.5px] xl:text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]/50 ${
                       isActive
-                        ? 'bg-linear-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] text-white shadow-sm shadow-indigo-600/25'
-                        : 'text-slate-600 dark:text-[#A8B6CC] hover:text-slate-900 dark:hover:text-[#F1F5F9] hover:bg-white/85 dark:hover:bg-[#162238]'
+                        ? 'bg-linear-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] text-white shadow-sm shadow-indigo-600/25 dark:shadow-none'
+                        : 'text-slate-600 dark:text-[#A1AEC3] hover:text-slate-900 dark:hover:text-[#F1F5FC] hover:bg-white/85 dark:hover:bg-[#17243B]'
                     }`}
                   >
                     <TabIcon className="w-3.5 h-3.5 shrink-0" />
@@ -473,14 +473,14 @@ export default function HomeDashboard({
             <div className="space-y-2.5">
               {scanType === 'Email' && (
                 <div className="relative">
-                  <Mail className="w-3.5 h-3.5 text-slate-400 dark:text-[#8494AD] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Mail className="w-3.5 h-3.5 text-slate-400 dark:text-[#77869F] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="email"
                     value={emailSender}
                     onChange={(e) => setEmailSender(e.target.value)}
                     placeholder="Optional sender address (e.g. alerts@bank-security-verify.com)"
                     aria-label="Optional sender email"
-                    className="w-full h-9 pl-9 pr-3 rounded-xl border border-slate-200/95 dark:border-[#293953] bg-slate-50/75 dark:bg-[#162238] text-xs text-slate-900 dark:text-[#F1F5F9] placeholder-slate-400 dark:placeholder-[#8494AD] focus:bg-white dark:focus:bg-[#162238] focus:outline-none focus:ring-3 focus:ring-[#2563EB]/12 focus:border-[#4F46E5] transition-all duration-200"
+                    className="w-full h-9 pl-9 pr-3 rounded-xl border border-slate-200/95 dark:border-[#263650] bg-slate-50/75 dark:bg-[#101B30] text-xs text-slate-900 dark:text-[#F1F5FC] placeholder-slate-400 dark:placeholder-[#77869F] focus:bg-white dark:focus:bg-[#101B30] focus:outline-none focus:ring-3 focus:ring-[#2563EB]/12 dark:focus:ring-[#6554F5]/25 focus:border-[#4F46E5] dark:focus:border-[#6554F5] transition-all duration-200"
                   />
                 </div>
               )}
@@ -491,7 +491,7 @@ export default function HomeDashboard({
                     value={phoneCountry}
                     onChange={(e) => setPhoneCountry(e.target.value)}
                     aria-label="Country dialing code"
-                    className="h-11 xl:h-12 px-3 rounded-xl border border-slate-300/90 dark:border-[#324564] bg-white dark:bg-[#162238] text-xs xl:text-[13px] font-semibold text-slate-800 dark:text-[#F1F5F9] shadow-2xs focus:outline-none focus:ring-4 focus:ring-[#2563EB]/12 focus:border-[#4F46E5] transition-all shrink-0 cursor-pointer"
+                    className="h-11 xl:h-12 px-3 rounded-xl border border-slate-300/90 dark:border-[#263650] bg-white dark:bg-[#101B30] text-xs xl:text-[13px] font-semibold text-slate-800 dark:text-[#F1F5FC] shadow-2xs dark:shadow-none focus:outline-none focus:ring-4 focus:ring-[#2563EB]/12 dark:focus:ring-[#6554F5]/25 focus:border-[#4F46E5] dark:focus:border-[#6554F5] transition-all shrink-0 cursor-pointer"
                   >
                     <option value="+91">+91 (IN)</option>
                     <option value="+1">+1 (US)</option>
@@ -503,7 +503,7 @@ export default function HomeDashboard({
                 )}
 
                 <div className="relative flex-1 min-w-0 group">
-                  <ActiveInputIcon className="w-4 h-4 text-slate-400 group-focus-within:text-[#4F46E5] dark:text-[#8494AD] dark:group-focus-within:text-[#818CF8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors duration-200" />
+                  <ActiveInputIcon className="w-4 h-4 text-slate-400 group-focus-within:text-[#4F46E5] dark:text-[#77869F] dark:group-focus-within:text-[#3982F6] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors duration-200" />
                   <input
                     type={inputConfig.inputType}
                     value={inputValue}
@@ -516,7 +516,7 @@ export default function HomeDashboard({
                     }}
                     placeholder={inputConfig.placeholder}
                     aria-label={`Analyze ${scanType}`}
-                    className="w-full h-11 xl:h-12 pl-10.5 pr-9 rounded-xl border border-slate-300/90 dark:border-[#324564] bg-white dark:bg-[#162238] text-xs sm:text-[13.5px] xl:text-sm text-slate-900 dark:text-[#F1F5F9] placeholder-slate-400 dark:placeholder-[#8494AD] shadow-[0_1px_2px_rgba(15,23,42,0.04),inset_0_1px_2px_rgba(15,23,42,0.02)] hover:border-indigo-300 dark:hover:border-[#465E84] focus:bg-white dark:focus:bg-[#162238] focus:outline-none focus:ring-4 focus:ring-[#2563EB]/12 focus:border-[#4F46E5] dark:focus:ring-[#6366F1]/25 transition-all duration-200"
+                    className="w-full h-11 xl:h-12 pl-10.5 pr-9 rounded-xl border border-slate-300/90 dark:border-[#263650] bg-white dark:bg-[#101B30] text-xs sm:text-[13.5px] xl:text-sm text-slate-900 dark:text-[#F1F5FC] placeholder-slate-400 dark:placeholder-[#77869F] shadow-[0_1px_2px_rgba(15,23,42,0.04),inset_0_1px_2px_rgba(15,23,42,0.02)] dark:shadow-none hover:border-indigo-300 dark:hover:border-[#3982F6]/60 focus:bg-white dark:focus:bg-[#101B30] focus:outline-none focus:ring-4 focus:ring-[#2563EB]/12 focus:border-[#4F46E5] dark:focus:ring-[#6554F5]/25 dark:focus:border-[#6554F5] transition-all duration-200"
                   />
                   {inputValue && !isScanning && (
                     <button
@@ -560,7 +560,7 @@ export default function HomeDashboard({
                     <span>Inspecting target with ScamSense AI security engine...</span>
                     <span className="tabular-nums">In progress</span>
                   </div>
-                  <div className="h-1.5 w-full rounded-full bg-blue-100 dark:bg-[#162238] overflow-hidden">
+                  <div className="h-1.5 w-full rounded-full bg-blue-100 dark:bg-[#101B30] overflow-hidden">
                     <div className="h-full w-2/3 rounded-full bg-linear-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] animate-pulse" />
                   </div>
                 </div>
@@ -580,7 +580,7 @@ export default function HomeDashboard({
 
             {/* Interactive Sample Input Chips (Consistently aligned) */}
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#8494AD] select-none mr-0.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#77869F] select-none mr-0.5">
                 Try sample:
               </span>
               {SAMPLE_INPUTS.map((sample) => (
@@ -594,58 +594,58 @@ export default function HomeDashboard({
                     if (scanError) setScanError('');
                     onRunScan(sample.value, sample.type);
                   }}
-                  className="group h-7.5 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-slate-50 dark:bg-[#162238] hover:bg-blue-50/90 dark:hover:bg-[#1B2A44] border border-slate-200/90 dark:border-[#293953] hover:border-blue-300 dark:hover:border-indigo-500/50 text-[11px] text-slate-700 dark:text-[#CBD5E1] transition-all duration-150 cursor-pointer disabled:opacity-50"
+                  className="group h-7.5 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-slate-50 dark:bg-[#17243B] hover:bg-blue-50/90 dark:hover:bg-[#1D2D4A] border border-slate-200/90 dark:border-[#263650] hover:border-blue-300 dark:hover:border-[#3982F6]/60 text-[11px] text-slate-700 dark:text-[#A1AEC3] dark:hover:text-[#F1F5FC] transition-all duration-150 cursor-pointer disabled:opacity-50"
                 >
-                  <span className="px-1.5 py-0.5 rounded bg-blue-100/85 dark:bg-indigo-950/80 text-[#2563EB] dark:text-[#818CF8] font-bold text-[9.5px] uppercase tracking-wide leading-none">
+                  <span className="px-1.5 py-0.5 rounded bg-blue-100/85 dark:bg-[#101B30] text-[#2563EB] dark:text-[#3982F6] font-bold text-[9.5px] uppercase tracking-wide leading-none">
                     {sample.tag}
                   </span>
                   <span className="font-mono text-[11px] truncate max-w-[180px] sm:max-w-none leading-none">
                     {sample.label}
                   </span>
-                  <ArrowRight className="w-3 h-3 text-slate-400 group-hover:text-[#2563EB] dark:group-hover:text-[#818CF8] group-hover:translate-x-0.5 transition-all shrink-0" />
+                  <ArrowRight className="w-3 h-3 text-slate-400 group-hover:text-[#2563EB] dark:group-hover:text-[#3982F6] group-hover:translate-x-0.5 transition-all shrink-0" />
                 </button>
               ))}
             </div>
 
             {/* Detect, Explain, Protect Feature Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 xl:gap-3 pt-3 border-t border-slate-100 dark:border-[#293953]">
-              <div className="p-2.5 xl:p-3 rounded-xl bg-blue-50/55 dark:bg-[#162238]/90 border border-blue-100/90 dark:border-[#293953] flex items-center gap-2.5 min-w-0">
-                <div className="w-8.5 h-8.5 rounded-lg bg-linear-to-br from-[#2563EB] to-[#3B82F6] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 xl:gap-3 pt-3 border-t border-slate-100 dark:border-[#263650]">
+              <div className="p-2.5 xl:p-3 rounded-xl bg-blue-50/55 dark:bg-[#17243B] border border-blue-100/90 dark:border-[#263650] flex items-center gap-2.5 min-w-0">
+                <div className="w-8.5 h-8.5 rounded-lg bg-linear-to-br from-[#2563EB] to-[#3B82F6] text-white flex items-center justify-center shrink-0 shadow-xs dark:shadow-none">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <div className="font-bold text-xs xl:text-[13px] text-slate-900 dark:text-[#F1F5F9] leading-tight">
+                  <div className="font-bold text-xs xl:text-[13px] text-slate-900 dark:text-[#F1F5FC] leading-tight">
                     Detect
                   </div>
-                  <div className="text-[10.5px] xl:text-[11px] text-slate-500 dark:text-[#94A3B8] leading-snug truncate">
+                  <div className="text-[10.5px] xl:text-[11px] text-slate-500 dark:text-[#A1AEC3] leading-snug truncate">
                     Spot scam & phishing signals
                   </div>
                 </div>
               </div>
 
-              <div className="p-2.5 xl:p-3 rounded-xl bg-purple-50/55 dark:bg-[#162238]/90 border border-purple-100/90 dark:border-[#293953] flex items-center gap-2.5 min-w-0">
-                <div className="w-8.5 h-8.5 rounded-lg bg-linear-to-br from-[#6366F1] to-[#7C3AED] text-white flex items-center justify-center shrink-0 shadow-xs">
+              <div className="p-2.5 xl:p-3 rounded-xl bg-purple-50/55 dark:bg-[#17243B] border border-purple-100/90 dark:border-[#263650] flex items-center gap-2.5 min-w-0">
+                <div className="w-8.5 h-8.5 rounded-lg bg-linear-to-br from-[#6366F1] to-[#7C3AED] text-white flex items-center justify-center shrink-0 shadow-xs dark:shadow-none">
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <div className="font-bold text-xs xl:text-[13px] text-slate-900 dark:text-[#F1F5F9] leading-tight">
+                  <div className="font-bold text-xs xl:text-[13px] text-slate-900 dark:text-[#F1F5FC] leading-tight">
                     Explain
                   </div>
-                  <div className="text-[10.5px] xl:text-[11px] text-slate-500 dark:text-[#94A3B8] leading-snug truncate">
+                  <div className="text-[10.5px] xl:text-[11px] text-slate-500 dark:text-[#A1AEC3] leading-snug truncate">
                     Evidence-backed risk clarity
                   </div>
                 </div>
               </div>
 
-              <div className="p-2.5 xl:p-3 rounded-xl bg-emerald-50/55 dark:bg-[#162238]/90 border border-emerald-100/90 dark:border-[#293953] flex items-center gap-2.5 min-w-0">
-                <div className="w-8.5 h-8.5 rounded-lg bg-linear-to-br from-[#059669] to-[#10B981] text-white flex items-center justify-center shrink-0 shadow-xs">
+              <div className="p-2.5 xl:p-3 rounded-xl bg-emerald-50/55 dark:bg-[#17243B] border border-emerald-100/90 dark:border-[#263650] flex items-center gap-2.5 min-w-0">
+                <div className="w-8.5 h-8.5 rounded-lg bg-linear-to-br from-[#059669] to-[#10B981] text-white flex items-center justify-center shrink-0 shadow-xs dark:shadow-none">
                   <CheckCircle2 className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <div className="font-bold text-xs xl:text-[13px] text-slate-900 dark:text-[#F1F5F9] leading-tight">
+                  <div className="font-bold text-xs xl:text-[13px] text-slate-900 dark:text-[#F1F5FC] leading-tight">
                     Protect
                   </div>
-                  <div className="text-[10.5px] xl:text-[11px] text-slate-500 dark:text-[#94A3B8] leading-snug truncate">
+                  <div className="text-[10.5px] xl:text-[11px] text-slate-500 dark:text-[#A1AEC3] leading-snug truncate">
                     Actionable safety guidance
                   </div>
                 </div>
@@ -656,18 +656,18 @@ export default function HomeDashboard({
           {/* THREAT INTELLIGENCE SECTION (Distinct section with consistent proportions) */}
           <section
             aria-label="Threat Intelligence Highlights"
-            className="bg-linear-to-b from-white to-slate-50/60 dark:from-[#111C32] dark:to-[#0F182B] rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 dark:border-[#293953] shadow-[0_2px_12px_-4px_rgba(15,23,42,0.05)] space-y-3 shrink-0"
+            className="bg-linear-to-b from-white to-slate-50/60 dark:bg-none dark:bg-[#111C32] rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 dark:border-[#263650] shadow-[0_2px_12px_-4px_rgba(15,23,42,0.05)] dark:shadow-none space-y-3 shrink-0"
           >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-indigo-950/60 border border-blue-200/70 dark:border-indigo-800/50 text-[#2563EB] dark:text-[#818CF8] flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-[#17243B] border border-blue-200/70 dark:border-[#263650] text-[#2563EB] dark:text-[#3982F6] flex items-center justify-center shrink-0">
                   <ShieldAlert className="w-3.5 h-3.5" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-sm xl:text-[15px] font-bold text-slate-900 dark:text-[#F1F5F9] leading-tight">
+                  <h3 className="text-sm xl:text-[15px] font-bold text-slate-900 dark:text-[#F1F5FC] leading-tight">
                     Threat Intelligence
                   </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-[#94A3B8] leading-tight mt-0.5 truncate">
+                  <p className="text-[11px] text-slate-500 dark:text-[#A1AEC3] leading-tight mt-0.5 truncate">
                     Active scam campaigns and verified fraud advisories.
                   </p>
                 </div>
@@ -675,7 +675,7 @@ export default function HomeDashboard({
               <button
                 type="button"
                 onClick={() => onOpenThreatIntel(null)}
-                className="text-xs font-semibold text-[#2563EB] dark:text-[#818CF8] hover:text-[#1D4ED8] dark:hover:text-[#A5B4FC] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-blue-50/80 dark:hover:bg-[#162238] transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                className="text-xs font-semibold text-[#2563EB] dark:text-[#3982F6] hover:text-[#1D4ED8] dark:hover:text-[#6554F5] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-blue-50/80 dark:hover:bg-[#17243B] transition-colors cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <span>View All</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -706,10 +706,10 @@ export default function HomeDashboard({
                     </div>
 
                     <div className="space-y-1 min-w-0">
-                      <div className="font-bold text-[13px] xl:text-sm text-slate-900 dark:text-[#F1F5F9] leading-snug group-hover:text-[#2563EB] dark:group-hover:text-[#818CF8] transition-colors">
+                      <div className="font-bold text-[13px] xl:text-sm text-slate-900 dark:text-[#F1F5FC] leading-snug group-hover:text-[#2563EB] dark:group-hover:text-[#3982F6] transition-colors">
                         {item.title}
                       </div>
-                      <p className="text-[11px] xl:text-[11.5px] text-slate-600 dark:text-[#A8B6CC] leading-snug line-clamp-2">
+                      <p className="text-[11px] xl:text-[11.5px] text-slate-600 dark:text-[#A1AEC3] leading-snug line-clamp-2">
                         {item.description}
                       </p>
                     </div>
@@ -723,29 +723,29 @@ export default function HomeDashboard({
         {/* RIGHT COLUMN (~44%): REDESIGNED RISK ANALYSIS PANEL */}
         <section
           aria-label="Risk Analysis Panel"
-          className="bg-white dark:bg-[#111C32] rounded-2xl p-3.5 sm:p-4 xl:p-5 border border-slate-200/90 dark:border-[#293953] shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] flex flex-col min-w-0 min-h-0 h-full overflow-hidden"
+          className="bg-white dark:bg-[#111C32] rounded-2xl p-3.5 sm:p-4 xl:p-5 border border-slate-200/90 dark:border-[#263650] shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] dark:shadow-none flex flex-col min-w-0 min-h-0 h-full overflow-hidden"
         >
           {/* Panel Header */}
-          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-[#293953] shrink-0">
+          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-[#263650] shrink-0">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-linear-to-tr from-[#2563EB] to-[#7C3AED] text-white flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-7 h-7 rounded-lg bg-linear-to-tr from-[#2563EB] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] text-white flex items-center justify-center shrink-0 shadow-xs dark:shadow-none">
                 <Shield className="w-3.5 h-3.5" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-sm xl:text-[15px] font-bold text-slate-900 dark:text-[#F1F5F9] leading-tight truncate">
+                <h3 className="text-sm xl:text-[15px] font-bold text-slate-900 dark:text-[#F1F5FC] leading-tight truncate">
                   Risk Analysis
                 </h3>
               </div>
             </div>
 
             {isScanning ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-blue-50 dark:bg-indigo-950/60 text-[#2563EB] dark:text-[#818CF8] border border-blue-200/80 dark:border-indigo-800/60">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB] animate-ping" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-blue-50 dark:bg-[#17243B] text-[#2563EB] dark:text-[#3982F6] border border-blue-200/80 dark:border-[#263650]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB] dark:bg-[#3982F6] animate-ping" />
                 <span>Scanning</span>
               </span>
             ) : selectedScan && verdictMeta ? (
               <div className="flex items-center gap-1.5 shrink-0">
-                <span className="text-[10.5px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#94A3B8] bg-slate-100 dark:bg-[#162238] px-2 py-0.5 rounded-md border border-slate-200/70 dark:border-[#293953]">
+                <span className="text-[10.5px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#A1AEC3] bg-slate-100 dark:bg-[#17243B] px-2 py-0.5 rounded-md border border-slate-200/70 dark:border-[#263650]">
                   {selectedScan.type}
                 </span>
                 <button
@@ -753,14 +753,14 @@ export default function HomeDashboard({
                   onClick={onClearSelectedScan}
                   title="Reset view"
                   aria-label="Reset risk analysis view"
-                  className="p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#162238] transition-colors cursor-pointer"
+                  className="p-1 rounded-md text-slate-400 dark:text-[#77869F] hover:text-slate-600 dark:hover:text-[#F1F5FC] hover:bg-slate-100 dark:hover:bg-[#17243B] transition-colors cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               </div>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-[#34D399] border border-emerald-200/80 dark:border-emerald-800/50">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-emerald-50 dark:bg-[#0F2622] text-emerald-700 dark:text-[#34D399] border border-emerald-200/80 dark:border-[#065F46]/60">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-[#34D399]" />
                 <span>Engine Ready</span>
               </span>
             )}
@@ -772,15 +772,15 @@ export default function HomeDashboard({
             <div className="flex-1 flex flex-col items-center justify-center text-center py-6 px-4 gap-4 animate-tab-panel">
               <div className="relative w-20 h-20 flex items-center justify-center">
                 <div className="absolute inset-0 rounded-full border-2 border-blue-500/30 animate-radar-soft" />
-                <div className="w-16 h-16 rounded-2xl bg-linear-to-br from-blue-50 to-purple-50 dark:from-[#162238] dark:to-[#1B2642] border border-indigo-200/80 dark:border-indigo-700/50 flex items-center justify-center shadow-sm">
-                  <ShieldCheck className="w-8 h-8 text-[#4F46E5] dark:text-[#818CF8] animate-pulse" />
+                <div className="w-16 h-16 rounded-2xl bg-linear-to-br from-blue-50 to-purple-50 dark:bg-none dark:bg-[#17243B] border border-indigo-200/80 dark:border-[#263650] flex items-center justify-center shadow-sm dark:shadow-none">
+                  <ShieldCheck className="w-8 h-8 text-[#4F46E5] dark:text-[#6554F5] animate-pulse" />
                 </div>
               </div>
               <div className="space-y-1 max-w-xs">
-                <h4 className="text-sm xl:text-base font-bold text-slate-900 dark:text-[#F1F5F9]">
+                <h4 className="text-sm xl:text-base font-bold text-slate-900 dark:text-[#F1F5FC]">
                   Running Security Assessment
                 </h4>
-                <p className="text-xs text-slate-500 dark:text-[#A8B6CC] leading-relaxed">
+                <p className="text-xs text-slate-500 dark:text-[#A1AEC3] leading-relaxed">
                   Checking domain reputation, heuristic threat signals, and AI risk patterns...
                 </p>
               </div>
@@ -792,7 +792,7 @@ export default function HomeDashboard({
                 ].map((stepText, idx) => (
                   <div
                     key={stepText}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#162238] border border-slate-200/70 dark:border-[#293953] text-xs text-slate-700 dark:text-[#CBD5E1]"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#17243B] border border-slate-200/70 dark:border-[#263650] text-xs text-slate-700 dark:text-[#F1F5FC]"
                   >
                     <span
                       className={`w-2 h-2 rounded-full shrink-0 ${
@@ -823,7 +823,7 @@ export default function HomeDashboard({
                         cy="44"
                         r="36"
                         stroke="currentColor"
-                        className="text-slate-200/90 dark:text-[#293953]"
+                        className="text-slate-200/90 dark:text-[#263650]"
                         strokeWidth="7"
                         fill="none"
                       />
@@ -846,7 +846,7 @@ export default function HomeDashboard({
                       >
                         {clampedScore}
                       </span>
-                      <span className="text-[9px] font-semibold text-slate-400 dark:text-[#8494AD] mt-0.5">
+                      <span className="text-[9px] font-semibold text-slate-400 dark:text-[#77869F] mt-0.5">
                         / 100
                       </span>
                     </div>
@@ -861,20 +861,20 @@ export default function HomeDashboard({
                         <span>{verdictMeta.label}</span>
                       </span>
                       {selectedScan.timestamp && (
-                        <span className="inline-flex items-center gap-1 text-[10.5px] text-slate-400 dark:text-[#8494AD] shrink-0">
+                        <span className="inline-flex items-center gap-1 text-[10.5px] text-slate-400 dark:text-[#77869F] shrink-0">
                           <Clock className="w-3 h-3" />
                           <span>{selectedScan.timestamp}</span>
                         </span>
                       )}
                     </div>
 
-                    <div className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-[#F1F5F9] leading-tight">
+                    <div className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-[#F1F5FC] leading-tight">
                       {verdictMeta.subtitle}
                     </div>
 
                     {/* Visual Risk Spectrum Bar */}
                     <div className="space-y-1">
-                      <div className="h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-[#1E2D4A] overflow-hidden relative">
+                      <div className="h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-[#101B30] overflow-hidden relative">
                         <div
                           className="h-full rounded-full transition-all duration-700"
                           style={{
@@ -883,7 +883,7 @@ export default function HomeDashboard({
                           }}
                         />
                       </div>
-                      <div className="flex justify-between text-[9px] font-semibold text-slate-400 dark:text-[#8494AD]">
+                      <div className="flex justify-between text-[9px] font-semibold text-slate-400 dark:text-[#77869F]">
                         <span>Safe (0–34)</span>
                         <span>Suspicious (35–69)</span>
                         <span>Dangerous (70+)</span>
@@ -895,24 +895,24 @@ export default function HomeDashboard({
                 {/* Inspected Target */}
                 <div
                   title={selectedScan.content}
-                  className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#162238] border border-slate-200/80 dark:border-[#293953] flex items-center gap-2 min-w-0"
+                  className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#17243B] border border-slate-200/80 dark:border-[#263650] flex items-center gap-2 min-w-0"
                 >
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#8494AD] shrink-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#77869F] shrink-0">
                     Target
                   </span>
-                  <span className="text-[11.5px] font-mono text-slate-700 dark:text-[#CBD5E1] truncate">
+                  <span className="text-[11.5px] font-mono text-slate-700 dark:text-[#F1F5FC] truncate">
                     {selectedScan.content}
                   </span>
                 </div>
 
                 {/* Evidence-Based Explanation */}
                 {(selectedScan.explanation || selectedScan.summary) && (
-                  <div className="p-2.5 xl:p-3 rounded-xl bg-slate-50/75 dark:bg-[#162238]/75 border border-slate-200/75 dark:border-[#293953] space-y-1">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#8494AD] flex items-center gap-1.5">
-                      <Sparkles className="w-3 h-3 text-[#4F46E5] dark:text-[#818CF8]" />
+                  <div className="p-2.5 xl:p-3 rounded-xl bg-slate-50/75 dark:bg-[#17243B] border border-slate-200/75 dark:border-[#263650] space-y-1">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#A1AEC3] flex items-center gap-1.5">
+                      <Sparkles className="w-3 h-3 text-[#4F46E5] dark:text-[#6554F5]" />
                       <span>AI Evidence Summary</span>
                     </div>
-                    <p className="text-[11.5px] xl:text-xs text-slate-700 dark:text-[#CBD5E1] leading-relaxed">
+                    <p className="text-[11.5px] xl:text-xs text-slate-700 dark:text-[#A1AEC3] leading-relaxed">
                       {selectedScan.explanation || selectedScan.summary}
                     </p>
                   </div>
@@ -920,9 +920,9 @@ export default function HomeDashboard({
 
                 {/* Detected Threat Signals */}
                 <div className="space-y-1.5">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#8494AD] flex items-center justify-between">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#A1AEC3] flex items-center justify-between">
                     <span>Detected Threat Signals</span>
-                    <span className="text-[10px] font-semibold text-slate-400 dark:text-[#8494AD]">
+                    <span className="text-[10px] font-semibold text-slate-400 dark:text-[#77869F]">
                       {indicatorsList.length} {indicatorsList.length === 1 ? 'signal' : 'signals'}
                     </span>
                   </div>
@@ -933,7 +933,7 @@ export default function HomeDashboard({
                     ).map((ind, idx) => (
                       <li
                         key={idx}
-                        className="flex items-start gap-2 text-[11.5px] text-slate-700 dark:text-[#CBD5E1] bg-slate-50/70 dark:bg-[#162238]/60 border border-slate-200/60 dark:border-[#293953] px-2.5 py-1.5 rounded-lg leading-snug"
+                        className="flex items-start gap-2 text-[11.5px] text-slate-700 dark:text-[#F1F5FC] bg-slate-50/70 dark:bg-[#17243B] border border-slate-200/60 dark:border-[#263650] px-2.5 py-1.5 rounded-lg leading-snug"
                       >
                         <span
                           className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${verdictMeta.dotClass}`}
@@ -946,8 +946,8 @@ export default function HomeDashboard({
 
                 {/* Recommended Security Actions */}
                 {actionsList.length > 0 && (
-                  <div className="p-2.5 xl:p-3 rounded-xl bg-blue-50/60 dark:bg-[#162238] border border-blue-200/75 dark:border-[#293953] space-y-1.5">
-                    <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#1E40AF] dark:text-[#818CF8] flex items-center gap-1.5">
+                  <div className="p-2.5 xl:p-3 rounded-xl bg-blue-50/60 dark:bg-[#17243B] border border-blue-200/75 dark:border-[#263650] space-y-1.5">
+                    <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#1E40AF] dark:text-[#3982F6] flex items-center gap-1.5">
                       <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                       <span>Recommended Security Actions</span>
                     </div>
@@ -955,7 +955,7 @@ export default function HomeDashboard({
                       {actionsList.slice(0, 3).map((step, idx) => (
                         <li
                           key={idx}
-                          className="flex items-start gap-2 text-[11.5px] text-slate-700 dark:text-[#CBD5E1] leading-snug"
+                          className="flex items-start gap-2 text-[11.5px] text-slate-700 dark:text-[#A1AEC3] leading-snug"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-[#34D399] shrink-0 mt-0.5" />
                           <span>{step}</span>
@@ -967,11 +967,11 @@ export default function HomeDashboard({
               </div>
 
               {/* Footer Actions */}
-              <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-[#293953] shrink-0">
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-[#263650] shrink-0">
                 <button
                   type="button"
                   onClick={handleCopyResult}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-[#A8B6CC] hover:text-slate-900 dark:hover:text-[#F1F5F9] hover:bg-slate-100 dark:hover:bg-[#162238] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-[#A1AEC3] hover:text-slate-900 dark:hover:text-[#F1F5FC] hover:bg-slate-100 dark:hover:bg-[#17243B] transition-colors cursor-pointer"
                 >
                   {copiedSummary ? (
                     <>
@@ -989,7 +989,7 @@ export default function HomeDashboard({
                 <button
                   type="button"
                   onClick={onOpenHistory}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-[#2563EB] dark:text-[#818CF8] hover:bg-blue-50 dark:hover:bg-[#162238] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-[#2563EB] dark:text-[#3982F6] hover:bg-blue-50 dark:hover:bg-[#17243B] transition-colors cursor-pointer"
                 >
                   <span>View Scan History</span>
                   <ExternalLink className="w-3 h-3" />
@@ -1002,7 +1002,7 @@ export default function HomeDashboard({
               {/* Sophisticated Shield Illustration + Heading */}
               <div className="flex flex-col items-center text-center gap-2.5 px-2">
                 <div className="relative w-24 h-24 flex items-center justify-center">
-                  <div className="absolute inset-1 rounded-full bg-linear-to-br from-blue-500/12 via-indigo-500/10 to-purple-500/15 blur-md pointer-events-none" />
+                  <div className="absolute inset-1 rounded-full bg-linear-to-br from-blue-500/12 via-indigo-500/10 to-purple-500/15 blur-md pointer-events-none dark:hidden" />
                   <svg
                     viewBox="0 0 112 112"
                     className="w-full h-full relative z-10"
@@ -1072,10 +1072,10 @@ export default function HomeDashboard({
                 </div>
 
                 <div className="space-y-1 max-w-sm">
-                  <h4 className="text-base xl:text-lg font-extrabold text-slate-900 dark:text-[#F1F5F9] tracking-tight">
+                  <h4 className="text-base xl:text-lg font-extrabold text-slate-900 dark:text-[#F1F5FC] tracking-tight">
                     Your Security Analysis
                   </h4>
-                  <p className="text-xs xl:text-[13px] text-slate-500 dark:text-[#A8B6CC] leading-relaxed">
+                  <p className="text-xs xl:text-[13px] text-slate-500 dark:text-[#A1AEC3] leading-relaxed">
                     Your AI-powered security assessment will appear here.
                   </p>
                 </div>
@@ -1089,27 +1089,27 @@ export default function HomeDashboard({
                     desc: 'Real-time 0–100 threat score with Safe, Suspicious, or Dangerous verdict.',
                     icon: Gauge,
                     cardAccent:
-                      'bg-linear-to-r from-blue-50/75 via-slate-50/80 to-white dark:from-[#162238] dark:via-[#162238] dark:to-[#131F36] border-blue-200/75 dark:border-indigo-900/50',
+                      'bg-linear-to-r from-blue-50/75 via-slate-50/80 to-white dark:bg-none dark:bg-[#17243B] border-blue-200/75 dark:border-[#263650]',
                     iconClass:
-                      'bg-blue-100/80 dark:bg-indigo-950/70 text-[#2563EB] dark:text-[#818CF8] border-blue-200/80 dark:border-indigo-800/60'
+                      'bg-blue-100/80 dark:bg-[#111C32] text-[#2563EB] dark:text-[#3982F6] border-blue-200/80 dark:border-[#263650]'
                   },
                   {
                     title: 'Threat Signals',
                     desc: 'Evidence-backed indicators across URLs, urgency cues, and impersonation.',
                     icon: Activity,
                     cardAccent:
-                      'bg-linear-to-r from-purple-50/75 via-slate-50/80 to-white dark:from-[#181F38] dark:via-[#162238] dark:to-[#131F36] border-purple-200/75 dark:border-purple-900/45',
+                      'bg-linear-to-r from-purple-50/75 via-slate-50/80 to-white dark:bg-none dark:bg-[#17243B] border-purple-200/75 dark:border-[#263650]',
                     iconClass:
-                      'bg-purple-100/80 dark:bg-purple-950/60 text-[#7C3AED] dark:text-[#C4B5FD] border-purple-200/80 dark:border-purple-800/60'
+                      'bg-purple-100/80 dark:bg-[#111C32] text-[#7C3AED] dark:text-[#6554F5] border-purple-200/80 dark:border-[#263650]'
                   },
                   {
                     title: 'Security Recommendations',
                     desc: 'Clear, prioritized protective steps tailored to the analyzed content.',
                     icon: ListChecks,
                     cardAccent:
-                      'bg-linear-to-r from-indigo-50/75 via-slate-50/80 to-white dark:from-[#15213A] dark:via-[#162238] dark:to-[#131F36] border-indigo-200/75 dark:border-indigo-900/45',
+                      'bg-linear-to-r from-indigo-50/75 via-slate-50/80 to-white dark:bg-none dark:bg-[#17243B] border-indigo-200/75 dark:border-[#263650]',
                     iconClass:
-                      'bg-indigo-100/80 dark:bg-indigo-950/60 text-[#4F46E5] dark:text-[#A5B4FC] border-indigo-200/80 dark:border-indigo-800/60'
+                      'bg-indigo-100/80 dark:bg-[#111C32] text-[#4F46E5] dark:text-[#3982F6] border-indigo-200/80 dark:border-[#263650]'
                   }
                 ].map((ind) => {
                   const IndIcon = ind.icon;
@@ -1124,10 +1124,10 @@ export default function HomeDashboard({
                         <IndIcon className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <div className="text-xs font-bold text-slate-900 dark:text-[#F1F5F9] leading-tight">
+                        <div className="text-xs font-bold text-slate-900 dark:text-[#F1F5FC] leading-tight">
                           {ind.title}
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-[#94A3B8] leading-snug mt-0.5">
+                        <p className="text-[11px] text-slate-500 dark:text-[#A1AEC3] leading-snug mt-0.5">
                           {ind.desc}
                         </p>
                       </div>
@@ -1137,11 +1137,11 @@ export default function HomeDashboard({
               </div>
 
               {/* Subtle Standby Footer */}
-              <div className="px-3.5 py-2.5 rounded-xl bg-linear-to-r from-blue-50/85 via-indigo-50/70 to-purple-50/85 dark:from-[#162238] dark:to-[#18213A] border border-indigo-200/65 dark:border-[#293953] flex items-center justify-between gap-2 text-[11px]">
-                <span className="text-slate-600 dark:text-[#A8B6CC] truncate">
+              <div className="px-3.5 py-2.5 rounded-xl bg-linear-to-r from-blue-50/85 via-indigo-50/70 to-purple-50/85 dark:bg-none dark:bg-[#17243B] border border-indigo-200/65 dark:border-[#263650] flex items-center justify-between gap-2 text-[11px]">
+                <span className="text-slate-600 dark:text-[#A1AEC3] truncate">
                   Submit a URL, message, email, or phone number on the left.
                 </span>
-                <span className="font-semibold text-[#4F46E5] dark:text-[#A5B4FC] shrink-0">
+                <span className="font-semibold text-[#4F46E5] dark:text-[#3982F6] shrink-0">
                   Awaiting input
                 </span>
               </div>
