@@ -250,7 +250,7 @@ body {
   min-width: 0;
 }
 
-@media (min-width: 1024px) and (min-height: 740px) {
+@media (min-width: 1024px) and (min-height: 730px) {
   .analytics-main-pane {
     overflow: hidden;
   }
@@ -258,12 +258,12 @@ body {
   .analytics-grid-shell {
     height: 100%;
     min-height: 0;
-    grid-template-rows: auto auto minmax(0, 1.3fr) minmax(0, 0.88fr);
-    gap: 0.875rem;
+    grid-template-rows: auto auto minmax(0, 1.06fr) minmax(0, 0.94fr);
+    gap: 0.75rem;
   }
 }
 
-@media (min-width: 1280px) and (min-height: 840px) {
+@media (min-width: 1280px) and (min-height: 860px) {
   .analytics-grid-shell {
     gap: 1rem;
   }

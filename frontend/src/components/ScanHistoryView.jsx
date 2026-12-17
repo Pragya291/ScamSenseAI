@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   History,
   Trash2,
-  ShieldAlert,
   ShieldCheck,
   AlertTriangle,
   RefreshCw,
@@ -18,6 +17,7 @@ import {
   X,
   Calendar,
   Globe,
+  Link2,
   MessageSquare,
   Mail,
   Phone,
@@ -25,7 +25,8 @@ import {
   Layers,
   TrendingUp,
   Scan,
-  ArrowRight
+  ArrowRight,
+  Eye
 } from 'lucide-react';
 import { getScanHistory, deleteScanHistory } from '../services/api';
 
@@ -60,10 +61,39 @@ function normalizeVerdict(rawVerdict, score) {
   return 'Safe';
 }
 
+function getScanTypeMeta(rawType, content = '') {
+  const t = String(rawType || 'URL').toUpperCase();
+  const contentLower = String(content || '').toLowerCase();
+
+  if (t.includes('EMAIL') || t.includes('MAIL')) {
+    return { label: 'Email Scan', icon: Mail };
+  }
+  if (t.includes('QR')) {
+    return { label: 'QR Scan', icon: QrCode };
+  }
+  if (t.includes('PHONE')) {
+    return { label: 'Phone Scan', icon: Phone };
+  }
+  if (t.includes('SMS') || t.includes('MESSAGE') || t.includes('TEXT')) {
+    return { label: 'Message Scan', icon: MessageSquare };
+  }
+  if (t.includes('MULTI')) {
+    return { label: 'Multi-Vector', icon: Layers };
+  }
+  if (t.includes('WEB')) {
+    return { label: 'Web Scan', icon: Globe };
+  }
+  if (t.includes('LINK') || (contentLower.startsWith('http') && contentLower.includes('/'))) {
+    return { label: 'Link Check', icon: Link2 };
+  }
+  return { label: 'URL Scan', icon: Globe };
+}
+
 function normalizeScanRecord(item) {
   const score = Math.max(0, Math.min(100, Math.round(Number(item?.score ?? item?.risk_score ?? 0) || 0)));
   const verdict = normalizeVerdict(item?.verdict || item?.risk_level, score);
   const rawType = String(item?.type || item?.scan_type || 'URL').toUpperCase();
+  const content = item?.input_content || item?.content || 'Scanned Content';
   const parsedDate = parseDateSafe(item?.rawDate || item?.created_at || item?.date);
 
   const formattedDate = parsedDate
@@ -73,10 +103,9 @@ function normalizeScanRecord(item) {
     ? parsedDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
     : (item?.timestamp || '');
 
-  const category = item?.scam_category || item?.primary_category || '';
-  const subType =
-    item?.subType ||
-    (category ? `${rawType} • ${category}` : `${rawType} • Security Scan`);
+  const category = item?.scamCategory || item?.scam_category || item?.primary_category || '';
+  const typeMeta = getScanTypeMeta(rawType, content);
+  const subType = item?.subType || (category ? `${typeMeta.label} • ${category}` : typeMeta.label);
 
   const indicators = Array.isArray(item?.indicators) && item.indicators.length > 0
     ? item.indicators
@@ -84,8 +113,9 @@ function normalizeScanRecord(item) {
 
   return {
     id: String(item?.id ?? ''),
-    content: item?.input_content || item?.content || 'Scanned Content',
+    content,
     type: rawType,
+    typeLabel: typeMeta.label,
     subType,
     category,
     parsedDate,
@@ -105,16 +135,6 @@ function normalizeScanRecord(item) {
   };
 }
 
-function getTypeIcon(type) {
-  const t = String(type || '').toUpperCase();
-  if (t.includes('SMS') || t.includes('MESSAGE') || t.includes('TEXT')) return MessageSquare;
-  if (t.includes('EMAIL') || t.includes('MAIL')) return Mail;
-  if (t.includes('PHONE')) return Phone;
-  if (t.includes('QR')) return QrCode;
-  if (t.includes('MULTI')) return Layers;
-  return Globe;
-}
-
 function getPageNumbers(currentPage, totalPages) {
   if (totalPages <= 5) {
     return Array.from({ length: totalPages }, (_, i) => i + 1);
@@ -129,9 +149,18 @@ function getPageNumbers(currentPage, totalPages) {
   return pages;
 }
 
+function computeHistoricalDelta(currentCount, prevCount) {
+  if (prevCount <= 0) return null;
+  const pct = Math.round(((currentCount - prevCount) / prevCount) * 100);
+  if (pct === 0) return '0% vs last month';
+  return `${pct > 0 ? '+' : ''}${pct}% vs last month`;
+}
+
 export default function ScanHistoryView({
   scans = [],
   globalSearchQuery = '',
+  openScanId = null,
+  onConsumeOpenScanId,
   onNavigateToScan,
   onDeleteScan,
   onLearnHowItWorks
@@ -212,20 +241,30 @@ export default function ScanHistoryView({
     });
   }, [scans, backendScans, deletedIds]);
 
+  // Open specific record modal when navigated from Notifications or Analytics
+  useEffect(() => {
+    if (!openScanId || historyList.length === 0) return;
+    const match = historyList.find((item) => item.id === String(openScanId));
+    if (match) {
+      const timer = setTimeout(() => {
+        setActiveReportModal(match);
+        if (onConsumeOpenScanId) onConsumeOpenScanId();
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [openScanId, historyList, onConsumeOpenScanId]);
+
   // Combine local history search and top-bar global search
   const effectiveSearch = (searchQuery || globalSearchQuery || '').trim().toLowerCase();
 
-  // Filtered records (verdict + date range + search)
-  const filteredList = useMemo(() => {
+  // Records filtered by date range & search query (used for verdict chip counts and final table filtering)
+  const dateAndSearchFiltered = useMemo(() => {
     const rangeConfig = DATE_RANGE_OPTIONS.find((opt) => opt.value === dateRange);
     const cutoffTime = rangeConfig?.days
       ? referenceNowMs - rangeConfig.days * 24 * 60 * 60 * 1000
       : null;
 
     return historyList.filter((item) => {
-      const matchesVerdict =
-        selectedVerdict === 'All' || item.verdict === selectedVerdict;
-
       const matchesDate =
         !cutoffTime ||
         !item.parsedDate ||
@@ -235,12 +274,35 @@ export default function ScanHistoryView({
         !effectiveSearch ||
         item.content.toLowerCase().includes(effectiveSearch) ||
         item.type.toLowerCase().includes(effectiveSearch) ||
+        item.typeLabel.toLowerCase().includes(effectiveSearch) ||
         item.subType.toLowerCase().includes(effectiveSearch) ||
         item.verdict.toLowerCase().includes(effectiveSearch);
 
-      return matchesVerdict && matchesDate && matchesSearch;
+      return matchesDate && matchesSearch;
     });
-  }, [historyList, selectedVerdict, dateRange, effectiveSearch, referenceNowMs]);
+  }, [historyList, dateRange, effectiveSearch, referenceNowMs]);
+
+  const filterCounts = useMemo(() => {
+    let safe = 0;
+    let suspicious = 0;
+    let danger = 0;
+    for (const item of dateAndSearchFiltered) {
+      if (item.verdict === 'Danger') danger += 1;
+      else if (item.verdict === 'Suspicious') suspicious += 1;
+      else safe += 1;
+    }
+    return {
+      All: dateAndSearchFiltered.length,
+      Safe: safe,
+      Suspicious: suspicious,
+      Danger: danger
+    };
+  }, [dateAndSearchFiltered]);
+
+  const filteredList = useMemo(() => {
+    if (selectedVerdict === 'All') return dateAndSearchFiltered;
+    return dateAndSearchFiltered.filter((item) => item.verdict === selectedVerdict);
+  }, [dateAndSearchFiltered, selectedVerdict]);
 
   const totalPages = Math.max(1, Math.ceil(filteredList.length / PAGE_SIZE));
   const safeCurrentPage = Math.min(currentPage, totalPages);
@@ -250,10 +312,11 @@ export default function ScanHistoryView({
     return filteredList.slice(start, start + PAGE_SIZE);
   }, [filteredList, safeCurrentPage]);
 
-  // Real statistics and monthly counts from actual records
+  // Real summary statistics + genuine prior-month comparison when historical data exists
   const stats = useMemo(() => {
     const now = new Date(referenceNowMs);
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const prevMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
 
     let dangerCount = 0;
     let suspiciousCount = 0;
@@ -261,25 +324,33 @@ export default function ScanHistoryView({
     let monthlyTotal = 0;
     let monthlyDanger = 0;
     let monthlySafe = 0;
+    let prevMonthlyTotal = 0;
+    let prevMonthlyDanger = 0;
+    let prevMonthlySafe = 0;
 
     for (const item of historyList) {
       const inCurrentMonth = item.parsedDate && item.parsedDate >= monthStart;
+      const inPrevMonth =
+        item.parsedDate && item.parsedDate >= prevMonthStart && item.parsedDate < monthStart;
+
       if (inCurrentMonth) monthlyTotal += 1;
+      if (inPrevMonth) prevMonthlyTotal += 1;
 
       if (item.verdict === 'Danger') {
         dangerCount += 1;
         if (inCurrentMonth) monthlyDanger += 1;
+        if (inPrevMonth) prevMonthlyDanger += 1;
       } else if (item.verdict === 'Suspicious') {
         suspiciousCount += 1;
       } else {
         safeCount += 1;
         if (inCurrentMonth) monthlySafe += 1;
+        if (inPrevMonth) prevMonthlySafe += 1;
       }
     }
 
     const totalCount = historyList.length;
     const dangerPct = totalCount > 0 ? Math.round((dangerCount / totalCount) * 100) : 0;
-    const suspiciousPct = totalCount > 0 ? Math.round((suspiciousCount / totalCount) * 100) : 0;
     const safePct = totalCount > 0 ? Math.round((safeCount / totalCount) * 100) : 0;
 
     return {
@@ -290,8 +361,10 @@ export default function ScanHistoryView({
       monthlyTotal,
       monthlyDanger,
       monthlySafe,
+      totalDelta: computeHistoricalDelta(monthlyTotal, prevMonthlyTotal),
+      dangerDelta: computeHistoricalDelta(monthlyDanger, prevMonthlyDanger),
+      safeDelta: computeHistoricalDelta(monthlySafe, prevMonthlySafe),
       dangerPct,
-      suspiciousPct,
       safePct
     };
   }, [historyList, referenceNowMs]);
@@ -300,14 +373,14 @@ export default function ScanHistoryView({
     const summary = [
       'ScamSense AI Security Report',
       `Target: ${item.content}`,
-      `Type: ${item.type}`,
+      `Type: ${item.typeLabel}`,
       `Verdict: ${item.verdict} (${item.score}/100)`,
       `Date: ${item.date}`,
       'Indicators:',
       ...item.indicators.map((ind) => `- ${ind}`)
     ].join('\n');
 
-    navigator.clipboard.writeText(summary);
+    navigator.clipboard?.writeText(summary);
     setCopiedId(item.id);
     setTimeout(() => setCopiedId((prev) => (prev === item.id ? null : prev)), 2000);
   };
@@ -334,12 +407,12 @@ export default function ScanHistoryView({
     if (filteredList.length === 0) return;
 
     const escapeCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-    const headers = ['ID', 'Type', 'Input Content', 'Risk Score', 'Verdict', 'Date'];
+    const headers = ['ID', 'Scan Type', 'Scanned Item', 'Risk Score', 'Verdict', 'Date & Time'];
     const rows = filteredList.map((item) => [
       escapeCell(item.id),
-      escapeCell(item.type),
+      escapeCell(item.typeLabel),
       escapeCell(item.content),
-      escapeCell(item.score),
+      escapeCell(`${item.score}/100`),
       escapeCell(item.verdict),
       escapeCell(item.date)
     ]);
@@ -371,267 +444,248 @@ export default function ScanHistoryView({
   const pageNumbers = getPageNumbers(safeCurrentPage, totalPages);
 
   return (
-    <div className="flex flex-col gap-3 lg:gap-3.5 xl:gap-4 w-full lg:h-full min-h-0 animate-tab-panel">
+    <div className="flex flex-col gap-3 lg:gap-3.5 w-full lg:h-full min-h-0 animate-tab-panel">
       {/* 1. PAGE HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-        <div className="min-w-0 space-y-1">
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl sm:text-[25px] xl:text-[27px] font-extrabold text-[#0F172A] dark:text-[#F1F5FC] tracking-tight leading-none">
-              Scan History
-            </h1>
-            {stats.totalCount > 0 && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#EFF6FF] dark:bg-[#17243B] text-[#2563EB] dark:text-[#3982F6] border border-blue-200/80 dark:border-[#263650] tabular-nums">
-                {stats.totalCount.toLocaleString()} {stats.totalCount === 1 ? 'record' : 'records'}
-              </span>
-            )}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-linear-to-tr from-[#6366F1] via-[#7C3AED] to-[#9333EA] dark:from-[#6554F5] dark:to-[#8B5CF6] text-white flex items-center justify-center shadow-sm shadow-purple-500/25 dark:shadow-none shrink-0">
+            <History className="w-5 h-5" />
           </div>
-          <p className="text-xs sm:text-[13px] text-slate-500 dark:text-[#A1AEC3] leading-relaxed">
-            Track your past scans, risk assessments, and safety actions
-          </p>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-lg sm:text-xl font-bold text-[#0F172A] dark:text-[#F1F5FC] tracking-tight leading-tight">
+                Scan History
+              </h1>
+              {stats.totalCount > 0 && (
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#EEF2FF] dark:bg-[#17243B] text-[#4F46E5] dark:text-[#93C5FD] border border-indigo-200/80 dark:border-[#263650] tabular-nums">
+                  {stats.totalCount.toLocaleString()} {stats.totalCount === 1 ? 'record' : 'records'}
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-[#64748B] dark:text-[#A1AEC3] mt-0.5 leading-snug truncate">
+              Track your past scans, risk assessments, and safety actions
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <button
+            type="button"
             onClick={handleExportCSV}
             disabled={filteredList.length === 0}
             title={filteredList.length === 0 ? 'No scan records to export' : 'Export filtered scan history to CSV'}
-            className="h-9.5 px-3.5 rounded-xl border border-slate-200/95 dark:border-[#263650] bg-white/95 dark:bg-[#17243B] hover:bg-[#EFF6FF]/85 hover:border-blue-200 dark:hover:bg-[#1D2D4A] dark:hover:border-[#3982F6]/60 text-xs font-semibold text-slate-700 dark:text-[#F1F5FC] hover:text-[#1D4ED8] dark:hover:text-white flex items-center gap-2 transition-all duration-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none hover:-translate-y-px cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:bg-white disabled:hover:border-slate-200/95 disabled:hover:text-slate-700 dark:disabled:hover:bg-[#17243B]"
+            className="h-9 px-3.5 rounded-xl border border-indigo-100/90 dark:border-[#263650] bg-white dark:bg-[#17243B] hover:bg-[#F5F7FF] hover:border-indigo-300 dark:hover:bg-[#1D2D4A] dark:hover:border-[#3982F6]/60 text-xs font-semibold text-slate-700 dark:text-[#F1F5FC] hover:text-[#4F46E5] dark:hover:text-white inline-flex items-center gap-1.5 transition-all duration-200 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:border-indigo-100/90 disabled:hover:text-slate-700 dark:disabled:hover:bg-[#17243B]"
           >
             <Download className="w-3.5 h-3.5 text-slate-500 dark:text-[#A1AEC3]" />
             <span>Export History</span>
           </button>
 
           <button
+            type="button"
             onClick={() => onNavigateToScan && onNavigateToScan()}
-            className="h-9.5 px-4 rounded-xl bg-linear-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] hover:from-[#1D4ED8] hover:via-[#4338CA] hover:to-[#6D28D9] text-xs font-bold text-white shadow-[0_8px_20px_-6px_rgba(79,70,229,0.48)] dark:shadow-none hover:shadow-[0_12px_24px_-6px_rgba(79,70,229,0.56)] dark:hover:shadow-none ring-1 ring-inset ring-white/25 dark:ring-white/15 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer flex items-center gap-1.5"
+            className="h-9 px-3.5 rounded-xl bg-linear-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] hover:from-[#1D4ED8] hover:to-[#6D28D9] text-xs font-semibold text-white shadow-sm shadow-indigo-500/25 dark:shadow-none hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer inline-flex items-center gap-1.5"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             <span>New Scan</span>
           </button>
         </div>
       </div>
 
-      {/* 2. THREE EVENLY SIZED KPI STATISTICS CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 lg:gap-3.5 xl:gap-4 shrink-0 items-stretch">
-        {/* Total Scans Card */}
-        <div className="relative overflow-hidden rounded-2xl p-3.5 lg:px-4.5 lg:py-3.5 xl:px-5 xl:py-4 bg-linear-to-br from-[#F5F3FF] via-[#EFF6FF]/75 to-white dark:bg-none dark:bg-[#111C32] border border-purple-200/75 dark:border-[#263650] shadow-[0_2px_10px_-4px_rgba(79,70,229,0.08)] dark:shadow-none flex flex-col justify-between gap-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-10px_rgba(79,70,229,0.18)] dark:hover:shadow-none hover:border-purple-300/90 dark:hover:border-[#6554F5]/60">
-          <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-purple-400/12 blur-xl pointer-events-none dark:hidden" />
-          <div className="relative z-10 flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="text-[10.5px] font-bold text-slate-500 dark:text-[#A1AEC3] uppercase tracking-wider">
-                Total Scans
+      {/* 2. THREE EQUAL SUMMARY CARDS (Blue, Green, Amber) */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 xl:gap-4 shrink-0 items-stretch">
+        {/* Total Scans Card (Blue Accent) */}
+        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#111C32] border border-indigo-100/85 dark:border-[#263650] shadow-[0_2px_12px_-4px_rgba(37,99,235,0.06)] dark:shadow-none hover:border-blue-300/85 dark:hover:border-[#3982F6]/60 hover:shadow-[0_8px_22px_-8px_rgba(37,99,235,0.14)] transition-all duration-200 flex flex-col justify-between">
+          <div className="h-[3px] w-full bg-[#2563EB] dark:bg-[#3982F6]" />
+          {/* Decorative Mini Trend Line */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 96 34"
+            className="absolute right-3 bottom-2.5 w-20 h-7 text-[#2563EB] dark:text-[#3982F6] opacity-20 pointer-events-none"
+          >
+            <path
+              d="M 2 28 C 18 26, 26 14, 42 18 C 58 22, 70 8, 94 6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+          </svg>
+          <div className="relative z-10 p-3.5 xl:p-4 flex-1 flex flex-col justify-between gap-2.5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-[11px] font-semibold text-[#64748B] dark:text-[#A1AEC3] uppercase tracking-wider">
+                  Total Scans
+                </div>
+                <div className="text-2xl xl:text-[28px] font-bold text-[#0F172A] dark:text-[#F1F5FC] tracking-tight leading-none tabular-nums mt-1.5">
+                  {stats.totalCount.toLocaleString()}
+                </div>
               </div>
-              <div className="text-[26px] lg:text-[28px] xl:text-[31px] font-extrabold text-[#0F172A] dark:text-[#F1F5FC] tracking-tight leading-none tabular-nums mt-1.5">
-                {stats.totalCount.toLocaleString()}
+              <div className="w-9.5 h-9.5 rounded-xl bg-blue-50 text-[#2563EB] border border-blue-100 dark:bg-[#17243B] dark:text-[#3982F6] dark:border-[#263650] flex items-center justify-center shrink-0">
+                <Scan className="w-4.5 h-4.5" />
               </div>
             </div>
-            <div className="w-10 h-10 xl:w-11 xl:h-11 rounded-xl bg-linear-to-tr from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:bg-none dark:bg-[#17243B] dark:border dark:border-[#263650] text-white dark:text-[#6554F5] flex items-center justify-center shadow-[0_6px_14px_-4px_rgba(79,70,229,0.38)] dark:shadow-none ring-1 ring-inset ring-white/25 dark:ring-0 shrink-0">
-              <Scan className="w-5 h-5" />
-            </div>
-          </div>
 
-          <div className="relative z-10 space-y-1.5">
-            <div className="text-[11px] font-semibold flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2 min-h-[20px]">
               {stats.totalCount === 0 ? (
-                <span className="text-slate-500/80 dark:text-[#77869F]">No scans recorded yet</span>
-              ) : stats.monthlyTotal > 0 ? (
-                <span className="text-[#4F46E5] dark:text-[#3982F6] flex items-center gap-1">
-                  <TrendingUp className="w-3.5 h-3.5" />
-                  <span>{stats.monthlyTotal} recorded this month</span>
+                <span className="text-[11px] font-medium text-slate-400 dark:text-[#77869F]">
+                  No scans recorded yet
+                </span>
+              ) : stats.totalDelta ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 dark:bg-[#17243B] border border-blue-200/70 dark:border-[#263650] text-[10.5px] font-semibold text-[#1D4ED8] dark:text-[#93C5FD]">
+                  <TrendingUp className="w-3 h-3" />
+                  <span>{stats.totalDelta}</span>
                 </span>
               ) : (
-                <span className="text-slate-500 dark:text-[#A1AEC3]">0 scans this month</span>
-              )}
-              {stats.totalCount > 0 && (
-                <span className="text-[10px] font-bold text-slate-400 dark:text-[#A1AEC3] tabular-nums">
-                  {stats.safePct}% safe
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 dark:bg-[#17243B] border border-blue-200/70 dark:border-[#263650] text-[10.5px] font-semibold text-[#1D4ED8] dark:text-[#93C5FD]">
+                  <span>{stats.monthlyTotal} this month</span>
                 </span>
-              )}
-            </div>
-            <div className="h-1.5 w-full rounded-full bg-purple-100/80 dark:bg-[#101B30] overflow-hidden flex">
-              {stats.totalCount > 0 && (
-                <>
-                  <div
-                    className="h-full bg-emerald-500 transition-all duration-500"
-                    style={{ width: `${stats.safePct}%` }}
-                  />
-                  <div
-                    className="h-full bg-orange-400 transition-all duration-500"
-                    style={{ width: `${stats.suspiciousPct}%` }}
-                  />
-                  <div
-                    className="h-full bg-[#4F46E5] dark:bg-[#6554F5] transition-all duration-500"
-                    style={{ width: `${Math.max(0, 100 - stats.safePct - stats.suspiciousPct)}%` }}
-                  />
-                </>
               )}
             </div>
           </div>
         </div>
 
-        {/* Threats Blocked Card */}
-        <div className="relative overflow-hidden rounded-2xl p-3.5 lg:px-4.5 lg:py-3.5 xl:px-5 xl:py-4 bg-linear-to-br from-emerald-50/95 via-emerald-50/40 to-white dark:bg-none dark:bg-[#111C32] border border-emerald-200/80 dark:border-[#263650] shadow-[0_2px_10px_-4px_rgba(16,185,129,0.08)] dark:shadow-none flex flex-col justify-between gap-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-10px_rgba(16,185,129,0.18)] dark:hover:shadow-none hover:border-emerald-300/90 dark:hover:border-[#34D399]/60">
-          <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-emerald-400/12 blur-xl pointer-events-none dark:hidden" />
-          <div className="relative z-10 flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="text-[10.5px] font-bold text-slate-500 dark:text-[#A1AEC3] uppercase tracking-wider">
-                Threats Blocked
+        {/* Threats Blocked Card (Green Accent) */}
+        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#111C32] border border-indigo-100/85 dark:border-[#263650] shadow-[0_2px_12px_-4px_rgba(16,185,129,0.06)] dark:shadow-none hover:border-emerald-300/85 dark:hover:border-[#34D399]/60 hover:shadow-[0_8px_22px_-8px_rgba(16,185,129,0.14)] transition-all duration-200 flex flex-col justify-between">
+          <div className="h-[3px] w-full bg-[#10B981] dark:bg-[#34D399]" />
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 96 34"
+            className="absolute right-3 bottom-2.5 w-20 h-7 text-[#10B981] dark:text-[#34D399] opacity-20 pointer-events-none"
+          >
+            <path
+              d="M 2 24 C 20 26, 32 18, 48 16 C 64 14, 76 20, 94 8"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+          </svg>
+          <div className="relative z-10 p-3.5 xl:p-4 flex-1 flex flex-col justify-between gap-2.5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-[11px] font-semibold text-[#64748B] dark:text-[#A1AEC3] uppercase tracking-wider">
+                  Threats Blocked
+                </div>
+                <div className="text-2xl xl:text-[28px] font-bold text-[#0F172A] dark:text-[#F1F5FC] tracking-tight leading-none tabular-nums mt-1.5">
+                  {stats.dangerCount.toLocaleString()}
+                </div>
               </div>
-              <div className="text-[26px] lg:text-[28px] xl:text-[31px] font-extrabold text-[#0F172A] dark:text-[#F1F5FC] tracking-tight leading-none tabular-nums mt-1.5">
-                {stats.dangerCount.toLocaleString()}
+              <div className="w-9.5 h-9.5 rounded-xl bg-emerald-50 text-[#059669] border border-emerald-100 dark:bg-[#0F2622] dark:text-[#34D399] dark:border-[#065F46]/50 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4.5 h-4.5" />
               </div>
             </div>
-            <div className="w-10 h-10 xl:w-11 xl:h-11 rounded-xl bg-linear-to-tr from-emerald-600 to-emerald-500 dark:bg-none dark:bg-[#17243B] dark:border dark:border-[#263650] text-white dark:text-[#34D399] flex items-center justify-center shadow-[0_6px_14px_-4px_rgba(16,185,129,0.38)] dark:shadow-none ring-1 ring-inset ring-white/25 dark:ring-0 shrink-0">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-          </div>
 
-          <div className="relative z-10 space-y-1.5">
-            <div className="text-[11px] font-semibold flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2 min-h-[20px]">
               {stats.totalCount === 0 ? (
-                <span className="text-slate-500/80 dark:text-[#77869F]">No threats detected</span>
-              ) : stats.monthlyDanger > 0 ? (
-                <span className="text-emerald-600 dark:text-[#34D399] flex items-center gap-1">
-                  <TrendingUp className="w-3.5 h-3.5" />
-                  <span>{stats.monthlyDanger} blocked this month</span>
+                <span className="text-[11px] font-medium text-slate-400 dark:text-[#77869F]">
+                  No threats detected
                 </span>
-              ) : stats.dangerCount === 0 ? (
-                <span className="text-emerald-600 dark:text-[#34D399]">0 high-risk threats</span>
+              ) : stats.dangerDelta ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-[#0F2622] border border-emerald-200/70 dark:border-[#065F46]/60 text-[10.5px] font-semibold text-emerald-700 dark:text-[#34D399]">
+                  <TrendingUp className="w-3 h-3" />
+                  <span>{stats.dangerDelta}</span>
+                </span>
               ) : (
-                <span className="text-slate-500 dark:text-[#A1AEC3]">
-                  {stats.dangerPct}% of total scans
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-[#0F2622] border border-emerald-200/70 dark:border-[#065F46]/60 text-[10.5px] font-semibold text-emerald-700 dark:text-[#34D399]">
+                  <span>
+                    {stats.dangerCount === 0 ? '0 high-risk threats' : `${stats.dangerPct}% of scans`}
+                  </span>
                 </span>
               )}
-              {stats.totalCount > 0 && (
-                <span className="text-[10px] font-bold text-emerald-600/80 dark:text-[#34D399] tabular-nums">
-                  {stats.dangerPct}%
-                </span>
-              )}
-            </div>
-            <div className="h-1.5 w-full rounded-full bg-emerald-100/80 dark:bg-[#101B30] overflow-hidden">
-              <div
-                className="h-full rounded-full bg-linear-to-r from-emerald-500 to-emerald-400 transition-all duration-500"
-                style={{ width: `${stats.dangerPct}%` }}
-              />
             </div>
           </div>
         </div>
 
-        {/* Safe Links Card */}
-        <div className="relative overflow-hidden rounded-2xl p-3.5 lg:px-4.5 lg:py-3.5 xl:px-5 xl:py-4 bg-linear-to-br from-orange-50/95 via-amber-50/40 to-white dark:bg-none dark:bg-[#111C32] border border-orange-200/80 dark:border-[#263650] shadow-[0_2px_10px_-4px_rgba(249,115,22,0.08)] dark:shadow-none flex flex-col justify-between gap-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-10px_rgba(249,115,22,0.18)] dark:hover:shadow-none hover:border-orange-300/90 dark:hover:border-[#FB923C]/60">
-          <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-orange-400/12 blur-xl pointer-events-none dark:hidden" />
-          <div className="relative z-10 flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="text-[10.5px] font-bold text-slate-500 dark:text-[#A1AEC3] uppercase tracking-wider">
-                Safe Links
+        {/* Safe Links Card (Amber Accent) */}
+        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#111C32] border border-indigo-100/85 dark:border-[#263650] shadow-[0_2px_12px_-4px_rgba(245,158,11,0.06)] dark:shadow-none hover:border-amber-300/85 dark:hover:border-[#FBBF24]/60 hover:shadow-[0_8px_22px_-8px_rgba(245,158,11,0.14)] transition-all duration-200 flex flex-col justify-between">
+          <div className="h-[3px] w-full bg-[#F59E0B] dark:bg-[#FBBF24]" />
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 96 34"
+            className="absolute right-3 bottom-2.5 w-20 h-7 text-[#F59E0B] dark:text-[#FBBF24] opacity-20 pointer-events-none"
+          >
+            <path
+              d="M 2 26 C 18 20, 34 24, 52 14 C 68 6, 80 12, 94 7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+          </svg>
+          <div className="relative z-10 p-3.5 xl:p-4 flex-1 flex flex-col justify-between gap-2.5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-[11px] font-semibold text-[#64748B] dark:text-[#A1AEC3] uppercase tracking-wider">
+                  Safe Links
+                </div>
+                <div className="text-2xl xl:text-[28px] font-bold text-[#0F172A] dark:text-[#F1F5FC] tracking-tight leading-none tabular-nums mt-1.5">
+                  {stats.safeCount.toLocaleString()}
+                </div>
               </div>
-              <div className="text-[26px] lg:text-[28px] xl:text-[31px] font-extrabold text-[#0F172A] dark:text-[#F1F5FC] tracking-tight leading-none tabular-nums mt-1.5">
-                {stats.safeCount.toLocaleString()}
+              <div className="w-9.5 h-9.5 rounded-xl bg-amber-50 text-[#D97706] border border-amber-100 dark:bg-[#271E14] dark:text-[#FBBF24] dark:border-[#78350F]/50 flex items-center justify-center shrink-0">
+                <Link2 className="w-4.5 h-4.5" />
               </div>
             </div>
-            <div className="w-10 h-10 xl:w-11 xl:h-11 rounded-xl bg-linear-to-tr from-orange-500 to-amber-500 dark:bg-none dark:bg-[#17243B] dark:border dark:border-[#263650] text-white dark:text-[#FB923C] flex items-center justify-center shadow-[0_6px_14px_-4px_rgba(249,115,22,0.38)] dark:shadow-none ring-1 ring-inset ring-white/25 dark:ring-0 shrink-0">
-              <ShieldAlert className="w-5 h-5" />
-            </div>
-          </div>
 
-          <div className="relative z-10 space-y-1.5">
-            <div className="text-[11px] font-semibold flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2 min-h-[20px]">
               {stats.totalCount === 0 ? (
-                <span className="text-slate-500/80 dark:text-[#77869F]">No verified links yet</span>
-              ) : stats.monthlySafe > 0 ? (
-                <span className="text-orange-600 dark:text-[#FB923C] flex items-center gap-1">
-                  <TrendingUp className="w-3.5 h-3.5" />
-                  <span>{stats.monthlySafe} verified this month</span>
+                <span className="text-[11px] font-medium text-slate-400 dark:text-[#77869F]">
+                  No verified links yet
                 </span>
-              ) : stats.safeCount === 0 ? (
-                <span className="text-slate-500 dark:text-[#A1AEC3]">0 safe results yet</span>
+              ) : stats.safeDelta ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-[#271E14] border border-amber-200/70 dark:border-[#78350F]/60 text-[10.5px] font-semibold text-amber-700 dark:text-[#FBBF24]">
+                  <TrendingUp className="w-3 h-3" />
+                  <span>{stats.safeDelta}</span>
+                </span>
               ) : (
-                <span className="text-slate-500 dark:text-[#A1AEC3]">
-                  {stats.safePct}% clean rate
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-[#271E14] border border-amber-200/70 dark:border-[#78350F]/60 text-[10.5px] font-semibold text-amber-700 dark:text-[#FBBF24]">
+                  <span>{stats.safePct}% clean rate</span>
                 </span>
               )}
-              {stats.totalCount > 0 && (
-                <span className="text-[10px] font-bold text-orange-600/80 dark:text-[#FB923C] tabular-nums">
-                  {stats.safePct}%
-                </span>
-              )}
-            </div>
-            <div className="h-1.5 w-full rounded-full bg-orange-100/80 dark:bg-[#101B30] overflow-hidden">
-              <div
-                className="h-full rounded-full bg-linear-to-r from-orange-500 to-amber-400 transition-all duration-500"
-                style={{ width: `${stats.safePct}%` }}
-              />
             </div>
           </div>
         </div>
       </div>
 
-      {/* 3. FILTERS & SEARCH TOOLBAR */}
-      <div className="rounded-2xl bg-white/95 dark:bg-[#111C32] border border-slate-200/85 dark:border-[#263650] px-3 py-2.5 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.04)] dark:shadow-none flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 shrink-0">
-        {/* Verdict Filter Buttons */}
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2" role="group" aria-label="Filter scans by verdict">
+      {/* 3. FILTER & SEARCH TOOLBAR */}
+      <div className="rounded-2xl bg-white dark:bg-[#111C32] border border-indigo-100/85 dark:border-[#263650] px-3 py-2.5 shadow-[0_2px_10px_-4px_rgba(37,99,235,0.05)] dark:shadow-none flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 shrink-0">
+        {/* Verdict Filter Chips */}
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter scans by verdict">
           {[
-            {
-              key: 'All',
-              label: 'All',
-              count: stats.totalCount,
-              dotClass: null,
-              activeClass: 'bg-linear-to-r from-[#1E293B] to-[#0F172A] dark:from-[#3982F6] dark:to-[#6554F5] text-white border-transparent shadow-sm dark:shadow-none',
-              inactiveClass: 'bg-[#F8FAFF] dark:bg-[#17243B] text-slate-700 dark:text-[#A1AEC3] border-slate-200/90 dark:border-[#263650] hover:bg-[#EFF6FF] hover:border-blue-200 hover:text-[#1E40AF] dark:hover:bg-[#1D2D4A] dark:hover:text-[#F1F5FC]',
-              inactiveBadgeClass: 'bg-white dark:bg-[#111C32] text-slate-600 dark:text-[#A1AEC3] border border-slate-200/80 dark:border-[#263650]'
-            },
-            {
-              key: 'Safe',
-              label: 'Safe',
-              count: stats.safeCount,
-              dotClass: 'bg-emerald-500',
-              activeClass: 'bg-emerald-600 dark:bg-emerald-500 text-white border-transparent shadow-sm shadow-emerald-600/20 dark:shadow-none',
-              inactiveClass: 'bg-[#F8FAFF] dark:bg-[#17243B] text-emerald-700 dark:text-[#34D399] border-emerald-200/85 dark:border-[#263650] hover:bg-emerald-50/90 hover:border-emerald-300 dark:hover:bg-[#1D2D4A]',
-              inactiveBadgeClass: 'bg-emerald-50 dark:bg-[#111C32] text-emerald-700 dark:text-[#34D399] border border-emerald-200/70 dark:border-[#263650]'
-            },
-            {
-              key: 'Suspicious',
-              label: 'Suspicious',
-              count: stats.suspiciousCount,
-              dotClass: 'bg-orange-500',
-              activeClass: 'bg-orange-500 dark:bg-amber-500 text-white border-transparent shadow-sm shadow-orange-500/20 dark:shadow-none',
-              inactiveClass: 'bg-[#F8FAFF] dark:bg-[#17243B] text-orange-700 dark:text-[#FB923C] border-orange-200/85 dark:border-[#263650] hover:bg-orange-50/90 hover:border-orange-300 dark:hover:bg-[#1D2D4A]',
-              inactiveBadgeClass: 'bg-orange-50 dark:bg-[#111C32] text-orange-700 dark:text-[#FB923C] border border-orange-200/70 dark:border-[#263650]'
-            },
-            {
-              key: 'Danger',
-              label: 'Danger',
-              count: stats.dangerCount,
-              dotClass: 'bg-red-500',
-              activeClass: 'bg-red-600 dark:bg-rose-500 text-white border-transparent shadow-sm shadow-red-600/20 dark:shadow-none',
-              inactiveClass: 'bg-[#F8FAFF] dark:bg-[#17243B] text-red-700 dark:text-[#F87171] border-red-200/85 dark:border-[#263650] hover:bg-red-50/90 hover:border-red-300 dark:hover:bg-[#1D2D4A]',
-              inactiveBadgeClass: 'bg-red-50 dark:bg-[#111C32] text-red-700 dark:text-[#F87171] border border-red-200/70 dark:border-[#263650]'
-            }
+            { key: 'All', label: 'All', count: filterCounts.All, dotClass: null },
+            { key: 'Safe', label: 'Safe', count: filterCounts.Safe, dotClass: 'bg-emerald-500' },
+            { key: 'Suspicious', label: 'Suspicious', count: filterCounts.Suspicious, dotClass: 'bg-orange-500' },
+            { key: 'Danger', label: 'Danger', count: filterCounts.Danger, dotClass: 'bg-red-500' }
           ].map((btn) => {
             const isActive = selectedVerdict === btn.key;
             return (
               <button
                 key={btn.key}
+                type="button"
                 onClick={() => {
                   setSelectedVerdict(btn.key);
                   setCurrentPage(1);
                 }}
                 aria-pressed={isActive}
-                className={`h-9 px-3 rounded-xl border text-xs font-semibold transition-all duration-200 flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 active:scale-[0.98] ${
-                  isActive ? btn.activeClass : btn.inactiveClass
+                className={`h-9 px-3 rounded-xl border text-xs font-semibold transition-all duration-200 inline-flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]/40 ${
+                  isActive
+                    ? 'bg-linear-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] text-white border-transparent shadow-sm shadow-indigo-500/20 dark:shadow-none'
+                    : 'bg-[#F8FAFF] dark:bg-[#17243B] text-slate-700 dark:text-[#A1AEC3] border-indigo-100/90 dark:border-[#263650] hover:bg-[#EEF2FF] hover:border-indigo-200 hover:text-[#1E40AF] dark:hover:bg-[#1D2D4A] dark:hover:text-[#F1F5FC]'
                 }`}
               >
                 {btn.dotClass && (
                   <span
-                    className={`w-2 h-2 rounded-full transition-transform ${isActive ? 'bg-white scale-105' : btn.dotClass}`}
+                    className={`w-2 h-2 rounded-full shrink-0 ${
+                      isActive ? 'bg-white' : btn.dotClass
+                    }`}
                   />
                 )}
                 <span>{btn.label}</span>
                 <span
-                  className={`min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-bold inline-flex items-center justify-center tabular-nums transition-colors ${
+                  className={`min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-bold inline-flex items-center justify-center tabular-nums ${
                     isActive
-                      ? 'bg-white/22 text-white'
-                      : btn.inactiveBadgeClass
+                      ? 'bg-white/20 text-white'
+                      : 'bg-white dark:bg-[#111C32] text-slate-600 dark:text-[#A1AEC3] border border-indigo-100 dark:border-[#263650]'
                   }`}
                 >
                   {btn.count}
@@ -644,7 +698,7 @@ export default function ScanHistoryView({
         {/* Date-Range Dropdown & History Search */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <div className="relative">
-            <Calendar className="w-3.5 h-3.5 text-slate-400 dark:text-[#A1AEC3] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Calendar className="w-3.5 h-3.5 text-[#4F46E5] dark:text-[#3982F6] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <select
               value={dateRange}
               onChange={(e) => {
@@ -652,7 +706,7 @@ export default function ScanHistoryView({
                 setCurrentPage(1);
               }}
               aria-label="Filter by date range"
-              className="w-full sm:w-auto h-9 pl-8.5 pr-8 rounded-xl border border-slate-200/90 dark:border-[#263650] bg-[#F8FAFF] dark:bg-[#101B30] text-xs font-semibold text-slate-700 dark:text-[#F1F5FC] hover:bg-white hover:border-indigo-200 dark:hover:border-[#3982F6]/60 focus:bg-white dark:focus:bg-[#101B30] focus:outline-hidden focus:ring-3 focus:ring-[#2563EB]/12 dark:focus:ring-[#6554F5]/25 focus:border-[#4F46E5] dark:focus:border-[#6554F5] appearance-none cursor-pointer transition-all duration-200"
+              className="w-full sm:w-auto h-9 pl-8.5 pr-8 rounded-xl border border-indigo-100/90 dark:border-[#263650] bg-[#F8FAFF] dark:bg-[#101B30] text-xs font-semibold text-slate-700 dark:text-[#F1F5FC] hover:bg-white hover:border-indigo-200 dark:hover:border-[#3982F6]/60 focus:bg-white dark:focus:bg-[#101B30] focus:outline-hidden focus:ring-2 focus:ring-[#4F46E5]/15 dark:focus:ring-[#6554F5]/25 focus:border-[#4F46E5] dark:focus:border-[#6554F5] appearance-none cursor-pointer transition-colors"
             >
               {DATE_RANGE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -663,7 +717,7 @@ export default function ScanHistoryView({
             <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-[#A1AEC3] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
 
-          <div className="relative w-full sm:w-60 xl:w-68 group">
+          <div className="relative w-full sm:w-60 xl:w-64 group">
             <Search className="w-3.5 h-3.5 text-slate-400 group-focus-within:text-[#4F46E5] dark:text-[#77869F] dark:group-focus-within:text-[#3982F6] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors duration-200" />
             <input
               type="text"
@@ -674,10 +728,11 @@ export default function ScanHistoryView({
               }}
               placeholder="Search in history..."
               aria-label="Search scan history"
-              className="w-full h-9 pl-8.5 pr-8 rounded-xl border border-slate-200/90 dark:border-[#263650] bg-[#F8FAFF] dark:bg-[#101B30] text-xs text-slate-900 dark:text-[#F1F5FC] placeholder-slate-400 dark:placeholder-[#77869F] hover:bg-white hover:border-indigo-200 dark:hover:border-[#3982F6]/60 focus:bg-white dark:focus:bg-[#101B30] focus:outline-hidden focus:ring-3 focus:ring-[#2563EB]/12 dark:focus:ring-[#6554F5]/25 focus:border-[#4F46E5] dark:focus:border-[#6554F5] transition-all duration-200"
+              className="w-full h-9 pl-8.5 pr-8 rounded-xl border border-indigo-100/90 dark:border-[#263650] bg-[#F8FAFF] dark:bg-[#101B30] text-xs text-slate-900 dark:text-[#F1F5FC] placeholder-slate-400 dark:placeholder-[#77869F] hover:bg-white hover:border-indigo-200 dark:hover:border-[#3982F6]/60 focus:bg-white dark:focus:bg-[#101B30] focus:outline-hidden focus:ring-2 focus:ring-[#4F46E5]/15 dark:focus:ring-[#6554F5]/25 focus:border-[#4F46E5] dark:focus:border-[#6554F5] transition-colors"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => {
                   setSearchQuery('');
                   setCurrentPage(1);
@@ -694,12 +749,13 @@ export default function ScanHistoryView({
 
       {/* Non-blocking error alert if backend fetch failed */}
       {fetchError && (
-        <div className="px-4 py-2.5 rounded-xl bg-red-50/90 dark:bg-[#2A1520] border border-red-200 dark:border-[#7F1D1D]/60 text-xs text-red-700 dark:text-[#F87171] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 py-2 rounded-xl bg-red-50/90 dark:bg-[#2A1520] border border-red-200 dark:border-[#7F1D1D]/60 text-xs text-red-700 dark:text-[#F87171] flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span className="truncate">{fetchError}</span>
           </div>
           <button
+            type="button"
             onClick={refreshBackendHistory}
             className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#17243B] border border-red-200 dark:border-[#263650] font-semibold hover:bg-red-50 dark:hover:bg-[#1D2D4A] transition cursor-pointer shrink-0 flex items-center gap-1"
           >
@@ -709,12 +765,12 @@ export default function ScanHistoryView({
         </div>
       )}
 
-      {/* 4. SCAN HISTORY DATA TABLE CARD */}
-      <div className="bg-white dark:bg-[#111C32] rounded-2xl border border-slate-200/90 dark:border-[#263650] shadow-[0_6px_24px_-8px_rgba(15,23,42,0.07)] dark:shadow-none flex-1 min-h-[220px] lg:min-h-0 flex flex-col overflow-hidden">
+      {/* 4. SCAN HISTORY TABLE / EMPTY STATE CARD */}
+      <div className="bg-white dark:bg-[#111C32] rounded-2xl border border-indigo-100/85 dark:border-[#263650] shadow-[0_4px_20px_-6px_rgba(37,99,235,0.07)] dark:shadow-none flex-1 min-h-[240px] lg:min-h-0 flex flex-col overflow-hidden">
         {loading && historyList.length === 0 ? (
           /* Loading State */
-          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-            <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-[#EFF6FF] to-[#F5F3FF] dark:bg-none dark:bg-[#17243B] border border-indigo-100 dark:border-[#263650] flex items-center justify-center mb-3 shadow-xs dark:shadow-none">
+          <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
+            <div className="w-11 h-11 rounded-2xl bg-linear-to-br from-[#EFF6FF] to-[#F5F3FF] dark:bg-none dark:bg-[#17243B] border border-indigo-100 dark:border-[#263650] flex items-center justify-center mb-3">
               <RefreshCw className="w-5 h-5 text-[#4F46E5] dark:text-[#6554F5] animate-spin" />
             </div>
             <div className="text-sm font-bold text-slate-800 dark:text-[#F1F5FC]">
@@ -725,42 +781,40 @@ export default function ScanHistoryView({
             </p>
           </div>
         ) : historyList.length === 0 ? (
-          /* True Zero-Records Premium Empty State */
-          <div className="relative flex-1 flex flex-col items-center justify-center px-6 py-6 sm:py-8 text-center overflow-hidden">
-            {/* Subtle blue & purple ambient background accents (light mode only) */}
+          /* True Zero-Records Compact Centered Empty State */
+          <div className="relative flex-1 flex flex-col items-center justify-center px-6 py-5 text-center overflow-hidden">
             <div className="absolute inset-0 pointer-events-none flex items-center justify-center dark:hidden">
-              <div className="w-64 h-64 rounded-full bg-linear-to-tr from-[#2563EB]/8 via-[#6366F1]/8 to-[#7C3AED]/10 blur-3xl" />
+              <div className="w-56 h-56 rounded-full bg-linear-to-tr from-[#2563EB]/7 via-[#4F46E5]/7 to-[#7C3AED]/9 blur-3xl" />
             </div>
 
             {/* Shield & History Illustration */}
-            <div className="relative z-10 mb-4 flex items-center justify-center">
-              <div className="w-24 h-24 rounded-full border border-dashed border-indigo-200/85 dark:border-[#263650] flex items-center justify-center bg-linear-to-b from-[#EFF6FF]/60 to-[#F5F3FF]/60 dark:bg-none dark:bg-[#0D172B]">
+            <div className="relative z-10 mb-3.5 flex items-center justify-center">
+              <div className="w-20 h-20 rounded-full border border-dashed border-indigo-200/85 dark:border-[#263650] flex items-center justify-center bg-linear-to-b from-[#EFF6FF]/65 to-[#F5F3FF]/65 dark:bg-none dark:bg-[#0D172B]">
                 <div className="relative">
-                  <div className="w-16 h-16 rounded-2xl bg-linear-to-br from-white via-[#F5F7FF] to-[#EEF2FF] dark:bg-none dark:bg-[#17243B] border border-indigo-100/90 dark:border-[#263650] shadow-[0_10px_24px_-8px_rgba(79,70,229,0.28)] dark:shadow-none flex items-center justify-center">
-                    <ShieldCheck className="w-8 h-8 text-[#4F46E5] dark:text-[#3982F6]" />
+                  <div className="w-13 h-13 rounded-2xl bg-white dark:bg-[#17243B] border border-indigo-100 dark:border-[#263650] shadow-sm shadow-indigo-500/15 dark:shadow-none flex items-center justify-center">
+                    <ShieldCheck className="w-6.5 h-6.5 text-[#4F46E5] dark:text-[#3982F6]" />
                   </div>
-                  <div className="w-7 h-7 rounded-xl bg-linear-to-tr from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] text-white flex items-center justify-center absolute -bottom-1.5 -right-1.5 shadow-md shadow-indigo-500/30 dark:shadow-none ring-2 ring-white dark:ring-[#111C32]">
-                    <History className="w-3.5 h-3.5" />
+                  <div className="w-6 h-6 rounded-lg bg-linear-to-tr from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] text-white flex items-center justify-center absolute -bottom-1.5 -right-1.5 shadow-sm ring-2 ring-white dark:ring-[#111C32]">
+                    <History className="w-3 h-3" />
                   </div>
                 </div>
               </div>
-              <span className="absolute -top-0.5 right-1 w-2 h-2 rounded-full bg-[#2563EB]/70 dark:bg-[#3982F6]/70" />
-              <span className="absolute bottom-1 -left-0.5 w-1.5 h-1.5 rounded-full bg-[#7C3AED]/70 dark:bg-[#6554F5]/70" />
             </div>
 
-            <div className="relative z-10 max-w-md space-y-1.5">
-              <h3 className="text-base sm:text-lg font-extrabold text-[#0F172A] dark:text-[#F1F5FC] tracking-tight">
+            <div className="relative z-10 max-w-md space-y-1">
+              <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F1F5FC] tracking-tight">
                 No Scan History Yet
               </h3>
-              <p className="text-xs sm:text-[13px] text-slate-500 dark:text-[#A1AEC3] leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-[#A1AEC3] leading-relaxed">
                 Your scan activity will appear here once you start analyzing URLs, messages, and suspicious content.
               </p>
             </div>
 
-            <div className="relative z-10 mt-5 flex flex-col items-center gap-2.5">
+            <div className="relative z-10 mt-4 flex flex-col items-center gap-2">
               <button
+                type="button"
                 onClick={() => onNavigateToScan && onNavigateToScan()}
-                className="group h-10 px-5 rounded-xl bg-linear-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] hover:from-[#1D4ED8] hover:via-[#4338CA] hover:to-[#6D28D9] text-xs font-bold text-white shadow-[0_8px_20px_-6px_rgba(79,70,229,0.48)] dark:shadow-none hover:shadow-[0_12px_24px_-6px_rgba(79,70,229,0.58)] dark:hover:shadow-none ring-1 ring-inset ring-white/25 dark:ring-white/15 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer inline-flex items-center gap-2"
+                className="group h-9.5 px-4.5 rounded-xl bg-linear-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] hover:from-[#1D4ED8] hover:to-[#6D28D9] text-xs font-semibold text-white shadow-sm shadow-indigo-500/25 dark:shadow-none hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer inline-flex items-center gap-2"
               >
                 <span>Start Your First Scan</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -768,8 +822,9 @@ export default function ScanHistoryView({
 
               {onLearnHowItWorks && (
                 <button
+                  type="button"
                   onClick={onLearnHowItWorks}
-                  className="text-[11.5px] font-semibold text-slate-500 dark:text-[#A1AEC3] hover:text-[#2563EB] dark:hover:text-[#3982F6] transition-colors cursor-pointer underline-offset-4 hover:underline"
+                  className="text-xs font-semibold text-slate-500 dark:text-[#A1AEC3] hover:text-[#4F46E5] dark:hover:text-[#3982F6] transition-colors cursor-pointer underline-offset-4 hover:underline"
                 >
                   Learn how scanning works
                 </button>
@@ -778,8 +833,8 @@ export default function ScanHistoryView({
           </div>
         ) : filteredList.length === 0 ? (
           /* Filtered Empty State */
-          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-            <div className="w-12 h-12 rounded-2xl bg-[#F8FAFF] dark:bg-[#17243B] border border-slate-200/80 dark:border-[#263650] text-slate-400 dark:text-[#A1AEC3] flex items-center justify-center mb-3 shadow-2xs dark:shadow-none">
+          <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
+            <div className="w-11 h-11 rounded-2xl bg-[#F8FAFF] dark:bg-[#17243B] border border-indigo-100 dark:border-[#263650] text-slate-400 dark:text-[#A1AEC3] flex items-center justify-center mb-3">
               <Search className="w-5 h-5" />
             </div>
             <h3 className="text-sm font-bold text-slate-800 dark:text-[#F1F5FC]">
@@ -790,31 +845,34 @@ export default function ScanHistoryView({
             </p>
             {hasActiveFilters && (
               <button
+                type="button"
                 onClick={handleResetFilters}
-                className="mt-4 h-8.5 px-3.5 rounded-xl border border-slate-200 dark:border-[#263650] bg-white dark:bg-[#17243B] hover:bg-[#EFF6FF]/80 hover:border-blue-200 dark:hover:bg-[#1D2D4A] text-xs font-semibold text-[#2563EB] dark:text-[#3982F6] transition cursor-pointer"
+                className="mt-3.5 h-8.5 px-3.5 rounded-xl border border-indigo-200/80 dark:border-[#263650] bg-white dark:bg-[#17243B] hover:bg-[#EEF2FF] dark:hover:bg-[#1D2D4A] text-xs font-semibold text-[#4F46E5] dark:text-[#93C5FD] transition cursor-pointer"
               >
                 Reset Filters
               </button>
             )}
           </div>
         ) : (
-          /* 5-Column Responsive Data Table */
-          <div className="flex-1 min-h-0 overflow-auto dashboard-scroll">
-            <table className="w-full min-w-[760px] text-left border-collapse">
-              <thead className="sticky top-0 z-10 bg-[#F8FAFF]/95 dark:bg-[#17243B] backdrop-blur-xs dark:backdrop-blur-none border-b border-slate-200/85 dark:border-[#263650]">
+          /* 6-Column Responsive Scan History Data Table */
+          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-auto dashboard-scroll">
+            <table className="w-full min-w-[680px] lg:min-w-full text-left border-collapse">
+              <thead className="sticky top-0 z-10 bg-[#F8FAFF]/95 dark:bg-[#17243B] backdrop-blur-xs dark:backdrop-blur-none border-b border-indigo-100/80 dark:border-[#263650]">
                 <tr className="text-[11px] font-bold text-slate-500 dark:text-[#A1AEC3] uppercase tracking-wider">
-                  <th scope="col" className="py-2.5 pl-5 pr-3 w-[40%]">Input / Type</th>
-                  <th scope="col" className="py-2.5 px-3 w-[16%]">Risk Score</th>
-                  <th scope="col" className="py-2.5 px-3 w-[14%]">Verdict</th>
-                  <th scope="col" className="py-2.5 px-3 w-[15%]">Date</th>
-                  <th scope="col" className="py-2.5 pl-3 pr-5 text-right w-[15%]">Actions</th>
+                  <th scope="col" className="py-2.5 pl-4 pr-2.5 whitespace-nowrap">Date &amp; Time</th>
+                  <th scope="col" className="py-2.5 px-2.5 whitespace-nowrap">Scan Type</th>
+                  <th scope="col" className="py-2.5 px-2.5 w-[32%] min-w-[160px]">Scanned Item</th>
+                  <th scope="col" className="py-2.5 px-2.5 whitespace-nowrap">Risk Level</th>
+                  <th scope="col" className="py-2.5 px-2.5 whitespace-nowrap">Verdict</th>
+                  <th scope="col" className="py-2.5 pl-2.5 pr-4 text-right whitespace-nowrap">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100/90 dark:divide-[#263650] text-sm">
+              <tbody className="divide-y divide-indigo-100/60 dark:divide-[#263650] text-xs">
                 {paginatedList.map((item) => {
                   const isDanger = item.verdict === 'Danger';
                   const isSuspicious = item.verdict === 'Suspicious';
-                  const TypeIcon = getTypeIcon(item.type);
+                  const typeMeta = getScanTypeMeta(item.type, item.content);
+                  const TypeIcon = typeMeta.icon;
 
                   const scoreBarColor = isDanger
                     ? 'bg-red-500 dark:bg-[#F87171]'
@@ -844,42 +902,56 @@ export default function ScanHistoryView({
                     ? 'bg-red-50 text-red-600 border-red-100 dark:bg-[#17243B] dark:text-[#F87171] dark:border-[#263650]'
                     : isSuspicious
                     ? 'bg-orange-50 text-orange-600 border-orange-100 dark:bg-[#17243B] dark:text-[#FB923C] dark:border-[#263650]'
-                    : 'bg-[#EFF6FF] text-[#2563EB] border-blue-100 dark:bg-[#17243B] dark:text-[#3982F6] dark:border-[#263650]';
+                    : 'bg-blue-50 text-[#2563EB] border-blue-100 dark:bg-[#17243B] dark:text-[#3982F6] dark:border-[#263650]';
 
                   return (
                     <tr
                       key={item.id}
-                      className="group transition-colors duration-150 hover:bg-[#F5F8FF]/90 dark:hover:bg-[#17243B]/70"
+                      className="group transition-colors duration-150 hover:bg-[#F6F8FF] dark:hover:bg-[#17243B]/70"
                     >
-                      {/* Column 1: Input / Type */}
-                      <td className="py-2.5 xl:py-3 pl-5 pr-3 max-w-0">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div
-                            className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105 ${typeIconBg}`}
+                      {/* Column 1: Date & Time */}
+                      <td className="py-2.5 pl-4 pr-2.5 whitespace-nowrap">
+                        <div className="text-xs font-semibold text-slate-700 dark:text-[#F1F5FC] tabular-nums">
+                          {item.formattedDate}
+                        </div>
+                        {item.formattedTime && (
+                          <div className="text-[11px] text-slate-400 dark:text-[#77869F] tabular-nums">
+                            {item.formattedTime}
+                          </div>
+                        )}
+                      </td>
+
+                      {/* Column 2: Scan Type */}
+                      <td className="py-2.5 px-2.5 whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2">
+                          <span
+                            className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${typeIconBg}`}
                           >
-                            <TypeIcon className="w-4 h-4" />
-                          </div>
-                          <div className="min-w-0">
-                            <div
-                              className="text-[13px] font-semibold text-slate-900 dark:text-[#F1F5FC] truncate font-mono"
-                              title={item.content}
-                            >
-                              {item.content}
-                            </div>
-                            <div className="text-[11px] text-slate-500 dark:text-[#77869F] font-medium truncate mt-0.5">
-                              {item.subType}
-                            </div>
-                          </div>
+                            <TypeIcon className="w-3.5 h-3.5" />
+                          </span>
+                          <span className="font-semibold text-slate-700 dark:text-[#F1F5FC]">
+                            {typeMeta.label}
+                          </span>
                         </div>
                       </td>
 
-                      {/* Column 2: Risk Score */}
-                      <td className="py-2.5 xl:py-3 px-3 whitespace-nowrap">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-16 h-1.5 rounded-full bg-slate-100 dark:bg-[#101B30] overflow-hidden shrink-0">
+                      {/* Column 3: Scanned Item */}
+                      <td className="py-2.5 px-2.5 max-w-0">
+                        <div
+                          className="text-xs font-medium text-slate-900 dark:text-[#F1F5FC] truncate font-mono"
+                          title={item.content}
+                        >
+                          {item.content}
+                        </div>
+                      </td>
+
+                      {/* Column 4: Risk Level */}
+                      <td className="py-2.5 px-2.5 whitespace-nowrap">
+                        <div className="flex items-center gap-2">
+                          <div className="w-14 h-1.5 rounded-full bg-slate-100 dark:bg-[#101B30] overflow-hidden shrink-0">
                             <div
                               className={`h-full rounded-full transition-all duration-300 ${scoreBarColor}`}
-                              style={{ width: `${Math.max(4, item.score)}%` }}
+                              style={{ width: `${Math.max(5, item.score)}%` }}
                             />
                           </div>
                           <span className={`text-xs font-bold tabular-nums ${scoreTextColor}`}>
@@ -888,41 +960,32 @@ export default function ScanHistoryView({
                         </div>
                       </td>
 
-                      {/* Column 3: Verdict */}
-                      <td className="py-2.5 xl:py-3 px-3 whitespace-nowrap">
+                      {/* Column 5: Verdict */}
+                      <td className="py-2.5 px-2.5 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold ${verdictBadgeStyle}`}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${verdictBadgeStyle}`}
                         >
                           <span className={`w-1.5 h-1.5 rounded-full ${verdictDotStyle}`} />
                           <span>{item.verdict}</span>
                         </span>
                       </td>
 
-                      {/* Column 4: Date */}
-                      <td className="py-2.5 xl:py-3 px-3 whitespace-nowrap">
-                        <div className="text-xs font-medium text-slate-700 dark:text-[#F1F5FC]">
-                          {item.formattedDate}
-                        </div>
-                        {item.formattedTime && (
-                          <div className="text-[11px] text-slate-400 dark:text-[#77869F]">
-                            {item.formattedTime}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* Column 5: Actions */}
-                      <td className="py-2.5 xl:py-3 pl-3 pr-5 whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1.5">
+                      {/* Column 6: Action */}
+                      <td className="py-2.5 pl-2.5 pr-4 whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1">
                           <button
+                            type="button"
                             onClick={() => setActiveReportModal(item)}
-                            className="h-8 px-3 rounded-lg border border-blue-200/80 dark:border-[#263650] bg-white dark:bg-[#17243B] hover:bg-[#EFF6FF] hover:border-blue-300 dark:hover:bg-[#1D2D4A] dark:hover:border-[#3982F6]/60 text-[11px] font-bold text-[#2563EB] dark:text-[#3982F6] transition-all duration-150 cursor-pointer shadow-2xs dark:shadow-none"
+                            className="h-7.5 px-2.5 rounded-lg border border-indigo-200/80 dark:border-[#263650] bg-white dark:bg-[#17243B] hover:bg-[#EEF2FF] hover:border-indigo-300 dark:hover:bg-[#1D2D4A] dark:hover:border-[#3982F6]/60 text-[11px] font-semibold text-[#4F46E5] dark:text-[#93C5FD] inline-flex items-center gap-1 transition-colors cursor-pointer"
                           >
-                            View Report
+                            <Eye className="w-3 h-3" />
+                            <span>View</span>
                           </button>
 
                           <button
+                            type="button"
                             onClick={() => handleCopySummary(item)}
-                            className="w-8 h-8 rounded-lg text-slate-400 dark:text-[#A1AEC3] hover:text-slate-700 dark:hover:text-[#F1F5FC] hover:bg-slate-100 dark:hover:bg-[#17243B] flex items-center justify-center transition cursor-pointer"
+                            className="w-7.5 h-7.5 rounded-lg text-slate-400 dark:text-[#A1AEC3] hover:text-slate-700 dark:hover:text-[#F1F5FC] hover:bg-slate-100 dark:hover:bg-[#17243B] flex items-center justify-center transition cursor-pointer"
                             title="Copy Summary"
                             aria-label="Copy report summary"
                           >
@@ -936,12 +999,14 @@ export default function ScanHistoryView({
                           {deleteConfirmId === item.id ? (
                             <div className="flex items-center gap-1 bg-red-50 dark:bg-[#2A1520] border border-red-200 dark:border-[#7F1D1D]/60 rounded-lg px-1.5 py-0.5">
                               <button
+                                type="button"
                                 onClick={() => handleDeleteRecord(item.id)}
                                 className="text-[10px] font-bold text-red-600 dark:text-[#F87171] hover:underline cursor-pointer px-1"
                               >
                                 Delete
                               </button>
                               <button
+                                type="button"
                                 onClick={() => setDeleteConfirmId(null)}
                                 className="text-[10px] font-semibold text-slate-500 dark:text-[#A1AEC3] hover:text-slate-700 cursor-pointer px-1"
                               >
@@ -950,8 +1015,9 @@ export default function ScanHistoryView({
                             </div>
                           ) : (
                             <button
+                              type="button"
                               onClick={() => setDeleteConfirmId(item.id)}
-                              className="w-8 h-8 rounded-lg text-slate-400 dark:text-[#A1AEC3] hover:text-red-600 dark:hover:text-[#F87171] hover:bg-red-50 dark:hover:bg-[#17243B] flex items-center justify-center transition cursor-pointer"
+                              className="w-7.5 h-7.5 rounded-lg text-slate-400 dark:text-[#A1AEC3] hover:text-red-600 dark:hover:text-[#F87171] hover:bg-red-50 dark:hover:bg-[#17243B] flex items-center justify-center transition cursor-pointer"
                               title="Delete Record"
                               aria-label="Delete scan record"
                             >
@@ -969,7 +1035,7 @@ export default function ScanHistoryView({
         )}
 
         {/* TABLE FOOTER & PAGINATION */}
-        <div className="px-4 sm:px-5 py-2.5 bg-[#F8FAFF]/90 dark:bg-[#17243B] border-t border-slate-200/80 dark:border-[#263650] flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-slate-500 dark:text-[#A1AEC3] font-medium shrink-0">
+        <div className="px-4 py-2.5 bg-[#F8FAFF]/90 dark:bg-[#17243B] border-t border-indigo-100/80 dark:border-[#263650] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-[#A1AEC3] font-medium shrink-0">
           <div>
             {filteredList.length === 0 ? (
               <span>Showing 0 results</span>
@@ -985,9 +1051,10 @@ export default function ScanHistoryView({
           {filteredList.length > 0 && (
             <div className="flex items-center gap-1.5">
               <button
+                type="button"
                 disabled={safeCurrentPage === 1}
                 onClick={() => setCurrentPage((p) => Math.max(Math.min(p, totalPages) - 1, 1))}
-                className="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-[#263650] bg-white dark:bg-[#111C32] hover:bg-slate-50 dark:hover:bg-[#1D2D4A] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1 text-slate-700 dark:text-[#F1F5FC] font-semibold transition"
+                className="h-8 px-2.5 rounded-lg border border-indigo-100 dark:border-[#263650] bg-white dark:bg-[#111C32] hover:bg-[#F5F7FF] dark:hover:bg-[#1D2D4A] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1 text-slate-700 dark:text-[#F1F5FC] font-semibold transition"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
                 <span>Previous</span>
@@ -1001,12 +1068,13 @@ export default function ScanHistoryView({
                 ) : (
                   <button
                     key={page}
+                    type="button"
                     onClick={() => setCurrentPage(page)}
                     aria-current={safeCurrentPage === page ? 'page' : undefined}
                     className={`w-8 h-8 rounded-lg font-bold transition cursor-pointer tabular-nums ${
                       safeCurrentPage === page
                         ? 'bg-linear-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] text-white shadow-xs dark:shadow-none'
-                        : 'bg-white dark:bg-[#111C32] border border-slate-200 dark:border-[#263650] text-slate-700 dark:text-[#F1F5FC] hover:bg-slate-50 dark:hover:bg-[#1D2D4A]'
+                        : 'bg-white dark:bg-[#111C32] border border-indigo-100 dark:border-[#263650] text-slate-700 dark:text-[#F1F5FC] hover:bg-[#F5F7FF] dark:hover:bg-[#1D2D4A]'
                     }`}
                   >
                     {page}
@@ -1015,9 +1083,10 @@ export default function ScanHistoryView({
               )}
 
               <button
+                type="button"
                 disabled={safeCurrentPage >= totalPages}
                 onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-                className="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-[#263650] bg-white dark:bg-[#111C32] hover:bg-slate-50 dark:hover:bg-[#1D2D4A] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1 text-slate-700 dark:text-[#F1F5FC] font-semibold transition"
+                className="h-8 px-2.5 rounded-lg border border-indigo-100 dark:border-[#263650] bg-white dark:bg-[#111C32] hover:bg-[#F5F7FF] dark:hover:bg-[#1D2D4A] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1 text-slate-700 dark:text-[#F1F5FC] font-semibold transition"
               >
                 <span>Next</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -1034,10 +1103,10 @@ export default function ScanHistoryView({
           onClick={() => setActiveReportModal(null)}
         >
           <div
-            className="bg-white dark:bg-[#111C32] rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 dark:border-[#263650] space-y-5 animate-tab-panel"
+            className="bg-white dark:bg-[#111C32] rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-indigo-100 dark:border-[#263650] space-y-5 animate-tab-panel"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#263650] pb-4">
+            <div className="flex items-center justify-between border-b border-indigo-100/80 dark:border-[#263650] pb-4">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-linear-to-tr from-[#2563EB] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] text-white flex items-center justify-center shrink-0">
                   <FileText className="w-5 h-5" />
@@ -1052,6 +1121,7 @@ export default function ScanHistoryView({
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setActiveReportModal(null)}
                 aria-label="Close report modal"
                 className="p-2 rounded-xl text-slate-400 dark:text-[#A1AEC3] hover:text-slate-600 dark:hover:text-[#F1F5FC] hover:bg-slate-100 dark:hover:bg-[#17243B] transition cursor-pointer"
@@ -1062,15 +1132,15 @@ export default function ScanHistoryView({
 
             <div className="space-y-1.5">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#77869F]">
-                Inspected Content ({activeReportModal.type})
+                Inspected Content ({activeReportModal.typeLabel})
               </span>
-              <div className="p-3 bg-[#F8FAFF] dark:bg-[#17243B] rounded-xl border border-slate-200 dark:border-[#263650] font-mono text-xs text-slate-800 dark:text-[#F1F5FC] break-all">
+              <div className="p-3 bg-[#F8FAFF] dark:bg-[#17243B] rounded-xl border border-indigo-100 dark:border-[#263650] font-mono text-xs text-slate-800 dark:text-[#F1F5FC] break-all">
                 {activeReportModal.content}
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3.5">
-              <div className="p-3.5 rounded-xl bg-[#F8FAFF] dark:bg-[#17243B] border border-slate-200/80 dark:border-[#263650]">
+              <div className="p-3.5 rounded-xl bg-[#F8FAFF] dark:bg-[#17243B] border border-indigo-100/80 dark:border-[#263650]">
                 <div className="text-[11px] text-slate-500 dark:text-[#A1AEC3] font-semibold">
                   Classification
                 </div>
@@ -1086,7 +1156,7 @@ export default function ScanHistoryView({
                   {activeReportModal.verdict}
                 </div>
               </div>
-              <div className="p-3.5 rounded-xl bg-[#F8FAFF] dark:bg-[#17243B] border border-slate-200/80 dark:border-[#263650]">
+              <div className="p-3.5 rounded-xl bg-[#F8FAFF] dark:bg-[#17243B] border border-indigo-100/80 dark:border-[#263650]">
                 <div className="text-[11px] text-slate-500 dark:text-[#A1AEC3] font-semibold">
                   Risk Score
                 </div>
@@ -1146,8 +1216,9 @@ export default function ScanHistoryView({
 
             <div className="flex items-center justify-end gap-2.5 pt-1">
               <button
+                type="button"
                 onClick={() => handleCopySummary(activeReportModal)}
-                className="h-9 px-4 rounded-xl border border-slate-200 dark:border-[#263650] dark:bg-[#17243B] text-xs font-bold text-slate-700 dark:text-[#F1F5FC] hover:bg-slate-50 dark:hover:bg-[#1D2D4A] transition cursor-pointer flex items-center gap-1.5"
+                className="h-9 px-4 rounded-xl border border-indigo-100 dark:border-[#263650] dark:bg-[#17243B] text-xs font-bold text-slate-700 dark:text-[#F1F5FC] hover:bg-slate-50 dark:hover:bg-[#1D2D4A] transition cursor-pointer flex items-center gap-1.5"
               >
                 {copiedId === activeReportModal.id ? (
                   <>
@@ -1162,8 +1233,9 @@ export default function ScanHistoryView({
                 )}
               </button>
               <button
+                type="button"
                 onClick={() => setActiveReportModal(null)}
-                className="h-9 px-5 rounded-xl bg-linear-to-r from-[#4F46E5] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] hover:from-[#4338CA] hover:to-[#6D28D9] text-white text-xs font-bold transition cursor-pointer"
+                className="h-9 px-5 rounded-xl bg-linear-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] hover:opacity-95 text-white text-xs font-bold transition cursor-pointer"
               >
                 Done
               </button>

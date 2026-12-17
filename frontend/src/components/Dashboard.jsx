@@ -62,6 +62,7 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
 
   const [selectedScan, setSelectedScan] = useState(() => scans.length > 0 ? scans[0] : null);
   const [loadingHistory, setLoadingHistory] = useState(false);
+  const [historyError, setHistoryError] = useState('');
   const [scanError, setScanError] = useState('');
   const { isDark: darkMode, toggleTheme: handleToggleTheme, setTheme } = useTheme();
 
@@ -101,42 +102,73 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
     }
   }, [scans, userScanStorageKey]);
 
+  const mapHistoryItems = React.useCallback((items) => {
+    return items.map(item => {
+      const score = Math.round(item.risk_score || 0);
+      const verdict = item.verdict || (score >= 70 ? 'High Risk' : score >= 35 ? 'Suspicious' : 'Safe');
+      return {
+        id: String(item.id),
+        content: item.input_content || item.content || 'Scanned Content',
+        type: (item.scan_type || 'url').toUpperCase(),
+        timestamp: item.created_at ? new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recently',
+        rawDate: item.created_at || '',
+        date: item.created_at ? item.created_at.replace('T', ' ').substring(0, 16) : new Date().toISOString().substring(0, 16),
+        score,
+        verdict,
+        scamCategory: item.scam_category || '',
+        badgeClass: (verdict === 'SCAM' || verdict === 'High Risk' || score >= 70)
+          ? 'bg-red-50 text-red-700 border-red-200'
+          : (verdict === 'SUSPICIOUS' || verdict === 'Suspicious' || score >= 35)
+          ? 'bg-amber-50 text-amber-700 border-amber-200'
+          : 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        iconBg: (score >= 70) ? 'bg-red-100 text-red-600' : (score >= 35) ? 'bg-amber-100 text-amber-600' : 'bg-emerald-100 text-emerald-600',
+        indicators: Array.isArray(item.indicators) && item.indicators.length > 0
+          ? item.indicators
+          : [item.summary || `${item.scam_category || 'Scam'} analysis recorded`],
+        explanation: item.explanation || item.summary || '',
+        saferSteps: Array.isArray(item.recommendations) && item.recommendations.length > 0
+          ? item.recommendations
+          : [],
+        recommendation: (Array.isArray(item.recommendations) && item.recommendations[0]) || 'View scan record for complete threat intelligence breakdown.'
+      };
+    });
+  }, []);
+
+  const refreshUserHistory = React.useCallback(async () => {
+    if (!user) return { ok: false, error: '' };
+    setLoadingHistory(true);
+    setHistoryError('');
+    try {
+      const res = await getScanHistory();
+      if (res && res.data && Array.isArray(res.data)) {
+        const mapped = mapHistoryItems(res.data);
+        setScans(prev => {
+          const combined = [...mapped, ...prev];
+          const unique = Array.from(new Map(combined.map(s => [s.id, s])).values());
+          return unique;
+        });
+      }
+      return { ok: true, error: '' };
+    } catch (err) {
+      const msg = err?.friendlyMessage || 'Unable to sync latest scan history from backend.';
+      setHistoryError(msg);
+      return { ok: false, error: msg };
+    } finally {
+      setLoadingHistory(false);
+    }
+  }, [user, mapHistoryItems]);
+
   // Fetch real authenticated user scan history from backend
   React.useEffect(() => {
     let isMounted = true;
     async function fetchUserHistory() {
       if (!user) return;
+      setLoadingHistory(true);
+      setHistoryError('');
       try {
         const res = await getScanHistory();
         if (isMounted && res && res.data && Array.isArray(res.data)) {
-          const mapped = res.data.map(item => {
-            const score = Math.round(item.risk_score || 0);
-            const verdict = item.verdict || (score >= 70 ? 'High Risk' : score >= 35 ? 'Suspicious' : 'Safe');
-            return {
-              id: String(item.id),
-              content: item.input_content || item.content || 'Scanned Content',
-              type: (item.scan_type || 'url').toUpperCase(),
-              timestamp: item.created_at ? new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recently',
-              date: item.created_at ? item.created_at.replace('T', ' ').substring(0, 16) : new Date().toISOString().substring(0, 16),
-              score,
-              verdict,
-              badgeClass: (verdict === 'SCAM' || verdict === 'High Risk' || score >= 70) 
-                ? 'bg-red-50 text-red-700 border-red-200' 
-                : (verdict === 'SUSPICIOUS' || verdict === 'Suspicious' || score >= 35) 
-                ? 'bg-amber-50 text-amber-700 border-amber-200' 
-                : 'bg-emerald-50 text-emerald-700 border-emerald-200',
-              iconBg: (score >= 70) ? 'bg-red-100 text-red-600' : (score >= 35) ? 'bg-amber-100 text-amber-600' : 'bg-emerald-100 text-emerald-600',
-              indicators: Array.isArray(item.indicators) && item.indicators.length > 0
-                ? item.indicators
-                : [item.summary || `${item.scam_category || 'Scam'} analysis recorded`],
-              explanation: item.explanation || item.summary || '',
-              saferSteps: Array.isArray(item.recommendations) && item.recommendations.length > 0
-                ? item.recommendations
-                : [],
-              recommendation: (Array.isArray(item.recommendations) && item.recommendations[0]) || 'View scan record for complete threat intelligence breakdown.'
-            };
-          });
-
+          const mapped = mapHistoryItems(res.data);
           setScans(prev => {
             const combined = [...mapped, ...prev];
             const unique = Array.from(new Map(combined.map(s => [s.id, s])).values());
@@ -147,12 +179,16 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
           });
         }
       } catch (err) {
-        // Backend not running or 401: gracefully fallback to persisted user data
+        if (isMounted && err?.response?.status !== 401) {
+          setHistoryError(err?.friendlyMessage || '');
+        }
+      } finally {
+        if (isMounted) setLoadingHistory(false);
       }
     }
     fetchUserHistory();
     return () => { isMounted = false; };
-  }, [user?.uid]);
+  }, [user?.uid, mapHistoryItems]);
 
   const handleToggleDarkMode = (val) => {
     if (val !== undefined) {
@@ -167,6 +203,7 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [initialThreatId, setInitialThreatId] = useState(null);
+  const [openHistoryScanId, setOpenHistoryScanId] = useState(null);
   const notificationsRef = React.useRef(null);
   const profileRef = React.useRef(null);
 
@@ -335,6 +372,7 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
           content: activeType === 'Phone' || activeType === 'Phone Number' ? formattedPhone : textToScan,
           type: activeType.toUpperCase(),
           timestamp: 'Just now',
+          rawDate: new Date().toISOString(),
           date: new Date().toISOString().replace('T', ' ').substring(0, 16),
           score,
           verdict,
@@ -581,14 +619,14 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
       <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full overflow-hidden">
         
         {/* 2. TOP NAVIGATION BAR (Compact, aligned, production-ready) */}
-        <header className={`h-14 shrink-0 px-4 sm:px-6 border-b ${darkMode ? 'bg-[#0B1224] border-[#263650]' : 'bg-white/92 backdrop-blur-md border-slate-200/85 shadow-[0_1px_4px_0_rgba(15,23,42,0.03)]'} flex items-center justify-between gap-3 sticky top-0 z-20`}>
+        <header className={`h-14 shrink-0 px-4 sm:px-5 lg:px-6 border-b ${darkMode ? 'bg-[#0B1224] border-[#263650]' : 'bg-white/95 backdrop-blur-md border-indigo-100/80 shadow-[0_1px_4px_0_rgba(37,99,235,0.03)]'} flex items-center justify-between gap-3 sticky top-0 z-20`}>
           
           <div className="flex items-center gap-2.5 flex-1 max-w-md min-w-0">
             {/* Mobile menu trigger */}
             <button
               onClick={() => setMobileSidebarOpen(true)}
               aria-label="Open Navigation"
-              className="lg:hidden w-9 h-9 rounded-xl border border-slate-200/90 dark:border-[#263650] bg-[#F8FAFF] dark:bg-[#17243B] text-slate-600 dark:text-[#A1AEC3] hover:bg-blue-50 dark:hover:bg-[#1D2D4A] hover:border-blue-200 dark:hover:text-[#F1F5FC] flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0"
+              className="lg:hidden w-9 h-9 rounded-xl border border-indigo-100/90 dark:border-[#263650] bg-[#F5F7FF] dark:bg-[#17243B] text-slate-600 dark:text-[#A1AEC3] hover:bg-indigo-50 dark:hover:bg-[#1D2D4A] hover:border-indigo-200 dark:hover:text-[#F1F5FC] flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0"
               title="Open Navigation"
             >
               <Menu className="w-4 h-4" />
@@ -603,13 +641,13 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search scans, URLs, messages..."
                 aria-label="Global scan search"
-                className="w-full h-9.5 pl-9.5 pr-8 rounded-xl text-xs sm:text-[13px] border border-slate-200/90 dark:border-[#263650] bg-[#F8FAFF]/90 dark:bg-[#101B30] text-[#0F172A] dark:text-[#F1F5FC] placeholder-slate-400 dark:placeholder-[#77869F] shadow-[inset_0_1px_2px_rgba(15,23,42,0.02)] dark:shadow-none hover:border-indigo-200/90 hover:bg-white dark:hover:border-[#3982F6]/60 focus:bg-white dark:focus:bg-[#101B30] focus:outline-hidden focus:ring-4 focus:ring-[#2563EB]/10 focus:border-[#4F46E5] dark:focus:ring-[#6554F5]/20 dark:focus:border-[#6554F5] transition-all duration-200"
+                className="w-full h-9 pl-9 pr-8 rounded-xl text-[13px] border border-indigo-100/90 dark:border-[#263650] bg-[#F6F8FF] dark:bg-[#101B30] text-[#0F172A] dark:text-[#F1F5FC] placeholder-slate-400 dark:placeholder-[#77869F] hover:border-indigo-200 hover:bg-white dark:hover:border-[#3982F6]/60 focus:bg-white dark:focus:bg-[#101B30] focus:outline-hidden focus:ring-3 focus:ring-[#4F46E5]/12 focus:border-[#4F46E5] dark:focus:ring-[#6554F5]/20 dark:focus:border-[#6554F5] transition-all duration-200"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
                   aria-label="Clear search"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 dark:text-[#77869F] hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-[#17243B] dark:hover:text-[#F1F5FC] transition cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 dark:text-[#77869F] hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-[#17243B] dark:hover:text-[#F1F5FC] transition cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -624,10 +662,10 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
             <button
               onClick={() => handleToggleDarkMode()}
               aria-label="Toggle Theme"
-              className={`w-9.5 h-9.5 rounded-xl border flex items-center justify-center transition-all duration-200 cursor-pointer shadow-2xs dark:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 dark:focus-visible:ring-[#6554F5]/50 active:scale-95 ${
+              className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]/35 dark:focus-visible:ring-[#6554F5]/50 active:scale-95 ${
                 darkMode
                   ? 'border-[#263650] bg-[#17243B] text-amber-400 hover:bg-[#1D2D4A] hover:border-[#3982F6]/60'
-                  : 'border-slate-200/90 bg-white text-slate-600 hover:bg-[#EFF6FF] hover:border-blue-200 hover:text-[#2563EB]'
+                  : 'border-indigo-100/90 bg-white text-slate-600 hover:bg-[#F5F7FF] hover:border-indigo-200 hover:text-[#4F46E5]'
               }`}
               title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
@@ -640,7 +678,7 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
                 onClick={() => { setNotificationsOpen(!notificationsOpen); setProfileOpen(false); }}
                 aria-label="Notifications"
                 aria-expanded={notificationsOpen}
-                className="w-9.5 h-9.5 rounded-xl border border-slate-200/90 dark:border-[#263650] bg-white dark:bg-[#17243B] text-slate-600 dark:text-[#A1AEC3] hover:bg-[#EFF6FF] dark:hover:bg-[#1D2D4A] hover:border-blue-200 dark:hover:border-[#3982F6]/60 hover:text-[#2563EB] dark:hover:text-[#F1F5FC] flex items-center justify-center transition-all duration-200 relative cursor-pointer shadow-2xs dark:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 dark:focus-visible:ring-[#6554F5]/50 active:scale-95"
+                className="w-9 h-9 rounded-xl border border-indigo-100/90 dark:border-[#263650] bg-white dark:bg-[#17243B] text-slate-600 dark:text-[#A1AEC3] hover:bg-[#F5F7FF] dark:hover:bg-[#1D2D4A] hover:border-indigo-200 dark:hover:border-[#3982F6]/60 hover:text-[#4F46E5] dark:hover:text-[#F1F5FC] flex items-center justify-center transition-all duration-200 relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]/35 dark:focus-visible:ring-[#6554F5]/50 active:scale-95"
               >
                 <Bell className="w-4 h-4" />
                 {recentAlerts.length > 0 && (
@@ -672,6 +710,7 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
                           key={alert.id}
                           onClick={() => {
                             setSelectedScan(alert);
+                            setOpenHistoryScanId(alert.id);
                             setActiveTab('scan-history');
                             setNotificationsOpen(false);
                           }}
@@ -695,7 +734,7 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
               <button
                 onClick={() => { setProfileOpen(!profileOpen); setNotificationsOpen(false); }}
                 aria-expanded={profileOpen}
-                className="h-9.5 flex items-center gap-2.5 pl-1.5 pr-2.5 rounded-xl border border-slate-200/90 dark:border-[#263650] bg-white dark:bg-[#17243B] hover:bg-[#EFF6FF]/75 dark:hover:bg-[#1D2D4A] hover:border-blue-200 dark:hover:border-[#3982F6]/60 transition-all duration-200 cursor-pointer shadow-2xs dark:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 dark:focus-visible:ring-[#6554F5]/50"
+                className="h-9 flex items-center gap-2 pl-1.5 pr-2.5 rounded-xl border border-indigo-100/90 dark:border-[#263650] bg-white dark:bg-[#17243B] hover:bg-[#F5F7FF] dark:hover:bg-[#1D2D4A] hover:border-indigo-200 dark:hover:border-[#3982F6]/60 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]/35 dark:focus-visible:ring-[#6554F5]/50"
               >
                 <div className="w-6.5 h-6.5 rounded-lg bg-linear-to-tr from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] text-white font-bold text-[11px] flex items-center justify-center overflow-hidden shrink-0 ring-1 ring-indigo-100 dark:ring-[#263650] shadow-2xs dark:shadow-none">
                   {user?.photoURL ? (
@@ -772,9 +811,9 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
           activeTab === 'threat-intel'
             ? 'p-4 sm:p-5 lg:p-6 xl:p-7 overflow-y-auto overflow-x-hidden bg-[#F8FAFF] dark:bg-[#080F1F]'
             : activeTab === 'analytics'
-            ? 'p-3.5 sm:p-4 xl:p-5 analytics-main-pane bg-linear-to-br from-[#F8FAFF] via-[#F4F6FF] to-[#F5F3FF]/65 dark:bg-none dark:bg-[#080F1F]'
+            ? 'px-4 py-3 sm:px-5 sm:py-3.5 lg:px-6 lg:py-4 analytics-main-pane bg-linear-to-br from-[#F8FAFF] via-[#F4F5FF] to-[#F5F3FF]/80 dark:bg-none dark:bg-[#080F1F]'
             : activeTab === 'scan-history'
-            ? 'p-3.5 sm:p-4 lg:px-6 lg:py-4 xl:px-7 xl:py-5 scan-history-main-pane bg-linear-to-br from-[#F8FAFF] via-[#F6F8FF] to-[#F5F3FF]/65 dark:bg-none dark:bg-[#080F1F]'
+            ? 'px-4 py-3 sm:px-5 sm:py-3.5 lg:px-6 lg:py-4 scan-history-main-pane bg-linear-to-br from-[#F8FAFF] via-[#F6F8FF] to-[#F5F3FF]/75 dark:bg-none dark:bg-[#080F1F]'
             : activeTab === 'settings'
             ? 'px-4 py-2.5 sm:px-5 sm:py-3 2xl:px-6 2xl:py-4 overflow-y-auto overflow-x-hidden bg-[#F8FAFF] dark:bg-[#080F1F]'
             : activeTab === 'home'
@@ -815,6 +854,8 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
               <ScanHistory 
                 scans={scans}
                 globalSearchQuery={searchQuery}
+                openScanId={openHistoryScanId}
+                onConsumeOpenScanId={() => setOpenHistoryScanId(null)}
                 onNavigateToScan={() => setActiveTab('scan')}
                 onDeleteScan={handleDeleteScan}
                 onLearnHowItWorks={onLearnHowItWorks}
@@ -826,7 +867,16 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
               <AnalyticsDashboard
                 scans={scans}
                 searchQuery={searchQuery}
+                loading={loadingHistory}
+                error={historyError}
+                onRefresh={refreshUserHistory}
                 onNavigateToScan={() => setActiveTab('scan')}
+                onViewHistory={() => setActiveTab('scan-history')}
+                onInspectScan={(scan) => {
+                  setSelectedScan(scan);
+                  setOpenHistoryScanId(scan.id);
+                  setActiveTab('scan-history');
+                }}
               />
             )}
 
