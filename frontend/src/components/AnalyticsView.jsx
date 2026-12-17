@@ -24,7 +24,7 @@ import {
   X,
   Copy,
   Check,
-  AlertCircle
+  TrendingUp
 } from 'lucide-react';
 import { getAnalyticsSummary } from '../services/api';
 
@@ -41,31 +41,31 @@ const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
 const CATEGORY_CONFIG = [
   {
     key: 'Phishing',
-    color: '#2563EB',
-    darkColor: '#3982F6',
-    dotClass: 'bg-[#2563EB] dark:bg-[#3982F6]',
-    badgeClass: 'bg-blue-50 text-blue-700 border-blue-200/80 dark:bg-[#17243B] dark:text-[#60A5FA] dark:border-[#263650]'
+    color: '#3867F0',
+    darkColor: '#60A5FA',
+    dotClass: 'bg-[#3867F0] dark:bg-[#60A5FA]',
+    badgeClass: 'bg-[#3867F0]/10 text-[#2952CC] border-[#3867F0]/25 dark:bg-[#17243B] dark:text-[#60A5FA] dark:border-[#3867F0]/40'
   },
   {
     key: 'OTP Fraud',
-    color: '#7C3AED',
-    darkColor: '#8B5CF6',
-    dotClass: 'bg-[#7C3AED] dark:bg-[#8B5CF6]',
-    badgeClass: 'bg-purple-50 text-purple-700 border-purple-200/80 dark:bg-[#1D1B3A] dark:text-[#A78BFA] dark:border-[#6554F5]/40'
+    color: '#7138E8',
+    darkColor: '#A78BFA',
+    dotClass: 'bg-[#7138E8] dark:bg-[#A78BFA]',
+    badgeClass: 'bg-[#7138E8]/10 text-[#5B26CC] border-[#7138E8]/25 dark:bg-[#1D1B3A] dark:text-[#A78BFA] dark:border-[#7138E8]/40'
   },
   {
     key: 'Investment Scams',
-    color: '#F59E0B',
+    color: '#F2A629',
     darkColor: '#FBBF24',
-    dotClass: 'bg-[#F59E0B] dark:bg-[#FBBF24]',
-    badgeClass: 'bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-[#271E14] dark:text-[#FBBF24] dark:border-[#78350F]/60'
+    dotClass: 'bg-[#F2A629] dark:bg-[#FBBF24]',
+    badgeClass: 'bg-[#F2A629]/12 text-[#B47009] border-[#F2A629]/30 dark:bg-[#271E14] dark:text-[#FBBF24] dark:border-[#F2A629]/40'
   },
   {
     key: 'Malware',
-    color: '#EF4444',
-    darkColor: '#F87171',
-    dotClass: 'bg-[#EF4444] dark:bg-[#F87171]',
-    badgeClass: 'bg-red-50 text-red-700 border-red-200/80 dark:bg-[#2A1520] dark:text-[#F87171] dark:border-[#7F1D1D]/60'
+    color: '#E5485D',
+    darkColor: '#FB7185',
+    dotClass: 'bg-[#E5485D] dark:bg-[#FB7185]',
+    badgeClass: 'bg-[#E5485D]/10 text-[#B92238] border-[#E5485D]/25 dark:bg-[#2A1520] dark:text-[#FB7185] dark:border-[#E5485D]/40'
   }
 ];
 
@@ -108,10 +108,10 @@ function getNormalizedVerdictMeta(scan) {
       riskLabel: 'High',
       score,
       badgeClass:
-        'bg-red-50 text-red-700 border-red-200/90 dark:bg-[#2A1520] dark:text-[#F87171] dark:border-[#7F1D1D]/60',
-      dotClass: 'bg-red-500 dark:bg-[#F87171]',
-      riskTextClass: 'text-red-600 dark:text-[#F87171]',
-      barColor: '#EF4444'
+        'bg-[#E5485D]/10 text-[#B92238] border-[#E5485D]/30 dark:bg-[#2A1520] dark:text-[#FB7185] dark:border-[#E5485D]/45',
+      dotClass: 'bg-[#E5485D] dark:bg-[#FB7185]',
+      riskTextClass: 'text-[#C82840] dark:text-[#FB7185]',
+      barColor: '#E5485D'
     };
   }
   if (isSuspiciousScan(scan)) {
@@ -120,10 +120,10 @@ function getNormalizedVerdictMeta(scan) {
       riskLabel: 'Medium',
       score,
       badgeClass:
-        'bg-amber-50 text-amber-700 border-amber-200/90 dark:bg-[#271E14] dark:text-[#FBBF24] dark:border-[#78350F]/60',
-      dotClass: 'bg-amber-500 dark:bg-[#FBBF24]',
-      riskTextClass: 'text-amber-600 dark:text-[#FBBF24]',
-      barColor: '#F59E0B'
+        'bg-[#F2A629]/12 text-[#B47009] border-[#F2A629]/30 dark:bg-[#271E14] dark:text-[#FBBF24] dark:border-[#F2A629]/45',
+      dotClass: 'bg-[#F2A629] dark:bg-[#FBBF24]',
+      riskTextClass: 'text-[#B47009] dark:text-[#FBBF24]',
+      barColor: '#F2A629'
     };
   }
   return {
@@ -131,10 +131,10 @@ function getNormalizedVerdictMeta(scan) {
     riskLabel: 'Low',
     score,
     badgeClass:
-      'bg-emerald-50 text-emerald-700 border-emerald-200/90 dark:bg-[#0F2622] dark:text-[#34D399] dark:border-[#065F46]/60',
-    dotClass: 'bg-emerald-500 dark:bg-[#34D399]',
-    riskTextClass: 'text-emerald-600 dark:text-[#34D399]',
-    barColor: '#10B981'
+      'bg-[#16A77A]/10 text-[#0F7E5C] border-[#16A77A]/30 dark:bg-[#0F2622] dark:text-[#34D399] dark:border-[#16A77A]/45',
+    dotClass: 'bg-[#16A77A] dark:bg-[#34D399]',
+    riskTextClass: 'text-[#0F7E5C] dark:text-[#34D399]',
+    barColor: '#16A77A'
   };
 }
 
@@ -232,30 +232,7 @@ export default function AnalyticsView({
 
   // Measure trend chart container for crisp, undistorted 1:1 SVG rendering
   const chartContainerRef = useRef(null);
-  const [chartSize, setChartSize] = useState({ width: 520, height: 180 });
-
-  const hasTrendChart = !(loading && scans.length === 0) && filteredScans.length > 0;
-
-  useEffect(() => {
-    const el = chartContainerRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.width > 0 && rect.height > 0) {
-      const w = Math.max(240, Math.floor(rect.width));
-      const h = Math.max(120, Math.floor(rect.height));
-      setChartSize((prev) => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
-    }
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const w = Math.max(240, Math.floor(entry.contentRect.width));
-        const h = Math.max(120, Math.floor(entry.contentRect.height));
-        setChartSize((prev) => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
-      }
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [hasTrendChart]);
+  const [chartSize, setChartSize] = useState({ width: 520, height: 140 });
 
   const fetchAnalytics = useCallback(async () => {
     try {
@@ -330,6 +307,29 @@ export default function AnalyticsView({
 
     return { filteredScans: current, priorScans: prior };
   }, [scans, dateRange, searchQuery, referenceTimeMs]);
+
+  const hasTrendChart = !(loading && scans.length === 0) && filteredScans.length > 0;
+
+  useEffect(() => {
+    const el = chartContainerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      const w = Math.max(240, Math.floor(rect.width));
+      const h = Math.max(105, Math.floor(rect.height));
+      setChartSize((prev) => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
+    }
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const w = Math.max(240, Math.floor(entry.contentRect.width));
+        const h = Math.max(105, Math.floor(entry.contentRect.height));
+        setChartSize((prev) => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasTrendChart]);
 
   // Real KPI Metrics
   const totalScans = filteredScans.length;
@@ -499,36 +499,36 @@ export default function AnalyticsView({
         label: 'URL & Domain',
         count: counts.url,
         pct: pct(counts.url),
-        barClass: 'bg-linear-to-r from-[#2563EB] to-[#3B82F6] dark:from-[#3982F6] dark:to-[#60A5FA]',
-        iconBg: 'bg-blue-50 text-[#2563EB] border-blue-100 dark:bg-[#17243B] dark:text-[#3982F6] dark:border-[#263650]',
-        trackBg: 'bg-blue-50/90 dark:bg-[#101B30]',
+        barClass: 'bg-linear-to-r from-[#3867F0] to-[#60A5FA] dark:from-[#3867F0] dark:to-[#60A5FA]',
+        iconBg: 'bg-[#3867F0]/10 text-[#3867F0] border-[#3867F0]/25 dark:bg-[#17243B] dark:text-[#60A5FA] dark:border-[#3867F0]/40',
+        trackBg: 'bg-[#3867F0]/10 dark:bg-[#101B30]',
         icon: ExternalLink
       },
       {
         label: 'Message & Email',
         count: counts.message,
         pct: pct(counts.message),
-        barClass: 'bg-linear-to-r from-[#4F46E5] to-[#7C3AED] dark:from-[#6554F5] dark:to-[#8B5CF6]',
-        iconBg: 'bg-indigo-50 text-[#4F46E5] border-indigo-100 dark:bg-[#17243B] dark:text-[#818CF8] dark:border-[#263650]',
-        trackBg: 'bg-indigo-50/90 dark:bg-[#101B30]',
+        barClass: 'bg-linear-to-r from-[#5452EC] to-[#7138E8] dark:from-[#6554F5] dark:to-[#A78BFA]',
+        iconBg: 'bg-[#5452EC]/10 text-[#5452EC] border-[#5452EC]/25 dark:bg-[#17243B] dark:text-[#818CF8] dark:border-[#5452EC]/40',
+        trackBg: 'bg-[#5452EC]/10 dark:bg-[#101B30]',
         icon: MessageSquare
       },
       {
         label: 'QR Code',
         count: counts.qr,
         pct: pct(counts.qr),
-        barClass: 'bg-linear-to-r from-[#7C3AED] to-[#9333EA] dark:from-[#7C3AED] dark:to-[#A855F7]',
-        iconBg: 'bg-purple-50 text-[#7C3AED] border-purple-100 dark:bg-[#17243B] dark:text-[#A78BFA] dark:border-[#263650]',
-        trackBg: 'bg-purple-50/90 dark:bg-[#101B30]',
+        barClass: 'bg-linear-to-r from-[#7138E8] to-[#A855F7] dark:from-[#7138E8] dark:to-[#C084FC]',
+        iconBg: 'bg-[#7138E8]/10 text-[#7138E8] border-[#7138E8]/25 dark:bg-[#1D1B3A] dark:text-[#A78BFA] dark:border-[#7138E8]/40',
+        trackBg: 'bg-[#7138E8]/10 dark:bg-[#101B30]',
         icon: QrCode
       },
       {
         label: 'Phone & Media',
         count: counts.phone,
         pct: pct(counts.phone),
-        barClass: 'bg-linear-to-r from-indigo-500 to-blue-500 dark:from-[#3982F6] dark:to-[#6554F5]',
-        iconBg: 'bg-slate-50 text-slate-700 border-slate-200 dark:bg-[#17243B] dark:text-[#A1AEC3] dark:border-[#263650]',
-        trackBg: 'bg-slate-100/90 dark:bg-[#101B30]',
+        barClass: 'bg-linear-to-r from-[#16A77A] to-[#34D399] dark:from-[#16A77A] dark:to-[#34D399]',
+        iconBg: 'bg-[#16A77A]/10 text-[#16A77A] border-[#16A77A]/25 dark:bg-[#0F2622] dark:text-[#34D399] dark:border-[#16A77A]/40',
+        trackBg: 'bg-[#16A77A]/10 dark:bg-[#101B30]',
         icon: Phone
       }
     ];
@@ -603,81 +603,84 @@ export default function AnalyticsView({
       label: 'Total Scans',
       value: totalScans.toLocaleString(),
       tooltip: 'Total URL, message, email, phone, and QR scans analyzed in the selected date range.',
-      indicator: hasPriorComparison
+      trendBadge: hasPriorComparison
         ? computeDeltaText(totalScans, priorScans.length)
         : totalScans > 0
         ? dateRange
-        : 'No scans in period',
-      indicatorTone: 'neutral',
+        : null,
+      emptyHint: 'No scans in period',
       icon: BarChart3,
-      topBar: 'bg-[#2563EB] dark:bg-[#3982F6]',
+      cardBg: 'bg-linear-to-br from-white via-[#F6F9FF] to-[#EBF2FF] dark:bg-none dark:bg-[#111C32]',
+      cardBorder: 'border-[#3867F0]/25 hover:border-[#3867F0]/55 dark:border-[#263650] dark:hover:border-[#3867F0]/65',
+      topBar: 'bg-linear-to-r from-[#3867F0] via-[#5452EC] to-[#7138E8]',
       iconBox:
-        'bg-blue-50 text-[#2563EB] border border-blue-100 dark:bg-[#17243B] dark:text-[#3982F6] dark:border-[#263650]',
+        'bg-[#3867F0]/12 text-[#3867F0] border border-[#3867F0]/25 shadow-[0_4px_12px_-3px_rgba(56,103,240,0.24)] dark:bg-[#3867F0]/20 dark:text-[#60A5FA] dark:border-[#3867F0]/40 dark:shadow-none',
       pillClass:
-        'bg-blue-50/80 text-[#1D4ED8] border-blue-200/70 dark:bg-[#17243B] dark:text-[#93C5FD] dark:border-[#263650]',
-      mutedPillClass:
-        'bg-slate-50 text-slate-500 border-slate-200/80 dark:bg-[#17243B] dark:text-[#77869F] dark:border-[#263650]',
-      hoverBorder: 'hover:border-blue-300/80 dark:hover:border-[#3982F6]/60'
+        'bg-[#3867F0]/10 text-[#2952CC] border-[#3867F0]/25 dark:bg-[#17243B] dark:text-[#93C5FD] dark:border-[#3867F0]/40',
+      hoverShadow: 'hover:shadow-[0_10px_24px_-8px_rgba(56,103,240,0.2)]'
     },
     {
       key: 'threats',
       label: 'Threats Detected',
       value: threatsDetected.toLocaleString(),
       tooltip: 'Scans classified as Dangerous / High Risk (risk score ≥ 70 or confirmed scam indicators).',
-      indicator: hasPriorComparison
+      trendBadge: hasPriorComparison
         ? computeDeltaText(threatsDetected, priorThreats)
         : totalScans > 0
         ? `${threatRate}% of scans`
-        : 'No threats recorded',
+        : null,
+      emptyHint: 'No threats detected',
       icon: ShieldAlert,
-      topBar: 'bg-[#EF4444] dark:bg-[#F87171]',
+      cardBg: 'bg-linear-to-br from-white via-[#FFF9FA] to-[#FFECEF] dark:bg-none dark:bg-[#111C32]',
+      cardBorder: 'border-[#E5485D]/25 hover:border-[#E5485D]/55 dark:border-[#263650] dark:hover:border-[#E5485D]/65',
+      topBar: 'bg-linear-to-r from-[#E5485D] via-[#EF5B6F] to-[#FB7185]',
       iconBox:
-        'bg-red-50 text-[#EF4444] border border-red-100 dark:bg-[#2A1520] dark:text-[#F87171] dark:border-[#7F1D1D]/50',
+        'bg-[#E5485D]/12 text-[#E5485D] border border-[#E5485D]/25 shadow-[0_4px_12px_-3px_rgba(229,72,93,0.24)] dark:bg-[#E5485D]/20 dark:text-[#FB7185] dark:border-[#E5485D]/40 dark:shadow-none',
       pillClass:
-        'bg-red-50/85 text-red-700 border-red-200/80 dark:bg-[#2A1520] dark:text-[#F87171] dark:border-[#7F1D1D]/60',
-      mutedPillClass:
-        'bg-slate-50 text-slate-500 border-slate-200/80 dark:bg-[#17243B] dark:text-[#77869F] dark:border-[#263650]',
-      hoverBorder: 'hover:border-red-300/80 dark:hover:border-[#F87171]/50'
+        'bg-[#E5485D]/10 text-[#B92238] border-[#E5485D]/25 dark:bg-[#2A1520] dark:text-[#FB7185] dark:border-[#E5485D]/40',
+      hoverShadow: 'hover:shadow-[0_10px_24px_-8px_rgba(229,72,93,0.2)]'
     },
     {
       key: 'suspicious',
       label: 'Suspicious',
       value: suspiciousCount.toLocaleString(),
       tooltip: 'Scans flagged for caution due to anomalous patterns or medium-risk signals (score 35–69).',
-      indicator: hasPriorComparison
+      trendBadge: hasPriorComparison
         ? computeDeltaText(suspiciousCount, priorSuspicious)
         : totalScans > 0
         ? `${suspiciousRate}% of scans`
-        : 'No flagged items',
+        : null,
+      emptyHint: 'No flagged items',
       icon: AlertTriangle,
-      topBar: 'bg-[#F59E0B] dark:bg-[#FBBF24]',
+      cardBg: 'bg-linear-to-br from-white via-[#FFFDF5] to-[#FEF4DC] dark:bg-none dark:bg-[#111C32]',
+      cardBorder: 'border-[#F2A629]/28 hover:border-[#F2A629]/60 dark:border-[#263650] dark:hover:border-[#F2A629]/65',
+      topBar: 'bg-linear-to-r from-[#F2A629] via-[#F59E0B] to-[#FBBF24]',
       iconBox:
-        'bg-amber-50 text-[#D97706] border border-amber-100 dark:bg-[#271E14] dark:text-[#FBBF24] dark:border-[#78350F]/50',
+        'bg-[#F2A629]/14 text-[#D98806] border border-[#F2A629]/30 shadow-[0_4px_12px_-3px_rgba(242,166,41,0.24)] dark:bg-[#F2A629]/20 dark:text-[#FBBF24] dark:border-[#F2A629]/40 dark:shadow-none',
       pillClass:
-        'bg-amber-50/85 text-amber-700 border-amber-200/80 dark:bg-[#271E14] dark:text-[#FBBF24] dark:border-[#78350F]/60',
-      mutedPillClass:
-        'bg-slate-50 text-slate-500 border-slate-200/80 dark:bg-[#17243B] dark:text-[#77869F] dark:border-[#263650]',
-      hoverBorder: 'hover:border-amber-300/80 dark:hover:border-[#FBBF24]/50'
+        'bg-[#F2A629]/12 text-[#B47009] border-[#F2A629]/30 dark:bg-[#271E14] dark:text-[#FBBF24] dark:border-[#F2A629]/40',
+      hoverShadow: 'hover:shadow-[0_10px_24px_-8px_rgba(242,166,41,0.2)]'
     },
     {
       key: 'safe',
       label: 'Safe',
       value: safeCount.toLocaleString(),
       tooltip: 'Scans verified as Safe with low risk and no critical threat signals (risk score < 35).',
-      indicator: hasPriorComparison
+      trendBadge: hasPriorComparison
         ? computeDeltaText(safeCount, priorSafe)
         : totalScans > 0
         ? `${safeRate}% of scans`
-        : 'Awaiting scan data',
+        : null,
+      emptyHint: 'Awaiting scan data',
       icon: ShieldCheck,
-      topBar: 'bg-[#10B981] dark:bg-[#34D399]',
+      cardBg: 'bg-linear-to-br from-white via-[#F5FEFA] to-[#E6FAF2] dark:bg-none dark:bg-[#111C32]',
+      cardBorder: 'border-[#16A77A]/25 hover:border-[#16A77A]/55 dark:border-[#263650] dark:hover:border-[#16A77A]/65',
+      topBar: 'bg-linear-to-r from-[#16A77A] via-[#10B981] to-[#34D399]',
       iconBox:
-        'bg-emerald-50 text-[#059669] border border-emerald-100 dark:bg-[#0F2622] dark:text-[#34D399] dark:border-[#065F46]/50',
+        'bg-[#16A77A]/12 text-[#16A77A] border border-[#16A77A]/25 shadow-[0_4px_12px_-3px_rgba(22,167,122,0.24)] dark:bg-[#16A77A]/20 dark:text-[#34D399] dark:border-[#16A77A]/40 dark:shadow-none',
       pillClass:
-        'bg-emerald-50/85 text-emerald-700 border-emerald-200/80 dark:bg-[#0F2622] dark:text-[#34D399] dark:border-[#065F46]/60',
-      mutedPillClass:
-        'bg-slate-50 text-slate-500 border-slate-200/80 dark:bg-[#17243B] dark:text-[#77869F] dark:border-[#263650]',
-      hoverBorder: 'hover:border-emerald-300/80 dark:hover:border-[#34D399]/50'
+        'bg-[#16A77A]/10 text-[#0F7E5C] border-[#16A77A]/25 dark:bg-[#0F2622] dark:text-[#34D399] dark:border-[#16A77A]/40',
+      hoverShadow: 'hover:shadow-[0_10px_24px_-8px_rgba(22,167,122,0.2)]'
     }
   ];
 
@@ -690,112 +693,127 @@ export default function AnalyticsView({
 
   return (
     <div className="analytics-grid-shell animate-in fade-in duration-300">
-      {/* ROW 1: PAGE TITLE AND ACTIONS */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-linear-to-tr from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] text-white flex items-center justify-center shadow-sm shadow-indigo-500/20 dark:shadow-none shrink-0">
-            <BarChart3 className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-lg sm:text-xl font-bold text-[#0F172A] dark:text-[#F1F5FC] tracking-tight leading-tight">
+      {/* ROW 1: PAGE HEADER + SUBTLE CONNECTION NOTIFICATION */}
+      <div className="flex flex-col gap-1.5 min-w-0">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9.5 h-9.5 rounded-xl bg-linear-to-tr from-[#3867F0] via-[#5452EC] to-[#7138E8] text-white flex items-center justify-center shadow-[0_6px_16px_-4px_rgba(56,103,240,0.42)] dark:shadow-none ring-1 ring-white/25 shrink-0">
+              <BarChart3 className="w-4.5 h-4.5" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-lg font-extrabold text-[#0B1324] dark:text-[#F1F5FC] tracking-tight leading-tight">
                 Analytics
               </h1>
-              {analyticsSynced && !activeErrorMessage && (
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-[#0F2622] border border-emerald-200/80 dark:border-[#065F46]/60 text-[10.5px] font-semibold text-emerald-700 dark:text-[#34D399]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-[#34D399]" />
-                  Live Sync
-                </span>
-              )}
-              {activeErrorMessage && (
-                <span
-                  title={activeErrorMessage}
-                  className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-[#271E14] border border-amber-200/80 dark:border-[#78350F]/60 text-[10.5px] font-semibold text-amber-700 dark:text-[#FBBF24]"
-                >
-                  <AlertCircle className="w-3 h-3 shrink-0" />
-                  <span className="truncate max-w-[180px] sm:max-w-[240px]">Offline cache</span>
-                  <button
-                    type="button"
-                    onClick={handleRefresh}
-                    className="underline hover:no-underline cursor-pointer"
-                  >
-                    Retry
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Dismiss status notice"
-                    onClick={() => setDismissedError(true)}
-                    className="ml-0.5 hover:opacity-75 cursor-pointer"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                </span>
-              )}
+              <p className="text-[11.5px] text-[#475569] dark:text-[#94A3B8] leading-snug truncate">
+                Overview of scan volume, threat detections, and risk trends.
+              </p>
             </div>
-            <p className="text-xs text-[#64748B] dark:text-[#A1AEC3] mt-0.5 leading-snug truncate">
-              Overview of scan volume, threat detections, and risk trends.
-            </p>
           </div>
-        </div>
 
-        {/* Aligned Action Controls */}
-        <div className="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
-          {/* Date-Range Selector */}
-          <div className="relative">
-            <Calendar className="w-3.5 h-3.5 text-[#4F46E5] dark:text-[#3982F6] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <select
-              value={dateRange}
-              onChange={(e) => setDateRange(e.target.value)}
-              aria-label="Select date range"
-              className="appearance-none h-9 pl-8.5 pr-8 rounded-xl border border-indigo-100/90 dark:border-[#263650] bg-white dark:bg-[#17243B] text-xs font-semibold text-[#0F172A] dark:text-[#F1F5FC] hover:border-indigo-300 dark:hover:border-[#3982F6]/60 focus:outline-hidden focus:ring-2 focus:ring-[#4F46E5]/15 focus:border-[#4F46E5] dark:focus:ring-[#6554F5]/25 dark:focus:border-[#6554F5] cursor-pointer transition-colors"
+          {/* Right Header Controls: Date Filter, Refresh, Export Report */}
+          <div className="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
+            {/* Date-Range Selector */}
+            <div className="relative shrink-0">
+              <Calendar className="w-3.5 h-3.5 text-[#3867F0] dark:text-[#60A5FA] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <select
+                value={dateRange}
+                onChange={(e) => setDateRange(e.target.value)}
+                aria-label="Select date range"
+                className="appearance-none h-8.5 pl-8 pr-7 rounded-xl border border-[#3867F0]/20 dark:border-[#263650] bg-white dark:bg-[#17243B] text-xs font-semibold text-[#0F172A] dark:text-[#F1F5FC] shadow-[0_1px_4px_-1px_rgba(56,103,240,0.08)] dark:shadow-none hover:border-[#3867F0]/45 dark:hover:border-[#3867F0]/60 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#3867F0]/25 focus:border-[#3867F0] dark:focus-visible:ring-[#7138E8]/35 dark:focus:border-[#7138E8] cursor-pointer transition-all duration-150"
+              >
+                <option value="Last 7 Days">Last 7 Days</option>
+                <option value="Last 30 Days">Last 30 Days</option>
+                <option value="Last 90 Days">Last 90 Days</option>
+                <option value="All Time">All Time</option>
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-[#A1AEC3] absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
+
+            {/* Refresh Button */}
+            <button
+              type="button"
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              aria-label="Refresh analytics"
+              title="Refresh Analytics"
+              className="h-8.5 px-3 rounded-xl border border-[#3867F0]/20 dark:border-[#263650] bg-white dark:bg-[#17243B] hover:bg-[#EEF4FF]/70 dark:hover:bg-[#1D2D4A] hover:border-[#3867F0]/45 dark:hover:border-[#3867F0]/60 text-slate-700 dark:text-[#CBD5E1] hover:text-[#3867F0] dark:hover:text-white shadow-[0_1px_4px_-1px_rgba(56,103,240,0.08)] dark:shadow-none inline-flex items-center justify-center gap-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3867F0]/30 shrink-0 whitespace-nowrap"
             >
-              <option value="Last 7 Days">Last 7 Days</option>
-              <option value="Last 30 Days">Last 30 Days</option>
-              <option value="Last 90 Days">Last 90 Days</option>
-              <option value="All Time">All Time</option>
-            </select>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-[#A1AEC3] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${isRefreshing ? 'animate-spin text-[#3867F0] dark:text-[#60A5FA]' : ''}`} />
+              <span className="hidden md:inline">Refresh</span>
+            </button>
+
+            {/* Export Report Button */}
+            <button
+              type="button"
+              onClick={handleExportAnalytics}
+              className="h-8.5 px-3.5 rounded-xl bg-linear-to-r from-[#3867F0] via-[#5452EC] to-[#7138E8] hover:from-[#2B58DF] hover:to-[#622CD4] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all duration-150 shadow-[0_6px_16px_-4px_rgba(56,103,240,0.42)] hover:shadow-[0_8px_20px_-4px_rgba(113,56,232,0.48)] hover:-translate-y-px active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7138E8]/50 cursor-pointer shrink-0 whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5 shrink-0" />
+              <span>Export Report</span>
+            </button>
           </div>
-
-          {/* Refresh Button */}
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            aria-label="Refresh analytics"
-            title="Refresh Analytics"
-            className="h-9 px-3 rounded-xl border border-indigo-100/90 dark:border-[#263650] bg-white dark:bg-[#17243B] hover:bg-[#F5F7FF] dark:hover:bg-[#1D2D4A] hover:border-indigo-300 dark:hover:border-[#3982F6]/60 text-slate-600 dark:text-[#A1AEC3] hover:text-[#4F46E5] dark:hover:text-[#F1F5FC] inline-flex items-center justify-center gap-1.5 text-xs font-semibold transition-all duration-200 cursor-pointer disabled:opacity-60"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#4F46E5] dark:text-[#3982F6]' : ''}`} />
-            <span className="hidden md:inline">Refresh</span>
-          </button>
-
-          {/* Export Report Button */}
-          <button
-            type="button"
-            onClick={handleExportAnalytics}
-            className="h-9 px-3.5 rounded-xl bg-linear-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] hover:from-[#1D4ED8] hover:to-[#6D28D9] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all duration-200 shadow-sm shadow-indigo-500/20 dark:shadow-none hover:shadow-md hover:shadow-indigo-500/25 cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5 shrink-0" />
-            <span>Export Report</span>
-          </button>
         </div>
+
+        {/* Subtle Connection Status Notification Area */}
+        {(activeErrorMessage || analyticsSynced) && (
+          <div
+            role="status"
+            aria-live="polite"
+            className={`px-3 py-1 rounded-lg border text-[11px] flex items-center justify-between gap-2 min-w-0 transition-colors ${
+              activeErrorMessage
+                ? 'bg-white/80 dark:bg-[#111C32]/90 border-[#F2A629]/30 dark:border-[#263650] text-slate-600 dark:text-[#A1AEC3]'
+                : 'bg-[#16A77A]/8 dark:bg-[#0F2622]/60 border-[#16A77A]/25 dark:border-[#16A77A]/35 text-[#0F7E5C] dark:text-[#34D399]'
+            }`}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <span
+                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                  activeErrorMessage ? 'bg-[#F2A629]' : 'bg-[#16A77A] dark:bg-[#34D399]'
+                }`}
+              />
+              <span className="truncate font-medium">
+                {activeErrorMessage
+                  ? 'Offline mode — displaying local scan analytics.'
+                  : 'Connected — live telemetry synced with ScamSense engine.'}
+              </span>
+            </div>
+            {activeErrorMessage && (
+              <div className="flex items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleRefresh}
+                  className="text-[#3867F0] dark:text-[#60A5FA] font-semibold hover:underline cursor-pointer focus-visible:outline-none focus-visible:underline"
+                >
+                  Retry
+                </button>
+                <button
+                  type="button"
+                  aria-label="Dismiss connection notice"
+                  onClick={() => setDismissedError(true)}
+                  className="text-slate-400 hover:text-slate-600 dark:text-[#77869F] dark:hover:text-[#F1F5FC] cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* ROW 2: FOUR EQUAL KPI SUMMARY CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 xl:gap-4 items-stretch min-w-0">
+      {/* ROW 2: FOUR EQUAL KPI SUMMARY CARDS (~110-120px) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 xl:gap-3.5 items-stretch min-w-0">
         {isInitialLoading
           ? Array.from({ length: 4 }).map((_, idx) => (
               <div
                 key={idx}
-                className="rounded-2xl border border-indigo-100/80 dark:border-[#263650] bg-white dark:bg-[#111C32] p-4 h-[106px] animate-pulse flex flex-col justify-between"
+                className="rounded-2xl border border-indigo-100/80 dark:border-[#263650] bg-white dark:bg-[#111C32] px-4 py-3 animate-pulse flex flex-col justify-between gap-2 min-h-[108px] lg:h-[112px]"
               >
-                <div className="flex items-start justify-between">
+                <div className="flex items-start justify-between gap-3">
                   <div className="space-y-2">
                     <div className="h-3 w-20 rounded bg-slate-200 dark:bg-[#1D2D4A]" />
                     <div className="h-7 w-14 rounded bg-slate-200 dark:bg-[#1D2D4A]" />
                   </div>
-                  <div className="w-9 h-9 rounded-xl bg-slate-200 dark:bg-[#1D2D4A]" />
+                  <div className="w-9 h-9 rounded-xl bg-slate-200 dark:bg-[#1D2D4A] shrink-0" />
                 </div>
                 <div className="h-4 w-24 rounded-full bg-slate-100 dark:bg-[#17243B]" />
               </div>
@@ -803,20 +821,19 @@ export default function AnalyticsView({
           : kpiCards.map((card) => {
               const Icon = card.icon;
               const isTooltipOpen = openTooltipKey === card.key;
-              const showActivePill = totalScans > 0 && card.indicator;
               return (
                 <div
                   key={card.key}
-                  className={`relative bg-white dark:bg-[#111C32] rounded-2xl border border-indigo-100/85 dark:border-[#263650] ${card.hoverBorder} shadow-[0_2px_12px_-4px_rgba(37,99,235,0.06)] dark:shadow-none hover:shadow-[0_8px_24px_-8px_rgba(79,70,229,0.14)] transition-all duration-200 flex flex-col h-full min-w-0 overflow-visible group`}
+                  className={`relative ${card.cardBg} rounded-2xl border ${card.cardBorder} shadow-[0_2px_14px_-4px_rgba(15,23,42,0.06)] dark:shadow-none ${card.hoverShadow} hover:-translate-y-0.5 transition-all duration-200 flex flex-col min-h-[108px] lg:h-[112px] min-w-0 overflow-visible group`}
                 >
-                  {/* Subtle Top Color Accent */}
+                  {/* Subtle Top Gradient Accent */}
                   <div className={`h-[3px] w-full shrink-0 rounded-t-2xl ${card.topBar}`} />
 
-                  <div className="p-3.5 xl:p-4 flex-1 flex flex-col justify-between gap-2.5 min-w-0">
+                  <div className="px-4 py-2.5 flex-1 flex flex-col justify-between gap-1 min-w-0">
                     <div className="flex items-start justify-between gap-2.5 min-w-0">
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#A1AEC3] uppercase tracking-wider truncate">
+                          <span className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] uppercase tracking-[0.06em] truncate leading-none">
                             {card.label}
                           </span>
                           <div className="relative shrink-0">
@@ -827,38 +844,42 @@ export default function AnalyticsView({
                               onMouseLeave={() => setOpenTooltipKey((prev) => (prev === card.key ? null : prev))}
                               onFocus={() => setOpenTooltipKey(card.key)}
                               onBlur={() => setOpenTooltipKey((prev) => (prev === card.key ? null : prev))}
-                              className="text-slate-400 hover:text-[#4F46E5] dark:text-[#77869F] dark:hover:text-[#3982F6] transition-colors cursor-help flex items-center"
+                              className="text-slate-400 hover:text-[#3867F0] dark:text-[#77869F] dark:hover:text-[#60A5FA] transition-colors cursor-help flex items-center focus-visible:outline-none focus-visible:text-[#3867F0]"
                             >
                               <Info className="w-3.5 h-3.5" />
                             </button>
                             {isTooltipOpen && (
                               <div
                                 role="tooltip"
-                                className="absolute left-1/2 -translate-x-1/2 top-full mt-1.5 z-30 w-52 p-2.5 rounded-xl bg-slate-900 dark:bg-[#17243B] text-white text-[11px] leading-relaxed shadow-lg border border-slate-700/80 dark:border-[#263650] pointer-events-none"
+                                className="absolute left-1/2 -translate-x-1/2 top-full mt-1.5 z-30 w-52 p-2.5 rounded-xl bg-slate-900 dark:bg-[#17243B] text-white text-[11px] leading-relaxed shadow-xl border border-slate-700/80 dark:border-[#263650] pointer-events-none"
                               >
                                 {card.tooltip}
                               </div>
                             )}
                           </div>
                         </div>
-                        <div className="text-2xl xl:text-[28px] font-bold text-[#0F172A] dark:text-[#F1F5FC] tracking-tight leading-none mt-1.5 tabular-nums">
+                        <div className="text-[30px] xl:text-[32px] font-extrabold text-[#0B1324] dark:text-[#F1F5FC] tracking-tight leading-none mt-1 tabular-nums">
                           {card.value}
                         </div>
                       </div>
 
-                      <div className={`w-9.5 h-9.5 rounded-xl ${card.iconBox} flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105`}>
+                      <div className={`w-9.5 h-9.5 rounded-xl ${card.iconBox} flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-2`}>
                         <Icon className="w-4.5 h-4.5" />
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-0.5 min-h-[22px]">
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10.5px] font-semibold leading-tight ${
-                          showActivePill ? card.pillClass : card.mutedPillClass
-                        }`}
-                      >
-                        {card.indicator}
-                      </span>
+                    <div className="flex items-center min-h-[20px]">
+                      {card.trendBadge ? (
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10.5px] font-semibold leading-tight whitespace-nowrap ${card.pillClass}`}
+                        >
+                          {card.trendBadge}
+                        </span>
+                      ) : (
+                        <span className="text-[11px] font-medium text-[#64748B]/90 dark:text-[#77869F] leading-none truncate">
+                          {card.emptyHint}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -866,35 +887,35 @@ export default function AnalyticsView({
             })}
       </div>
 
-      {/* ROW 3: SCAM TRENDS & SCAM TYPES DISTRIBUTION SIDE BY SIDE */}
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] gap-3.5 xl:gap-4 items-stretch min-w-0 min-h-0">
+      {/* ROW 3: SCAM TRENDS (60%) & SCAM TYPES DISTRIBUTION (40%) */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-3 xl:gap-3.5 items-stretch min-w-0 min-h-0">
         {/* Left: Scam Trends Chart */}
-        <section className="bg-white dark:bg-[#111C32] rounded-2xl border border-indigo-100/85 dark:border-[#263650] shadow-[0_2px_14px_-4px_rgba(37,99,235,0.06)] dark:shadow-none flex flex-col h-full min-h-[230px] lg:min-h-0 min-w-0 overflow-hidden">
-          <div className="px-4 py-2.5 xl:px-5 border-b border-indigo-100/70 dark:border-[#263650] bg-[#FAFBFD] dark:bg-[#17243B]/60 flex items-center justify-between gap-2 shrink-0">
+        <section className="bg-linear-to-br from-white via-[#F9FBFF] to-[#F1F4FF]/80 dark:bg-none dark:bg-[#111C32] rounded-2xl border border-[#3867F0]/18 dark:border-[#263650] hover:border-[#3867F0]/35 dark:hover:border-[#3867F0]/50 shadow-[0_4px_20px_-6px_rgba(56,103,240,0.1)] dark:shadow-none transition-all duration-200 flex flex-col h-full min-w-0 min-h-0 overflow-hidden">
+          <div className="px-4 py-2 border-b border-indigo-100/80 dark:border-[#263650] bg-linear-to-r from-[#F8FAFF] via-[#F4F6FF] to-[#F7F3FF] dark:bg-none dark:bg-[#17243B]/70 flex items-center justify-between gap-3 shrink-0">
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5FC] truncate">
+              <h3 className="text-[13.5px] font-bold text-[#0B1324] dark:text-[#F1F5FC] truncate leading-tight">
                 Scam Trends
               </h3>
-              <p className="text-[11px] text-[#64748B] dark:text-[#A1AEC3] truncate">
+              <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] truncate leading-tight mt-0.5">
                 Threats detected over {dateRange.toLowerCase()}
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50/80 dark:bg-[#111C32] border border-indigo-100 dark:border-[#263650] text-[11px] font-semibold text-[#4F46E5] dark:text-[#93C5FD]">
-                <span className="w-2 h-2 rounded-full bg-linear-to-r from-[#2563EB] to-[#7C3AED]" />
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white dark:bg-[#111C32] border border-[#3867F0]/20 dark:border-[#263650] text-[10.5px] font-semibold text-[#3867F0] dark:text-[#93C5FD] shadow-2xs dark:shadow-none whitespace-nowrap">
+                <span className="w-2 h-2 rounded-full bg-linear-to-r from-[#3867F0] to-[#7138E8]" />
                 <span>Threats</span>
               </div>
             </div>
           </div>
 
-          <div className="p-3.5 xl:p-4 flex-1 min-h-0 flex flex-col justify-between min-w-0">
+          <div className="px-4 py-2.5 flex-1 flex flex-col justify-center min-w-0 min-h-0">
             {isInitialLoading ? (
-              <div className="flex-1 rounded-xl bg-slate-50 dark:bg-[#0D172B] animate-pulse" />
+              <div className="h-full min-h-[125px] rounded-xl bg-slate-50 dark:bg-[#0D172B] animate-pulse" />
             ) : filteredScans.length > 0 ? (
-              <div className="w-full flex-1 min-h-0 flex flex-col justify-between gap-1.5 min-w-0 animate-chart-reveal">
+              <div className="w-full flex-1 flex flex-col justify-between gap-1.5 min-w-0 min-h-0 animate-chart-reveal rounded-xl bg-linear-to-b from-[#FAFBFF] to-[#F3F6FF]/70 dark:bg-none dark:bg-[#0D172B]/90 border border-indigo-100/75 dark:border-[#263650]/80 px-2.5 py-2">
                 <div
                   ref={chartContainerRef}
-                  className="relative w-full flex-1 min-h-[130px] min-w-0"
+                  className="relative w-full min-h-[105px] flex-1 min-w-0 min-h-0"
                   onMouseLeave={() => setHoveredPointIdx(null)}
                 >
                   <svg
@@ -905,14 +926,14 @@ export default function AnalyticsView({
                   >
                     <defs>
                       <linearGradient id="scamTrendAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#4F46E5" stopOpacity="0.24" />
-                        <stop offset="60%" stopColor="#2563EB" stopOpacity="0.09" />
-                        <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.01" />
+                        <stop offset="0%" stopColor="#3867F0" stopOpacity="0.28" />
+                        <stop offset="55%" stopColor="#7138E8" stopOpacity="0.12" />
+                        <stop offset="100%" stopColor="#7138E8" stopOpacity="0.01" />
                       </linearGradient>
                       <linearGradient id="scamTrendStrokeGradient" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stopColor="#2563EB" />
-                        <stop offset="50%" stopColor="#4F46E5" />
-                        <stop offset="100%" stopColor="#7C3AED" />
+                        <stop offset="0%" stopColor="#3867F0" />
+                        <stop offset="50%" stopColor="#5452EC" />
+                        <stop offset="100%" stopColor="#7138E8" />
                       </linearGradient>
                     </defs>
 
@@ -954,7 +975,7 @@ export default function AnalyticsView({
                         y1={trendData.bounds.padTop}
                         x2={activeHoveredPoint.x}
                         y2={trendData.bounds.chartBottom}
-                        stroke="#4F46E5"
+                        stroke="#7138E8"
                         strokeOpacity="0.45"
                         strokeDasharray="3 3"
                         strokeWidth="1.5"
@@ -993,13 +1014,13 @@ export default function AnalyticsView({
                         >
                           <circle cx={pt.x} cy={pt.y} r="15" fill="transparent" />
                           {isHovered && (
-                            <circle cx={pt.x} cy={pt.y} r="8.5" fill="#4F46E5" fillOpacity="0.2" />
+                            <circle cx={pt.x} cy={pt.y} r="9" fill="#7138E8" fillOpacity="0.22" />
                           )}
                           <circle
                             cx={pt.x}
                             cy={pt.y}
                             r={isHovered ? 5 : 3.75}
-                            fill="#4F46E5"
+                            fill="#3867F0"
                             className="stroke-white dark:stroke-[#111C32] transition-all duration-150"
                             strokeWidth="2"
                           />
@@ -1011,7 +1032,7 @@ export default function AnalyticsView({
                   {/* Floating Tooltip */}
                   {activeHoveredPoint && (
                     <div
-                      className="pointer-events-none absolute z-20 px-2.5 py-1.5 rounded-xl bg-slate-900/95 dark:bg-[#17243B] text-white border border-slate-700/80 dark:border-[#3982F6]/40 shadow-lg text-[11px] whitespace-nowrap -translate-x-1/2 -translate-y-full transition-all duration-100"
+                      className="pointer-events-none absolute z-20 px-2.5 py-1.5 rounded-xl bg-[#0B1324]/95 dark:bg-[#17243B] text-white border border-[#3867F0]/40 shadow-xl text-[11px] whitespace-nowrap -translate-x-1/2 -translate-y-full transition-all duration-150"
                       style={{
                         left: `${Math.min(Math.max((activeHoveredPoint.x / chartSize.width) * 100, 14), 86)}%`,
                         top: `${Math.max(activeHoveredPoint.y - 10, 28)}px`
@@ -1020,7 +1041,7 @@ export default function AnalyticsView({
                       <div className="font-semibold text-slate-200">{activeHoveredPoint.fullDate}</div>
                       <div className="flex items-center gap-2 mt-0.5 tabular-nums">
                         <span className="inline-flex items-center gap-1 font-bold text-[#93C5FD]">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#60A5FA]" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#3867F0]" />
                           {activeHoveredPoint.threats} threat{activeHoveredPoint.threats === 1 ? '' : 's'}
                         </span>
                         <span className="text-slate-400">•</span>
@@ -1033,12 +1054,12 @@ export default function AnalyticsView({
                 </div>
 
                 {/* X-Axis Date Labels */}
-                <div className="flex justify-between text-[11px] font-medium text-[#64748B] dark:text-[#77869F] pl-7 pr-2 gap-1 shrink-0 tabular-nums">
+                <div className="flex justify-between text-[10.5px] font-medium text-[#64748B] dark:text-[#77869F] pl-7 pr-2 gap-1 shrink-0 tabular-nums">
                   {trendData.coords.map((pt, idx) => (
                     <span
                       key={idx}
                       className={`truncate transition-colors ${
-                        hoveredPointIdx === idx ? 'text-[#4F46E5] dark:text-[#93C5FD] font-semibold' : ''
+                        hoveredPointIdx === idx ? 'text-[#3867F0] dark:text-[#93C5FD] font-semibold' : ''
                       }`}
                     >
                       {pt.label}
@@ -1047,109 +1068,99 @@ export default function AnalyticsView({
                 </div>
               </div>
             ) : (
-              /* Polished Empty State */
-              <div className="relative overflow-hidden flex-1 min-h-0 flex flex-col items-center justify-center text-center py-4 px-4 rounded-xl bg-linear-to-br from-[#F8FAFF] via-[#F3F5FF] to-[#F5F3FF] dark:bg-none dark:bg-[#0D172B] border border-indigo-100/80 dark:border-[#263650]">
-                {/* Minimal Security/Analytics Illustration */}
-                <svg
-                  viewBox="0 0 260 72"
+              /* Modern Cyber-Analytics Illustrated Empty State (Zero fake data) */
+              <div className="relative flex-1 flex flex-col items-center justify-center text-center px-4 py-2 rounded-xl bg-linear-to-br from-[#F7FAFF] via-[#EFF4FF] to-[#F3ECFF] dark:bg-none dark:bg-[#0D172B] border border-[#3867F0]/18 dark:border-[#263650] overflow-hidden">
+                <div
                   aria-hidden="true"
-                  className="w-52 h-14 mb-2 text-[#4F46E5] dark:text-[#3982F6] pointer-events-none"
-                >
-                  <defs>
-                    <linearGradient id="emptyTrendAreaClean" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="currentColor" stopOpacity="0.16" />
-                      <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                  {[16, 36, 56].map((y) => (
-                    <line
-                      key={y}
-                      x1="12"
-                      y1={y}
-                      x2="248"
-                      y2={y}
-                      stroke="currentColor"
-                      strokeOpacity="0.14"
-                      strokeDasharray="3 3"
-                      strokeWidth="1"
-                    />
-                  ))}
-                  <path
-                    d="M 16 54 C 54 50, 74 34, 108 38 C 142 42, 166 20, 200 24 C 220 26, 234 18, 244 16 L 244 60 L 16 60 Z"
-                    fill="url(#emptyTrendAreaClean)"
-                  />
-                  <path
-                    d="M 16 54 C 54 50, 74 34, 108 38 C 142 42, 166 20, 200 24 C 220 26, 234 18, 244 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeOpacity="0.45"
-                    strokeWidth="2"
-                    strokeDasharray="4 4"
-                    strokeLinecap="round"
-                  />
-                  {[[16, 54], [108, 38], [200, 24], [244, 16]].map(([cx, cy], idx) => (
-                    <circle
-                      key={idx}
-                      cx={cx}
-                      cy={cy}
-                      r="3"
-                      className="fill-[#4F46E5] dark:fill-[#3982F6] stroke-white dark:stroke-[#0D172B]"
-                      strokeWidth="1.5"
-                    />
-                  ))}
-                </svg>
+                  className="absolute inset-0 opacity-45 dark:opacity-20 pointer-events-none"
+                  style={{
+                    backgroundImage:
+                      'radial-gradient(rgba(56, 103, 240, 0.14) 1px, transparent 1px), radial-gradient(circle at 50% 35%, rgba(56, 103, 240, 0.15), rgba(113, 56, 232, 0.08) 48%, transparent 75%)',
+                    backgroundSize: '18px 18px, 100% 100%'
+                  }}
+                />
+                <div className="relative z-10 flex flex-col items-center">
+                  {/* Decorative Analytics Shield-Pulse Illustration */}
+                  <div className="relative mb-1.5 flex items-center justify-center">
+                    <svg
+                      aria-hidden="true"
+                      className="w-16 h-11"
+                      viewBox="0 0 64 44"
+                      fill="none"
+                    >
+                      <defs>
+                        <linearGradient id="emptyTrendGlow" x1="0" y1="0" x2="64" y2="44" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stopColor="#3867F0" />
+                          <stop offset="100%" stopColor="#7138E8" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M6 32 C16 32, 20 20, 30 22 C38 24, 44 12, 58 10"
+                        stroke="url(#emptyTrendGlow)"
+                        strokeOpacity="0.28"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeDasharray="3 3"
+                      />
+                      <circle cx="16" cy="28" r="2.5" fill="#3867F0" fillOpacity="0.35" />
+                      <circle cx="48" cy="14" r="2.5" fill="#7138E8" fillOpacity="0.45" />
+                      <rect x="20" y="6" width="24" height="24" rx="8" fill="url(#emptyTrendGlow)" />
+                    </svg>
+                    <TrendingUp className="w-4 h-4 text-white absolute top-2.5" />
+                  </div>
 
-                <p className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5FC]">
-                  No scan data available yet
-                </p>
-                <p className="text-xs text-[#64748B] dark:text-[#A1AEC3] mt-1 max-w-xs leading-snug">
-                  Run a URL, message, phone, or QR scan to visualize threat trends over time.
-                </p>
-                {onNavigateToScan && (
-                  <button
-                    type="button"
-                    onClick={onNavigateToScan}
-                    className="mt-3 h-9 px-4 rounded-xl bg-linear-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] dark:from-[#3982F6] dark:to-[#6554F5] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-sm shadow-indigo-500/20 dark:shadow-none hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
-                  >
-                    <Scan className="w-3.5 h-3.5" />
-                    <span>Start a Scan</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                )}
+                  <p className="text-[13.5px] font-bold text-[#0B1324] dark:text-[#F1F5FC] leading-tight">
+                    Your threat insights start here
+                  </p>
+                  <p className="text-[11.5px] text-[#475569] dark:text-[#94A3B8] mt-0.5 max-w-sm leading-snug">
+                    Analyze suspicious links, messages, phones, or QR codes to uncover real-time threat trends.
+                  </p>
+                  {onNavigateToScan && (
+                    <button
+                      type="button"
+                      onClick={onNavigateToScan}
+                      className="mt-2 h-8 px-4 rounded-xl bg-linear-to-r from-[#3867F0] via-[#5452EC] to-[#7138E8] hover:from-[#2B58DF] hover:to-[#622CD4] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-[0_6px_16px_-4px_rgba(56,103,240,0.42)] hover:shadow-[0_8px_20px_-4px_rgba(113,56,232,0.48)] hover:-translate-y-px active:translate-y-0 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7138E8]/50"
+                    >
+                      <Scan className="w-3.5 h-3.5 shrink-0" />
+                      <span>Start a Scan</span>
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                    </button>
+                  )}
+                </div>
               </div>
             )}
           </div>
         </section>
 
-        {/* Right: Scam Types Distribution */}
-        <section className="bg-white dark:bg-[#111C32] rounded-2xl border border-indigo-100/85 dark:border-[#263650] shadow-[0_2px_14px_-4px_rgba(37,99,235,0.06)] dark:shadow-none flex flex-col h-full min-h-[230px] lg:min-h-0 min-w-0 overflow-hidden">
-          <div className="px-4 py-2.5 xl:px-5 border-b border-indigo-100/70 dark:border-[#263650] bg-[#FAFBFD] dark:bg-[#17243B]/60 flex items-center justify-between gap-2 shrink-0">
+        {/* Right: Scam Types Distribution (Subtle Lavender Accent) */}
+        <section className="bg-linear-to-br from-white via-[#FCF9FF] to-[#F3EDFF]/85 dark:bg-none dark:bg-[#111C32] rounded-2xl border border-[#7138E8]/18 dark:border-[#263650] hover:border-[#7138E8]/35 dark:hover:border-[#7138E8]/50 shadow-[0_4px_20px_-6px_rgba(113,56,232,0.09)] dark:shadow-none transition-all duration-200 flex flex-col h-full min-w-0 min-h-0 overflow-hidden">
+          <div className="px-4 py-2 border-b border-[#7138E8]/12 dark:border-[#263650] bg-linear-to-r from-[#FAF8FF] to-[#F2ECFF]/80 dark:bg-none dark:bg-[#17243B]/70 flex items-center justify-between gap-3 shrink-0">
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5FC] truncate">
+              <h3 className="text-[13.5px] font-bold text-[#0B1324] dark:text-[#F1F5FC] truncate leading-tight">
                 Scam Types Distribution
               </h3>
-              <p className="text-[11px] text-[#64748B] dark:text-[#A1AEC3] truncate">
+              <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] truncate leading-tight mt-0.5">
                 Breakdown across threat categories
               </p>
             </div>
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-[#111C32] border border-indigo-100 dark:border-[#263650] text-[#4F46E5] dark:text-[#818CF8] flex items-center justify-center shrink-0">
-              <PieChart className="w-4 h-4" />
+            <div className="w-7.5 h-7.5 rounded-lg bg-[#7138E8]/12 dark:bg-[#1D1B3A] border border-[#7138E8]/25 dark:border-[#7138E8]/40 text-[#7138E8] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+              <PieChart className="w-3.5 h-3.5" />
             </div>
           </div>
 
-          <div className="p-3.5 xl:p-4 flex-1 min-h-0 flex flex-col justify-center min-w-0">
+          <div className="px-4 py-2.5 flex-1 flex flex-col justify-center min-w-0 min-h-0">
             {isInitialLoading ? (
-              <div className="flex-1 rounded-xl bg-slate-50 dark:bg-[#0D172B] animate-pulse" />
+              <div className="h-full min-h-[125px] rounded-xl bg-slate-50 dark:bg-[#0D172B] animate-pulse" />
             ) : distributionData.total > 0 ? (
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 xl:gap-5 min-w-0">
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 xl:gap-4 min-w-0">
                 {/* Donut Chart */}
-                <div className="relative w-32 h-32 xl:w-36 xl:h-36 flex items-center justify-center shrink-0">
-                  <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100" role="img" aria-label="Scam types donut chart">
+                <div className="relative w-28 h-28 xl:w-32 xl:h-32 flex items-center justify-center shrink-0">
+                  <svg className="w-full h-full -rotate-90 drop-shadow-xs" viewBox="0 0 100 100" role="img" aria-label="Scam types donut chart">
                     <circle
                       cx="50"
                       cy="50"
                       r={DONUT_RADIUS}
-                      stroke="#EEF2FF"
+                      stroke="#EDE9FE"
                       className="dark:stroke-[#263650]"
                       strokeWidth="13"
                       fill="none"
@@ -1176,25 +1187,25 @@ export default function AnalyticsView({
 
                   {/* Center Label */}
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="w-[70px] h-[70px] xl:w-20 xl:h-20 rounded-full bg-white dark:bg-[#111C32] flex flex-col items-center justify-center text-center px-1">
+                    <div className="w-16 h-16 xl:w-[72px] xl:h-[72px] rounded-full bg-white dark:bg-[#111C32] shadow-inner flex flex-col items-center justify-center text-center px-1">
                       {activeHoveredSlice ? (
                         <>
-                          <span className="text-[9px] font-bold text-[#4F46E5] dark:text-[#93C5FD] uppercase tracking-wider truncate max-w-[66px]">
+                          <span className="text-[8.5px] font-bold text-[#7138E8] dark:text-[#A78BFA] uppercase tracking-wider truncate max-w-[60px]">
                             {activeHoveredSlice.key}
                           </span>
-                          <span className="text-base xl:text-lg font-extrabold text-[#0F172A] dark:text-[#F1F5FC] leading-tight tabular-nums">
+                          <span className="text-sm xl:text-base font-extrabold text-[#0B1324] dark:text-[#F1F5FC] leading-tight tabular-nums">
                             {activeHoveredSlice.count}
                           </span>
-                          <span className="text-[10px] font-semibold text-[#64748B] dark:text-[#A1AEC3] tabular-nums">
+                          <span className="text-[9.5px] font-semibold text-[#64748B] dark:text-[#A1AEC3] tabular-nums">
                             {activeHoveredSlice.pct}%
                           </span>
                         </>
                       ) : (
                         <>
-                          <span className="text-[9.5px] font-semibold text-[#64748B] dark:text-[#A1AEC3] uppercase tracking-wider leading-tight">
+                          <span className="text-[9px] font-bold text-[#64748B] dark:text-[#A1AEC3] uppercase tracking-wider leading-tight">
                             Threats
                           </span>
-                          <span className="text-lg xl:text-xl font-extrabold text-[#0F172A] dark:text-[#F1F5FC] leading-tight tabular-nums mt-0.5">
+                          <span className="text-base xl:text-lg font-extrabold text-[#0B1324] dark:text-[#F1F5FC] leading-tight tabular-nums mt-0.5">
                             {distributionData.total}
                           </span>
                         </>
@@ -1204,26 +1215,26 @@ export default function AnalyticsView({
                 </div>
 
                 {/* Category Legends */}
-                <div className="w-full sm:flex-1 min-w-0 max-w-[260px] space-y-1.5">
+                <div className="w-full sm:flex-1 min-w-0 max-w-[250px] space-y-1">
                   {distributionData.slices.map((slice) => (
                     <div
                       key={slice.key}
                       onMouseEnter={() => setHoveredSliceKey(slice.key)}
                       onMouseLeave={() => setHoveredSliceKey(null)}
-                      className={`px-2.5 py-1.5 rounded-xl border text-xs transition-colors duration-150 cursor-default ${
+                      className={`px-2.5 py-1 rounded-lg border text-xs transition-all duration-150 cursor-default ${
                         hoveredSliceKey === slice.key
-                          ? 'bg-[#EEF2FF] dark:bg-[#1D2D4A] border-indigo-300 dark:border-[#6554F5]'
-                          : 'bg-[#F8FAFF] dark:bg-[#17243B] border-indigo-100/70 dark:border-[#263650]'
+                          ? 'bg-white dark:bg-[#1D2D4A] border-[#7138E8]/45 dark:border-[#7138E8] shadow-2xs'
+                          : 'bg-white/75 dark:bg-[#17243B] border-[#7138E8]/12 dark:border-[#263650]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${slice.dotClass}`} />
-                          <span className="font-semibold text-[#1E293B] dark:text-[#F1F5FC] truncate text-[11.5px]">
+                          <span className={`w-2.5 h-2.5 rounded-full shrink-0 ring-2 ring-white dark:ring-[#17243B] ${slice.dotClass}`} />
+                          <span className="font-semibold text-[#1E293B] dark:text-[#F1F5FC] truncate text-[11px]">
                             {slice.key}
                           </span>
                         </div>
-                        <span className="font-semibold text-[#0F172A] dark:text-[#F1F5FC] tabular-nums shrink-0 text-[11.5px]">
+                        <span className="font-bold text-[#0B1324] dark:text-[#F1F5FC] tabular-nums shrink-0 text-[11px]">
                           {slice.count}{' '}
                           <span className="text-[#64748B] dark:text-[#A1AEC3] font-medium">({slice.pct}%)</span>
                         </span>
@@ -1233,27 +1244,39 @@ export default function AnalyticsView({
                 </div>
               </div>
             ) : (
-              /* Compact Attractive Empty State (No oversized empty chart) */
-              <div className="flex-1 min-h-0 flex flex-col items-center justify-center text-center p-4 rounded-xl bg-linear-to-br from-[#F8FAFF] via-[#F4F6FF] to-[#F5F3FF] dark:bg-none dark:bg-[#0D172B] border border-indigo-100/80 dark:border-[#263650]">
-                <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-[#17243B] border border-indigo-100 dark:border-[#263650] text-[#4F46E5] dark:text-[#818CF8] flex items-center justify-center mb-2.5">
-                  <PieChart className="w-5 h-5" />
-                </div>
-                <p className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5FC]">
-                  No threats categorized yet
-                </p>
-                <p className="text-xs text-[#64748B] dark:text-[#A1AEC3] mt-1 max-w-xs leading-snug">
-                  Category distributions appear when suspicious or dangerous scans are detected.
-                </p>
-                <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
-                  {CATEGORY_CONFIG.map((cat) => (
-                    <span
-                      key={cat.key}
-                      className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white dark:bg-[#17243B] border border-indigo-100/80 dark:border-[#263650] text-[10.5px] font-medium text-slate-600 dark:text-[#A1AEC3]"
+              /* Compact Segmented Decorative Empty State (Zero misleading chart values) */
+              <div className="relative flex-1 flex flex-col items-center justify-center text-center px-4 py-2 rounded-xl bg-linear-to-br from-[#FCFAFF] via-[#F7F2FF] to-[#EFE8FF]/90 dark:bg-none dark:bg-[#0D172B] border border-[#7138E8]/15 dark:border-[#263650] min-w-0 overflow-hidden">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 opacity-35 dark:opacity-15 pointer-events-none"
+                  style={{
+                    backgroundImage:
+                      'radial-gradient(circle at 50% 35%, rgba(113, 56, 232, 0.14), rgba(56, 103, 240, 0.06) 52%, transparent 75%)'
+                  }}
+                />
+                <div className="relative z-10 flex flex-col items-center">
+                  <div className="relative mb-1.5 flex items-center justify-center">
+                    <svg
+                      aria-hidden="true"
+                      className="w-12 h-12 -rotate-90"
+                      viewBox="0 0 48 48"
+                      fill="none"
                     >
-                      <span className={`w-1.5 h-1.5 rounded-full ${cat.dotClass}`} />
-                      {cat.key}
-                    </span>
-                  ))}
+                      <circle cx="24" cy="24" r="18" stroke="#3867F0" strokeOpacity="0.45" strokeWidth="4.5" strokeDasharray="24 89" strokeLinecap="round" />
+                      <circle cx="24" cy="24" r="18" stroke="#7138E8" strokeOpacity="0.45" strokeWidth="4.5" strokeDasharray="24 89" strokeDashoffset="-28" strokeLinecap="round" />
+                      <circle cx="24" cy="24" r="18" stroke="#F2A629" strokeOpacity="0.45" strokeWidth="4.5" strokeDasharray="24 89" strokeDashoffset="-56" strokeLinecap="round" />
+                      <circle cx="24" cy="24" r="18" stroke="#E5485D" strokeOpacity="0.45" strokeWidth="4.5" strokeDasharray="24 89" strokeDashoffset="-84" strokeLinecap="round" />
+                    </svg>
+                    <div className="w-7 h-7 rounded-full bg-white dark:bg-[#17243B] border border-[#7138E8]/20 shadow-xs flex items-center justify-center absolute">
+                      <PieChart className="w-3.5 h-3.5 text-[#7138E8] dark:text-[#A78BFA]" />
+                    </div>
+                  </div>
+                  <p className="text-[13px] font-bold text-[#0B1324] dark:text-[#F1F5FC] leading-tight">
+                    No threats categorized yet
+                  </p>
+                  <p className="text-[11.5px] text-[#475569] dark:text-[#94A3B8] mt-0.5 max-w-[240px] leading-snug">
+                    Threat categories populate automatically once scans detect risks.
+                  </p>
                 </div>
               </div>
             )}
@@ -1261,44 +1284,49 @@ export default function AnalyticsView({
         </section>
       </div>
 
-      {/* ROW 4: DETECTION SOURCES & RECENT ACTIVITY TABLE */}
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] gap-3.5 xl:gap-4 items-stretch min-w-0 min-h-0">
+      {/* ROW 4: DETECTION SOURCES (40%) & RECENT ACTIVITY (60%) */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 xl:gap-3.5 items-stretch min-w-0 min-h-0">
         {/* Left: Detection Sources */}
-        <section className="bg-white dark:bg-[#111C32] rounded-2xl p-3.5 xl:p-4 border border-indigo-100/85 dark:border-[#263650] shadow-[0_2px_14px_-4px_rgba(37,99,235,0.06)] dark:shadow-none flex flex-col justify-between gap-2.5 h-full min-h-0 min-w-0 overflow-hidden">
-          <div className="flex items-center justify-between gap-2 shrink-0 min-w-0">
+        <section className="bg-linear-to-br from-white via-[#F9FBFF] to-[#EFF4FF]/75 dark:bg-none dark:bg-[#111C32] rounded-2xl border border-[#3867F0]/18 dark:border-[#263650] hover:border-[#3867F0]/35 dark:hover:border-[#3867F0]/50 shadow-[0_4px_20px_-6px_rgba(56,103,240,0.09)] dark:shadow-none transition-all duration-200 flex flex-col h-full min-w-0 min-h-0 overflow-hidden">
+          <div className="px-4 py-2 border-b border-indigo-100/80 dark:border-[#263650] bg-linear-to-r from-[#F8FAFF] to-[#F3F5FF] dark:bg-none dark:bg-[#17243B]/70 flex items-center justify-between gap-3 shrink-0 min-w-0">
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5FC] truncate">
+              <h3 className="text-[13.5px] font-bold text-[#0B1324] dark:text-[#F1F5FC] truncate leading-tight">
                 Detection Sources
               </h3>
-              <p className="text-[11px] text-[#64748B] dark:text-[#A1AEC3] truncate">
+              <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] truncate leading-tight mt-0.5">
                 Scan volume across {totalScans} {totalScans === 1 ? 'record' : 'records'}
               </p>
             </div>
-            <span className="px-2 py-0.5 rounded-lg bg-[#F5F7FF] dark:bg-[#17243B] border border-indigo-100 dark:border-[#263650] text-[10.5px] font-semibold text-[#4F46E5] dark:text-[#A1AEC3] shrink-0">
+            <span className="px-2 py-0.5 rounded-lg bg-[#3867F0]/10 dark:bg-[#111C32] border border-[#3867F0]/20 dark:border-[#263650] text-[10.5px] font-semibold text-[#3867F0] dark:text-[#93C5FD] shrink-0 whitespace-nowrap">
               4 Channels
             </span>
           </div>
 
-          <div className="flex-1 min-h-0 flex flex-col justify-center gap-2.5 min-w-0">
+          <div className="px-4 py-2 flex-1 flex flex-col justify-center gap-1.5 min-w-0 min-h-0">
             {detectionSources.map((src) => {
               const Icon = src.icon;
               return (
-                <div key={src.label} className="space-y-1 min-w-0">
-                  <div className="flex items-center justify-between text-xs gap-2 min-w-0">
-                    <span className="flex items-center gap-2 font-semibold text-[#1E293B] dark:text-[#F1F5FC] min-w-0">
-                      <span className={`w-6.5 h-6.5 rounded-lg border flex items-center justify-center shrink-0 ${src.iconBg}`}>
+                <div
+                  key={src.label}
+                  className="space-y-1 px-2 py-1 -mx-2 rounded-xl hover:bg-[#F5F7FF]/90 dark:hover:bg-[#17243B]/75 transition-colors duration-150 group min-w-0"
+                >
+                  <div className="flex items-center justify-between gap-3 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className={`w-6.5 h-6.5 rounded-lg border flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105 ${src.iconBg}`}>
                         <Icon className="w-3.5 h-3.5" />
                       </span>
-                      <span className="truncate text-xs">{src.label}</span>
-                    </span>
-                    <span className="font-semibold text-[#0F172A] dark:text-[#F1F5FC] tabular-nums shrink-0 text-[11.5px]">
+                      <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5FC] truncate leading-none">
+                        {src.label}
+                      </span>
+                    </div>
+                    <span className="text-xs font-bold text-[#0B1324] dark:text-white tabular-nums shrink-0 leading-none">
                       {src.count}{' '}
-                      <span className="text-[#64748B] dark:text-[#A1AEC3] font-medium">
+                      <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8] font-medium">
                         ({src.pct}%)
                       </span>
                     </span>
                   </div>
-                  <div className={`w-full h-2 rounded-full ${src.trackBg} overflow-hidden border border-indigo-100/40 dark:border-[#263650]`}>
+                  <div className={`w-full h-2 rounded-full ${src.trackBg} overflow-hidden border border-indigo-100/50 dark:border-[#263650]`}>
                     <div
                       className={`${src.barClass} h-full rounded-full transition-all duration-500`}
                       style={{ width: `${src.pct}%` }}
@@ -1311,51 +1339,56 @@ export default function AnalyticsView({
         </section>
 
         {/* Right: Recent Activity Table */}
-        <section className="bg-white dark:bg-[#111C32] rounded-2xl border border-indigo-100/85 dark:border-[#263650] shadow-[0_2px_14px_-4px_rgba(37,99,235,0.06)] dark:shadow-none flex flex-col h-full min-h-0 min-w-0 overflow-hidden">
-          <div className="px-4 py-2.5 xl:px-4.5 border-b border-indigo-100/70 dark:border-[#263650] bg-[#FAFBFD] dark:bg-[#17243B]/60 flex items-center justify-between gap-2 shrink-0">
-            <div className="min-w-0">
-              <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F1F5FC] truncate">
-                Recent Activity
-              </h3>
-              <p className="text-[11px] text-[#64748B] dark:text-[#A1AEC3] truncate">
-                Latest scan verdicts and risk assessments
-              </p>
+        <section className="bg-linear-to-br from-white via-[#FCFAFF] to-[#F3EFFF]/70 dark:bg-none dark:bg-[#111C32] rounded-2xl border border-[#7138E8]/16 dark:border-[#263650] hover:border-[#7138E8]/32 dark:hover:border-[#7138E8]/50 shadow-[0_4px_20px_-6px_rgba(113,56,232,0.09)] dark:shadow-none transition-all duration-200 flex flex-col h-full min-w-0 min-h-0 overflow-hidden">
+          <div className="px-4 py-2 border-b border-indigo-100/80 dark:border-[#263650] bg-linear-to-r from-[#F8FAFF] to-[#F3F5FF] dark:bg-none dark:bg-[#17243B]/70 flex items-center justify-between gap-3 shrink-0 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-7 h-7 rounded-lg bg-[#3867F0]/10 dark:bg-[#111C32] border border-[#3867F0]/20 dark:border-[#263650] text-[#3867F0] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
+                <Activity className="w-3.5 h-3.5" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-[13.5px] font-bold text-[#0B1324] dark:text-[#F1F5FC] truncate leading-tight">
+                  Recent Activity
+                </h3>
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] truncate leading-tight mt-0.5">
+                  Latest scan verdicts and risk assessments
+                </p>
+              </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {onViewHistory && (
                 <button
                   type="button"
                   onClick={onViewHistory}
-                  className="text-xs font-semibold text-[#4F46E5] dark:text-[#60A5FA] hover:text-[#2563EB] dark:hover:text-[#93C5FD] inline-flex items-center gap-1 cursor-pointer transition-colors"
+                  className="text-xs font-semibold text-[#3867F0] dark:text-[#60A5FA] hover:text-[#7138E8] dark:hover:text-[#93C5FD] inline-flex items-center gap-1 cursor-pointer transition-colors group focus-visible:outline-none focus-visible:underline whitespace-nowrap"
                 >
                   <span>View All</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                 </button>
               )}
             </div>
           </div>
 
-          <div className="flex-1 min-h-0 flex flex-col overflow-auto dashboard-scroll min-w-0">
+          <div className="px-4 py-2.5 flex-1 flex flex-col justify-center min-w-0 min-h-0">
             {isInitialLoading ? (
-              <div className="p-4 space-y-2.5">
+              <div className="space-y-2">
                 {Array.from({ length: 3 }).map((_, idx) => (
-                  <div key={idx} className="h-9 rounded-lg bg-slate-100 dark:bg-[#17243B] animate-pulse" />
+                  <div key={idx} className="h-8 rounded-lg bg-slate-100 dark:bg-[#17243B] animate-pulse" />
                 ))}
               </div>
             ) : recentActivity.length > 0 ? (
-              <div className="w-full overflow-x-auto">
-                <table className="w-full text-left border-collapse min-w-[540px]">
+              <div className="w-full overflow-hidden rounded-xl border border-indigo-100/80 dark:border-[#263650]">
+                <table className="w-full table-fixed text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-indigo-100/70 dark:border-[#263650] bg-[#F8FAFF]/70 dark:bg-[#17243B]/40 text-[10.5px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#77869F]">
-                      <th className="py-2 pl-4 pr-2">Scan Type</th>
-                      <th className="py-2 px-2">Scanned Item</th>
-                      <th className="py-2 px-2">Risk Level</th>
-                      <th className="py-2 px-2">Verdict</th>
-                      <th className="py-2 px-2">Date</th>
-                      <th className="py-2 pl-2 pr-4 text-right">Action</th>
+                    <tr className="border-b border-indigo-100/80 dark:border-[#263650] bg-[#F8FAFF] dark:bg-[#17243B]/60 text-[10px] font-bold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
+                      <th className="w-[78px] py-1.5 pl-2.5 pr-1.5 whitespace-nowrap">Type</th>
+                      <th className="py-1.5 px-1.5 whitespace-nowrap">Scanned Item</th>
+                      <th className="w-[66px] py-1.5 px-1.5 whitespace-nowrap">Risk</th>
+                      <th className="w-[88px] py-1.5 px-1.5 whitespace-nowrap">Verdict</th>
+                      <th className="w-[96px] hidden sm:table-cell py-1.5 px-1.5 whitespace-nowrap">Date</th>
+                      <th className="w-[64px] py-1.5 pl-1.5 pr-2.5 text-right whitespace-nowrap">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-indigo-100/60 dark:divide-[#263650]/70 text-xs">
+                  <tbody className="divide-y divide-indigo-100/60 dark:divide-[#263650]/70 text-[11.5px]">
                     {recentActivity.map((item) => {
                       const typeInfo = getScanTypeDisplay(item.type);
                       const TypeIcon = typeInfo.icon;
@@ -1363,48 +1396,48 @@ export default function AnalyticsView({
                       return (
                         <tr
                           key={item.id}
-                          className="hover:bg-[#F6F8FF]/90 dark:hover:bg-[#17243B]/60 transition-colors"
+                          className="hover:bg-[#F4F7FF] dark:hover:bg-[#17243B]/65 transition-colors"
                         >
-                          <td className="py-2 pl-4 pr-2 whitespace-nowrap">
+                          <td className="py-1.5 pl-2.5 pr-1.5 whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg border text-[11px] font-semibold ${typeInfo.pillClass}`}
+                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10.5px] font-semibold ${typeInfo.pillClass}`}
                             >
                               <TypeIcon className="w-3 h-3 shrink-0" />
-                              <span>{typeInfo.label}</span>
+                              <span className="truncate">{typeInfo.label}</span>
                             </span>
                           </td>
-                          <td className="py-2 px-2 max-w-[180px]">
+                          <td className="py-1.5 px-1.5 min-w-0">
                             <div
                               title={item.content}
-                              className="font-medium text-[#0F172A] dark:text-[#F1F5FC] truncate"
+                              className="font-medium text-[#0B1324] dark:text-[#F1F5FC] truncate"
                             >
                               {item.content}
                             </div>
                           </td>
-                          <td className="py-2 px-2 whitespace-nowrap tabular-nums">
-                            <div className="flex items-center gap-1.5">
+                          <td className="py-1.5 px-1.5 whitespace-nowrap tabular-nums">
+                            <div className="flex items-center gap-1">
                               <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${verdictMeta.dotClass}`} />
                               <span className={`font-bold ${verdictMeta.riskTextClass}`}>
                                 {verdictMeta.score}/100
                               </span>
                             </div>
                           </td>
-                          <td className="py-2 px-2 whitespace-nowrap">
+                          <td className="py-1.5 px-1.5 whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10.5px] font-bold ${verdictMeta.badgeClass}`}
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-bold ${verdictMeta.badgeClass}`}
                             >
                               {verdictMeta.label}
                             </span>
                           </td>
-                          <td className="py-2 px-2 whitespace-nowrap text-[11px] text-[#64748B] dark:text-[#A1AEC3] tabular-nums">
+                          <td className="py-1.5 px-1.5 hidden sm:table-cell whitespace-nowrap text-[10.5px] text-[#64748B] dark:text-[#A1AEC3] tabular-nums truncate">
                             {formatCompactDate(item)}
                           </td>
-                          <td className="py-2 pl-2 pr-4 whitespace-nowrap text-right">
+                          <td className="py-1.5 pl-1.5 pr-2.5 whitespace-nowrap text-right">
                             <button
                               type="button"
                               onClick={() => setActiveDetailScan(item)}
                               aria-label={`Inspect scan ${item.content}`}
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-indigo-100 dark:border-[#263650] bg-white dark:bg-[#17243B] hover:bg-indigo-50 dark:hover:bg-[#1D2D4A] hover:border-indigo-200 text-[11px] font-semibold text-[#4F46E5] dark:text-[#93C5FD] transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[#3867F0]/20 dark:border-[#263650] bg-white dark:bg-[#17243B] hover:bg-[#3867F0]/8 dark:hover:bg-[#1D2D4A] hover:border-[#3867F0]/45 text-[10.5px] font-semibold text-[#3867F0] dark:text-[#93C5FD] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3867F0]/30"
                             >
                               <Eye className="w-3 h-3" />
                               <span>View</span>
@@ -1417,26 +1450,39 @@ export default function AnalyticsView({
                 </table>
               </div>
             ) : (
-              <div className="flex-1 flex flex-col items-center justify-center text-center p-4 m-3 rounded-xl bg-linear-to-br from-[#F8FAFF] via-[#F4F6FF] to-[#F5F3FF]/80 dark:bg-none dark:bg-[#0D172B] border border-indigo-100/80 dark:border-[#263650]">
-                <div className="w-9.5 h-9.5 rounded-xl bg-indigo-50 dark:bg-[#17243B] border border-indigo-100 dark:border-[#263650] text-[#4F46E5] dark:text-[#818CF8] flex items-center justify-center mb-2">
-                  <Activity className="w-4.5 h-4.5" />
+              /* Compact Illustrated Empty State (No duplicate Start a Scan CTA) */
+              <div className="relative flex-1 flex flex-col items-center justify-center text-center px-4 py-2 rounded-xl bg-linear-to-br from-[#F8FAFF] via-[#F5F7FF] to-[#F4EFFF]/80 dark:bg-none dark:bg-[#0D172B] border border-indigo-100/80 dark:border-[#263650] overflow-hidden">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 opacity-30 dark:opacity-15 pointer-events-none"
+                  style={{
+                    backgroundImage:
+                      'radial-gradient(circle at 50% 40%, rgba(56, 103, 240, 0.14), rgba(113, 56, 232, 0.06) 50%, transparent 74%)'
+                  }}
+                />
+                <div className="relative z-10 flex flex-col items-center">
+                  {/* Refined Activity Radar Emblem */}
+                  <div className="relative mb-1.5 flex items-center justify-center">
+                    <svg
+                      aria-hidden="true"
+                      className="w-12 h-12"
+                      viewBox="0 0 48 48"
+                      fill="none"
+                    >
+                      <circle cx="24" cy="24" r="20" stroke="#3867F0" strokeOpacity="0.16" strokeWidth="1.5" strokeDasharray="3 3" />
+                      <circle cx="24" cy="24" r="14" fill="#7138E8" fillOpacity="0.08" />
+                    </svg>
+                    <div className="w-9 h-9 rounded-xl bg-linear-to-br from-[#3867F0]/14 via-[#5452EC]/14 to-[#7138E8]/18 dark:from-[#3867F0]/25 dark:to-[#7138E8]/25 border border-[#3867F0]/25 dark:border-[#3867F0]/40 text-[#3867F0] dark:text-[#60A5FA] flex items-center justify-center shadow-[0_6px_14px_-4px_rgba(56,103,240,0.22)] dark:shadow-none absolute">
+                      <Activity className="w-4 h-4" />
+                    </div>
+                  </div>
+                  <p className="text-[13.5px] font-bold text-[#0B1324] dark:text-[#F1F5FC] leading-tight">
+                    No recent activity
+                  </p>
+                  <p className="text-[11.5px] text-[#475569] dark:text-[#94A3B8] mt-0.5 max-w-xs leading-snug">
+                    Verdicts, risk scores, and timestamps will appear here once you complete a scan.
+                  </p>
                 </div>
-                <p className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-[#F1F5FC]">
-                  No recent activity
-                </p>
-                <p className="text-[11px] text-[#64748B] dark:text-[#A1AEC3] mt-0.5 max-w-xs leading-snug">
-                  Verdicts, risk scores, and timestamps will appear here once you run a scan.
-                </p>
-                {onNavigateToScan && (
-                  <button
-                    type="button"
-                    onClick={onNavigateToScan}
-                    className="mt-2.5 h-8 px-3.5 rounded-xl bg-white dark:bg-[#17243B] border border-indigo-200 dark:border-[#263650] text-[#4F46E5] dark:text-[#93C5FD] text-xs font-semibold hover:bg-indigo-50 dark:hover:bg-[#1D2D4A] transition-colors cursor-pointer inline-flex items-center gap-1.5"
-                  >
-                    <Scan className="w-3.5 h-3.5" />
-                    <span>Start a Scan</span>
-                  </button>
-                )}
               </div>
             )}
           </div>

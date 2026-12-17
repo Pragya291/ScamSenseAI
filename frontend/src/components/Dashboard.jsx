@@ -811,7 +811,7 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
           activeTab === 'threat-intel'
             ? 'p-4 sm:p-5 lg:p-6 xl:p-7 overflow-y-auto overflow-x-hidden bg-[#F8FAFF] dark:bg-[#080F1F]'
             : activeTab === 'analytics'
-            ? 'px-4 py-3 sm:px-5 sm:py-3.5 lg:px-6 lg:py-4 analytics-main-pane bg-linear-to-br from-[#F8FAFF] via-[#F4F5FF] to-[#F5F3FF]/80 dark:bg-none dark:bg-[#080F1F]'
+            ? 'px-4 py-2.5 sm:px-5 sm:py-2.5 lg:px-6 lg:py-3 analytics-main-pane bg-linear-to-br from-[#F8FAFF] via-[#F4F5FF] to-[#F5F3FF]/80 dark:bg-none dark:bg-[#080F1F]'
             : activeTab === 'scan-history'
             ? 'px-4 py-3 sm:px-5 sm:py-3.5 lg:px-6 lg:py-4 scan-history-main-pane bg-linear-to-br from-[#F8FAFF] via-[#F6F8FF] to-[#F5F3FF]/75 dark:bg-none dark:bg-[#080F1F]'
             : activeTab === 'settings'
@@ -825,7 +825,7 @@ export default function Dashboard({ activeTab: externalActiveTab, setActiveTab: 
           <div className={`w-full ${activeTab === 'settings' ? 'max-w-[1440px]' : 'max-w-[1600px]'} mx-auto min-w-0 ${
             activeTab === 'home' || activeTab === 'scan'
               ? 'lg:h-full flex flex-col justify-between min-h-0'
-              : activeTab === 'analytics' || activeTab === 'scan-history'
+              : activeTab === 'scan-history' || activeTab === 'analytics'
               ? 'lg:h-full min-h-0 flex flex-col'
               : ''
           }`}>
